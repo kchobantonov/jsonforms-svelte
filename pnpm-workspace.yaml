@@ -55,7 +55,7 @@ catalog:
   'runed': '0.37.1'
   'shadcn-svelte': '^1.8.2'
   # 5.54.1 supports optional snippet parameters and passes the editor action-timing reproduction.
-  'svelte': '5.54.1'
+  'svelte': '5.55.7'
   'svelte-check': '^4.7.9'
   'svelte-toolbelt': '0.13.0'
   'tailwind-variants': '^4.1.0'
