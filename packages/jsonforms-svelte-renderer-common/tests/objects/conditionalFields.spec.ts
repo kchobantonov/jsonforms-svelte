@@ -1,6 +1,9 @@
+import { layoutChildKey } from '../../src/lib/layout/layoutIdentity';
 import { createAjv, type JsonSchema, type UISchemaElement } from '@jsonforms/core';
 import { expect, it, vi } from 'vite-plus/test';
 import {
+  createConditionalProjector,
+  authoredConditionalSchema,
   conditionalFieldsEnabled,
   conditionalLayout,
   hasConditionalFields,
@@ -119,7 +122,7 @@ it('isolates condition defaults and honors explicit local opt-out', () => {
   ).toBe(false);
 });
 
-it('projects the canonical fixture with dependencies and preserves authored grouping', async () => {
+it('projects the canonical direct layout with dependencies and preserves authored grouping', async () => {
   const { default: source } =
     await import('@chobantonov/jsonforms-extended-spec/examples/conditional-fields/schema.json');
   const { default: data } =
@@ -140,7 +143,9 @@ it('projects the canonical fixture with dependencies and preserves authored grou
     'billingAddress',
   ]);
   expect(projected.schema.required).toEqual(['vatNumber', 'name', 'billingAddress']);
-  const detail = ui.elements[1].elements[0].options.detail as unknown as UISchemaElement;
+  const direct = ui.elements.find((category) => category.label === 'Direct layout');
+  expect(direct).toBeDefined();
+  const detail = direct!.elements[0] as unknown as UISchemaElement;
   expect(
     JSON.stringify(conditionalLayout(detail, projected.schema, projected.known)),
   ).not.toContain('#/properties/nickname');
@@ -192,4 +197,102 @@ it('projects the same referenced conditional at successive recursive data paths'
   expect(Object.keys(parent.schema.properties!)).toEqual(['kind', 'child', 'vat']);
   expect(Object.keys(child.schema.properties!)).toEqual(['kind', 'child', 'nickname']);
   expect(parent.schema.properties?.child.$ref).toBe('#/definitions/Node');
+});
+
+it('reuses projection identity for unchanged decisions and refreshes required-only changes', () => {
+  const source = {
+    type: 'object',
+    properties: { name: { type: 'string' } },
+    if: { required: ['card'] },
+    then: { required: ['name'] },
+    dependencies: { token: ['name'] },
+  } as JsonSchema;
+  const project = createConditionalProjector();
+  const ajv = createAjv();
+  const first = project(source, source, { name: 'Ada' }, ajv);
+  expect(project(source, source, { name: 'Grace' }, ajv)).toBe(first);
+  const required = project(source, source, { card: false }, ajv);
+  expect(required).not.toBe(first);
+  expect(required.schema.required).toEqual(['name']);
+  expect(project(source, source, { card: null }, ajv)).toBe(required);
+  expect(authoredConditionalSchema(required.schema)).toBe(source);
+  expect(project(source, source, { token: null }, ajv).schema.required).toEqual(['name']);
+  expect(project(source, source, {}, ajv).schema).toBeDefined();
+});
+
+it('caches completed searches without confusing root reference contexts or cycles', () => {
+  let reads = 0;
+  const leaf = {
+    get allOf() {
+      reads++;
+      return [];
+    },
+  };
+  expect(hasConditionalFields(leaf)).toBe(false);
+  const count = reads;
+  expect(hasConditionalFields(leaf)).toBe(false);
+  expect(reads).toBe(count);
+  const ref = { $ref: '#/definitions/Branch' };
+  const a = {
+    definitions: { Branch: { if: true, then: { required: ['name'] } } },
+  } as unknown as JsonSchema;
+  const b = { definitions: { Branch: { type: 'string' } } } as JsonSchema;
+  expect(hasConditionalFields(ref, undefined, a)).toBe(true);
+  expect(hasConditionalFields(ref, undefined, b)).toBe(false);
+  const cycle: { allOf: unknown[] } = { allOf: [] };
+  cycle.allOf.push(cycle);
+  expect(hasConditionalFields(cycle)).toBe(false);
+});
+
+it('shares untouched regions and keeps distinct authored occurrence positions', () => {
+  const repeated = { type: 'Control', scope: '#/properties/name' };
+  const inactive = { type: 'Control', scope: '#/properties/vat' };
+  const untouched = { type: 'Group', elements: [repeated] };
+  const ui = {
+    type: 'Group',
+    elements: [inactive, repeated, repeated, untouched],
+    header: [inactive, repeated],
+    footer: [repeated],
+    options: { detail: { type: 'VerticalLayout', elements: [inactive] } },
+  };
+  const projected = { properties: { name: {} } };
+  const known = new Set(['name', 'vat']);
+  const result = conditionalLayout(ui, projected, known) as typeof ui;
+  expect(result.elements[2]).toBe(untouched);
+  expect(result.footer).toBe(ui.footer);
+  expect(result.options.detail).toBe(ui.options.detail);
+  expect(result.elements.map((_, index) => layoutChildKey(result.elements, index))).toEqual([
+    1, 2, 3,
+  ]);
+  expect(layoutChildKey(result.header, 0)).toBe(1);
+  expect(conditionalLayout(ui, { properties: { name: {} } }, new Set(['vat', 'name']))).toBe(
+    result,
+  );
+});
+
+it('evaluates immutable form inputs once while the standalone projector accepts mutable data', () => {
+  const ajv = createAjv();
+  const predicate = vi.fn(() => true);
+  ajv.addKeyword({ keyword: 'trackConditional', validate: predicate, errors: false });
+  const source = {
+    type: 'object',
+    properties: { name: { type: 'string' } },
+    if: { trackConditional: true },
+    then: { required: ['name'] },
+  } as unknown as JsonSchema;
+  const project = createConditionalProjector({ immutableData: true });
+  const data = { name: 'Ada' };
+  const first = project(source, source, data, ajv);
+  expect(predicate).toHaveBeenCalledTimes(1);
+  expect(project(source, source, data, ajv)).toBe(first);
+  expect(predicate).toHaveBeenCalledTimes(1);
+  const next = { name: 'Grace' };
+  expect(project(source, source, next, ajv)).toBe(first);
+  expect(project(source, source, next, ajv)).toBe(first);
+  expect(predicate).toHaveBeenCalledTimes(2);
+  const mutable = createConditionalProjector();
+  const value = { kind: 'business' };
+  expect(mutable(schema, schema, value, ajv).schema.properties).toHaveProperty('vat');
+  value.kind = 'personal';
+  expect(mutable(schema, schema, value, ajv).schema.properties).toHaveProperty('nickname');
 });

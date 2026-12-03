@@ -71,6 +71,13 @@ export const rendererTestDependencies = [
   'tailwind-variants',
 ];
 
+// Prebundle lazy presentation dependencies before Chromium starts a test.
+// Discovering them mid-test reloads the page and can interrupt interpolation.
+export const extendedPresentationDependencies = [
+  '@chobantonov/jsonforms-svelte-extended > @marcbachmann/cel-js',
+  '@chobantonov/jsonforms-svelte-extended > markdown-it',
+];
+
 export const extendedMonacoWorker =
   '@chobantonov/jsonforms-svelte-extended > monaco-editor/esm/vs/language/css/workerManager.js';
 

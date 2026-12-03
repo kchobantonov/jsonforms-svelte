@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { TextParamSubstitution } from './textParamSpans';
   import { getContext } from 'svelte';
   import {
     useUIDiagnosticReporter,
@@ -9,19 +10,21 @@
 
   const {
     text,
+    substitutions,
     profile,
     urlPolicy,
     typography = true,
     path,
   }: {
     text: string;
+    substitutions?: readonly TextParamSubstitution[];
     profile: MarkdownProfile;
     urlPolicy: UrlPolicy;
     typography?: boolean;
     path?: string;
   } = $props();
   const inCard = getContext<boolean>(CardPresentationContext) === true;
-  const parsed = $derived(parseMarkdown(text, profile, urlPolicy));
+  const parsed = $derived(parseMarkdown(text, profile, urlPolicy, substitutions));
   const reportDiagnostic = useUIDiagnosticReporter();
   let reportedRefusal = false;
   $effect(() => {

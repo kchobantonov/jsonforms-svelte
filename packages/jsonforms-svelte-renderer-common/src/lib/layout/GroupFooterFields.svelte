@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { layoutChildKey } from './layoutIdentity';
   import type { useJsonFormsLayout } from '../core/jsonFormsCompositions.svelte';
   type BoundLayout = ReturnType<typeof useJsonFormsLayout>['layout'];
   import type { UISchemaElement } from '@jsonforms/core';
@@ -11,7 +12,7 @@
 </script>
 
 {#snippet fields()}
-  {#each elements as element, index (index)}
+  {#each elements as element, index (layoutChildKey(elements, index))}
     <span class={element.options?.fullWidth ? 'w-full' : 'inline-flex w-auto flex-none'}>
       <LayoutChild {layout} uischema={element} />
     </span>

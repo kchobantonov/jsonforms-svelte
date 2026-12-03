@@ -1,3 +1,6 @@
+import { useConditionalFields } from '../objects/conditionalFields.svelte';
+import { conditionalLayout } from '../objects/conditionalFields';
+import { useDynamicTreeResolver } from '../dynamic/dynamicTree.svelte';
 import { createMappedBindings, defineControlBinding } from '@chobantonov/jsonforms-svelte';
 import type {
   ScopedControlProps,
@@ -284,20 +287,71 @@ export const useControl = defineControlBinding(
 
 export { useOverrideControl } from '@chobantonov/jsonforms-svelte';
 
+const mappedBindings = createMappedBindings<ControlProps, LayoutProps, RendererProps<LabelElement>>(
+  useControl,
+);
+
 export const {
   useJsonFormsControlWithDetail,
   useJsonFormsOneOfEnumControl,
   useJsonFormsAllOfControl,
   useJsonFormsAnyOfControl,
   useJsonFormsOneOfControl,
-  useJsonFormsLayout,
   useJsonFormsMasterListItem,
   useJsonFormsLabel,
   useJsonFormsCell,
   useJsonFormsEnumCell,
   useJsonFormsOneOfEnumCell,
   useJsonFormsDispatchCell,
-} = createMappedBindings<ControlProps, LayoutProps, RendererProps<LabelElement>>(useControl);
+} = mappedBindings;
+
+/** Native layout families share one conditional object boundary. */
+export function useJsonFormsLayout(props: LayoutProps) {
+  const result = mappedBindings.useJsonFormsLayout(props);
+  const form = useJsonForms();
+  const resolveTree = useDynamicTreeResolver();
+  const conditional = useConditionalFields(
+    () => ({
+      schema: result.layout.schema,
+      rootSchema: form.core!.schema,
+      get data() {
+        return (props.pathSegments ?? dataPathSegments(result.layout.path)).reduce<unknown>(
+          (value, key) =>
+            value !== null && typeof value === 'object' && Object.hasOwn(value, key)
+              ? (value as Record<string, unknown>)[key]
+              : undefined,
+          form.core?.data,
+        );
+      },
+      uischema: result.layout.uischema,
+      config: result.layout.config,
+      path: result.layout.path,
+    }),
+    'layout',
+  );
+  const ui = $derived(
+    conditional.value.known.size
+      ? (conditionalLayout(
+          resolveTree(
+            result.layout.uischema,
+            result.layout.path,
+            props.pathSegments ?? dataPathSegments(result.layout.path),
+          ),
+          conditional.value.schema,
+          conditional.value.known,
+        ) as Layout)
+      : result.layout.uischema,
+  );
+  const layout = withReactiveProps(result.layout, {
+    get schema() {
+      return conditional.value.schema;
+    },
+    get uischema() {
+      return ui;
+    },
+  });
+  return withReactiveProps(result, { layout });
+}
 
 /**
  * Provides generic bindings for 'Control' elements.
@@ -580,6 +634,7 @@ export const useJsonFormsCategorization = (props: LayoutProps) => {
         ...props,
         ...mapStateToLayoutProps(ruleValidationState({ jsonforms }), {
           ...props,
+          schema: result.layout.schema,
           uischema: ruleValidationElement(
             effective,
             getAjv({ jsonforms }),

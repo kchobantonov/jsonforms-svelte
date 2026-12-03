@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@chobantonov/jsonforms-extended-spec':
-      specifier: 0.2.0
-      version: 0.2.0
+      specifier: 0.3.0
+      version: 0.3.0
     '@internationalized/date':
       specifier: ^3.12.4
       version: 3.12.4
@@ -169,7 +169,7 @@ importers:
         version: 3.1.0
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 0.2.0(@jsonforms/core@3.9.0-alpha.4)
+        version: 0.3.0(@jsonforms/core@3.9.0-alpha.4)
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0))
@@ -773,7 +773,7 @@ importers:
     dependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 0.2.0(@jsonforms/core@3.9.0-alpha.4)
+        version: 0.3.0(@jsonforms/core@3.9.0-alpha.4)
       '@chobantonov/jsonforms-svelte-extended':
         specifier: workspace:*
         version: link:../jsonforms-svelte-extended
@@ -874,7 +874,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 0.2.0(@jsonforms/core@3.9.0-alpha.4)
+        version: 0.3.0(@jsonforms/core@3.9.0-alpha.4)
       '@chobantonov/jsonforms-svelte':
         specifier: workspace:*
         version: link:../jsonforms-svelte
@@ -971,7 +971,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 0.2.0(@jsonforms/core@3.9.0-alpha.4)
+        version: 0.3.0(@jsonforms/core@3.9.0-alpha.4)
       '@chobantonov/jsonforms-svelte':
         specifier: workspace:*
         version: link:../jsonforms-svelte
@@ -1071,7 +1071,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 0.2.0(@jsonforms/core@3.9.0-alpha.4)
+        version: 0.3.0(@jsonforms/core@3.9.0-alpha.4)
       '@chobantonov/jsonforms-svelte':
         specifier: workspace:*
         version: link:../jsonforms-svelte
@@ -1294,7 +1294,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 0.2.0(@jsonforms/core@3.9.0-alpha.4)
+        version: 0.3.0(@jsonforms/core@3.9.0-alpha.4)
       '@chobantonov/jsonforms-svelte':
         specifier: workspace:*
         version: link:../jsonforms-svelte
@@ -1367,7 +1367,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 0.2.0(@jsonforms/core@3.9.0-alpha.4)
+        version: 0.3.0(@jsonforms/core@3.9.0-alpha.4)
       '@chobantonov/jsonforms-svelte':
         specifier: workspace:*
         version: link:../jsonforms-svelte
@@ -1488,7 +1488,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 0.2.0(@jsonforms/core@3.9.0-alpha.4)
+        version: 0.3.0(@jsonforms/core@3.9.0-alpha.4)
       '@chobantonov/jsonforms-svelte':
         specifier: workspace:*
         version: link:../jsonforms-svelte
@@ -1886,7 +1886,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 0.2.0(@jsonforms/core@3.9.0-alpha.4)
+        version: 0.3.0(@jsonforms/core@3.9.0-alpha.4)
       '@chobantonov/jsonforms-svelte':
         specifier: workspace:*
         version: link:../jsonforms-svelte
@@ -1986,7 +1986,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 0.2.0(@jsonforms/core@3.9.0-alpha.4)
+        version: 0.3.0(@jsonforms/core@3.9.0-alpha.4)
       '@chobantonov/jsonforms-svelte':
         specifier: workspace:*
         version: link:../jsonforms-svelte
@@ -2205,7 +2205,7 @@ importers:
     devDependencies:
       '@chobantonov/jsonforms-extended-spec':
         specifier: 'catalog:'
-        version: 0.2.0(@jsonforms/core@3.9.0-alpha.4)
+        version: 0.3.0(@jsonforms/core@3.9.0-alpha.4)
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.7
@@ -2330,8 +2330,8 @@ packages:
     resolution: {integrity: sha512-kB0RCF6bybhXpkCi9Gc9gGksYRN/txIrTt6zJwMxhlcr1lCdZvhJz7QaMVLDaLPHBn+Jnr0CPivPPHfez5kLDA==}
     engines: {node: ^22.11 || ^24 || >=26}
 
-  '@chobantonov/jsonforms-extended-spec@0.2.0':
-    resolution: {integrity: sha512-D+dteucwSkv7yoJNk9W8eR4ZUmXvvzfY9oQnDa7s3qLjpqsQBoLEHeLzXk5SNsJVhfbRXBGbMNtZrTXwtwTjIQ==}
+  '@chobantonov/jsonforms-extended-spec@0.3.0':
+    resolution: {integrity: sha512-M97VQTRms6TNhQF5aCPbf8k3lR0OiV8eS9myWwf1/PdpZRhY1S5wlV6gmQMJTxX+P37UxKm8++kQOzoGwgmxpA==}
     engines: {node: '>=22'}
     peerDependencies:
       '@jsonforms/core': ^3.9.0-alpha.2
@@ -5630,7 +5630,7 @@ snapshots:
       human-id: 4.2.2
       yaml: 2.9.1
 
-  '@chobantonov/jsonforms-extended-spec@0.2.0(@jsonforms/core@3.9.0-alpha.4)':
+  '@chobantonov/jsonforms-extended-spec@0.3.0(@jsonforms/core@3.9.0-alpha.4)':
     optionalDependencies:
       '@jsonforms/core': 3.9.0-alpha.4
 

@@ -1,6 +1,6 @@
 import { getContext } from 'svelte';
 import type { UISchemaElement } from '@jsonforms/core';
-import { useJsonForms } from '../core/jsonFormsCompositions.svelte';
+import { useJsonForms } from '@chobantonov/jsonforms-svelte';
 import { dataPathSegments } from '../core/dataPath';
 import {
   DynamicUiContextSymbol,

@@ -5,6 +5,10 @@ import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
   plugins: lazyPlugins(() => [tailwindcss(), sveltekit()]),
-  ...testDependencies(['monaco-editor/esm/vs/language/css/workerManager.js']),
+  ...testDependencies([
+    'monaco-editor/esm/vs/language/css/workerManager.js',
+    '@marcbachmann/cel-js',
+    'markdown-it',
+  ]),
   test: workspaceTests(),
 });

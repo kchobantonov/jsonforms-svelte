@@ -136,7 +136,7 @@ export function useSplitLayout(
       sizes,
       // Keep controls mounted during sizing and data updates. Re-register only
       // when orientation or effective pane membership changes.
-      key: JSON.stringify([vertical, items.map((item) => item.index)]),
+      key: JSON.stringify([vertical]),
       controlledSizes: resolved?.sizes,
       minimumSizes: resolved?.minimumSizes,
       maximumSizes: resolved?.maximumSizes,
