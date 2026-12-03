@@ -62,3 +62,38 @@ it.each([false, true])(
     expect(onchange.mock.calls.length).toBe(previous);
   },
 );
+
+it.each(['tabs', 'accordion'])(
+  'preserves outside focus when a formerly focused %s category is removed',
+  async (variant) => {
+    const view = await render(CategoryRemovalHost, {
+      props: {
+        schema: { type: 'object', properties: { name: { type: 'string' } } },
+        uischema: {
+          type: 'Categorization',
+          options: variant === 'tabs' ? {} : { variant, initial: 'general' },
+          elements: ['general', 'place'].map((name) => ({
+            type: 'Category',
+            name,
+            label: name,
+            elements: [{ type: 'Control', scope: '#/properties/name' }],
+          })),
+        } as UISchemaElement,
+        data: { name: 'Ada' },
+        renderers: skeletonRenderers,
+        onchange: vi.fn(),
+        removeFirst: true,
+      },
+    });
+    const header = view.container.querySelector<HTMLButtonElement>(
+      variant === 'tabs' ? '[role="tab"]' : '[data-part="item-trigger"]',
+    )!;
+    header.focus();
+    const outside = view.container.querySelector<HTMLButtonElement>('button')!;
+    outside.focus();
+    outside.click();
+    await expect.poll(() => view.container.textContent).not.toContain('general');
+    expect(view.container.textContent).toContain('place');
+    expect(document.activeElement).toBe(outside);
+  },
+);

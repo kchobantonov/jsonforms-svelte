@@ -6,7 +6,7 @@
   import { twMerge } from 'tailwind-merge';
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
   import * as Popover from '@jsonforms-svelte-shadcn-ui/popover';
-  import { CalendarIcon, CalendarClockIcon, Clock3Icon, XIcon } from '$lib/components/icons';
+  import { CalendarIcon, CalendarClockIcon, Clock3Icon, XIcon } from '../../components/icons';
   const props: TemporalPickerFieldProps = $props();
   const { kind } = $derived(props);
   const Icon = $derived(

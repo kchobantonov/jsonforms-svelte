@@ -12,7 +12,7 @@
   import {
     ChevronDownIcon as ChevronDownOutline,
     ChevronUpIcon as ChevronUpOutline,
-  } from '$lib/components/icons';
+  } from './icons';
   import { twMerge } from 'tailwind-merge';
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
   import { Input } from '@jsonforms-svelte-shadcn-ui/input';

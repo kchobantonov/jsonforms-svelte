@@ -91,7 +91,7 @@ pnpm shadcn-extras:sync --component color-picker --ref <FULL_EXTRAS_COMMIT_SHA> 
 ```
 
 The extras sync preserves the repository alias, attribution, license, and the
-documented Stepper item-ID, Tags Input removal-label and Color Picker TypeScript adapters. It stops for review if an upstream adapter
+documented Stepper lifecycle, Tags Input removal-label, and Color Picker state and portal adapters. It stops for review if an upstream adapter
 location changes. It does not install new dependencies or migrate theme CSS;
 review the staged source, dependency imports, styles, and license before applying
 an update. Then build the renderer, Web Component, and demo and run the stepper

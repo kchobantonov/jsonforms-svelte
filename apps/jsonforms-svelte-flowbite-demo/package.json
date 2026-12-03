@@ -43,7 +43,7 @@
     "flowbite-svelte": "catalog:",
     "flowbite-svelte-icons": "catalog:",
     "monaco-editor": "catalog:",
-    "playwright": "^1.58.1",
+    "playwright": "^1.65.2",
     "svelte": "catalog:",
     "svelte-check": "catalog:",
     "tailwindcss": "catalog:",

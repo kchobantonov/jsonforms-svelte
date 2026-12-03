@@ -1,11 +1,14 @@
 <script module lang="ts">
   let sequence = 0;
+  function nextInstance() {
+    return ++sequence;
+  }
 </script>
 
 <script lang="ts">
   import type { UISchemaElement } from '@jsonforms/core';
   let { uischema }: { uischema: UISchemaElement } = $props();
-  const instance = ++sequence;
+  const instance = nextInstance();
   const label = $derived('label' in uischema ? uischema.label : '');
   const gap = $derived((uischema as { options?: { gap?: number } }).options?.gap);
 </script>

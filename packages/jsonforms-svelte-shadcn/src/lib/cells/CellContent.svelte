@@ -2,7 +2,7 @@
   import TooltipContent from '../components/TooltipContent.svelte';
   import { useRendererMessages } from '@chobantonov/jsonforms-svelte-renderer-common';
   const message = useRendererMessages();
-  import { CircleAlertIcon } from '$lib/components/icons';
+  import { CircleAlertIcon } from '../components/icons';
   import type { Snippet } from 'svelte';
   import * as Tooltip from '@jsonforms-svelte-shadcn-ui/tooltip';
 

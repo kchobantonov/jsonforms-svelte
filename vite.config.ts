@@ -234,6 +234,7 @@ export default defineConfig({
       '**/.netlify/**',
       '**/.wrangler/**',
       'pnpm-lock.yaml',
+      '**/CHANGELOG.md',
       '**/components/ui/**',
       '**/test-results/**',
       '**/.vite-plus/**',

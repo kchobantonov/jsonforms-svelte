@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as Collapsible from '@jsonforms-svelte-shadcn-ui/collapsible';
-  import { ChevronDownIcon } from '$lib/components/icons';
+  import { ChevronDownIcon } from '../../components/icons';
   import {
     MixedFrameHeader,
     type MixedFrameProps,

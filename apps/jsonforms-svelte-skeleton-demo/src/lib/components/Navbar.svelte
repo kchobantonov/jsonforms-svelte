@@ -4,7 +4,8 @@
   import Theme from '$lib/components/Theme.svelte';
   import { WebComponentLogo } from '@chobantonov/jsonforms-svelte-demo-common';
   import { useAppStore } from '$lib/store/index.svelte';
-  import { GithubIcon, MenuIcon, PanelsTopLeftIcon, Settings2Icon } from '@lucide/svelte';
+  import { Icon as LucideIcon, MenuIcon, PanelsTopLeftIcon, Settings2Icon } from '@lucide/svelte';
+  import { githubIconData } from '@chobantonov/jsonforms-svelte-renderer-common';
   import { Portal, Tooltip } from '@skeletonlabs/skeleton-svelte';
 
   const appStore = useAppStore();
@@ -89,7 +90,7 @@
               'noopener,noreferrer',
             )}
         >
-          <GithubIcon class="size-4" />
+          <LucideIcon icon={githubIconData} class="size-4" />
         </Tooltip.Trigger>
         <Portal>
           <Tooltip.Positioner class="z-60">

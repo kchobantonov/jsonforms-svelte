@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { releaseManifest } from './release-manifest.mjs';
+
 // Build first. Rehearse the pending Changesets versions without modifying the checkout.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = path.resolve(process.argv[2] ?? path.join(tmpdir(), 'jsonforms-release-packs'));
@@ -40,26 +42,12 @@ try {
     run('tar', ['-xzf', raw, '-C', unpack]);
     const packedRoot = path.join(unpack, 'package');
     const manifestPath = path.join(packedRoot, 'package.json');
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-    manifest.version = versions.get(original.name) ?? original.version;
-    for (const field of [
-      'dependencies',
-      'devDependencies',
-      'peerDependencies',
-      'optionalDependencies',
-    ]) {
-      for (const [name, range] of Object.entries(original[field] ?? {})) {
-        if (range.startsWith('workspace:') && versions.has(name)) {
-          const prefix = range.slice('workspace:'.length);
-          manifest[field][name] =
-            (prefix === '^' || prefix === '~' ? prefix : '') + versions.get(name);
-        }
-      }
-    }
+    const manifest = releaseManifest(
+      original,
+      JSON.parse(readFileSync(manifestPath, 'utf8')),
+      versions,
+    );
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-    if (/"(?:workspace|catalog|link|file):/.test(JSON.stringify(manifest))) {
-      throw new Error(`${manifest.name}: unresolved local dependency in packed manifest`);
-    }
     run('pnpm', ['--filter', original.name, 'exec', 'publint', packedRoot, '--pack', 'false']);
     if (directory.endsWith('-webcomponent')) {
       run('pnpm', [
@@ -80,6 +68,7 @@ try {
     const tarball = path.join(output, `${directory}-${manifest.version}.tgz`);
     run('pnpm', ['--config.ignore-scripts=true', 'pack', '--out', tarball], packedRoot);
     overrides[manifest.name] = `file:${tarball}`;
+    rmSync(unpack, { recursive: true, force: true });
   }
   writeFileSync(path.join(output, 'overrides.json'), JSON.stringify(overrides, null, 2) + '\n');
   console.log(`Validated release tarballs and overrides: ${output}`);

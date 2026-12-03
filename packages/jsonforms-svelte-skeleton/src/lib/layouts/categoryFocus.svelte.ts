@@ -29,7 +29,10 @@ export function useNativeCategoryFocus<Entry extends { key: string }>(
       nativeKey = nextKey;
       return;
     }
+    const retiringElement = focusedElement;
+    // Native blur handlers flush synchronously; release focus before the DOM update.
     const frame = requestAnimationFrame(() => {
+      retiringElement?.blur();
       nativeEntries = nextEntries;
       nativeKey = nextKey;
     });
@@ -39,6 +42,18 @@ export function useNativeCategoryFocus<Entry extends { key: string }>(
   let focusedElement: HTMLElement | undefined;
   const focusedItem = () =>
     accordion ? focusedElement?.closest<HTMLElement>('[data-category-key]') : focusedElement;
+
+  function focusSelectedHeader() {
+    const fallback = [
+      ...(root()?.querySelectorAll<HTMLElement>(
+        accordion ? '[data-category-key]' : '[role="tab"]',
+      ) ?? []),
+    ].find((tab) => tab.dataset.categoryKey === nativeKey);
+    (accordion
+      ? fallback?.querySelector<HTMLElement>('[data-part="item-trigger"]')
+      : fallback
+    )?.focus();
+  }
 
   let previousKey = untrack(() => nativeKey);
   // Keep a removed trigger for one update while focus moves to the fallback.
@@ -58,16 +73,12 @@ export function useNativeCategoryFocus<Entry extends { key: string }>(
         if (revision !== retentionRevision) return;
         if (current.length === 0) focusedElement?.blur();
         const item = focusedItem();
-        if (item && !keys.has(item.dataset.categoryKey ?? '')) {
-          const fallback = [
-            ...(root()?.querySelectorAll<HTMLElement>(
-              accordion ? '[data-category-key]' : '[role="tab"]',
-            ) ?? []),
-          ].find((tab) => tab.dataset.categoryKey === nativeKey);
-          (accordion
-            ? fallback?.querySelector<HTMLElement>('[data-part="item-trigger"]')
-            : fallback
-          )?.focus();
+        if (
+          item &&
+          !keys.has(item.dataset.categoryKey ?? '') &&
+          categoryFocusWasLost(root(), focusedElement)
+        ) {
+          focusSelectedHeader();
         }
         retainedEntries = current;
       });

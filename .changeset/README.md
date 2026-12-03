@@ -8,7 +8,8 @@ This repository uses [Changesets](https://github.com/changesets/changesets) for 
 pnpm run changeset
 ```
 
-Commit the generated markdown file from `.changeset/`.
+Commit the generated Markdown file from `.changeset/`. Entries target public
+packages. Private demo, tooling and documentation changes do not need a release entry.
 
 ## Release flow
 
@@ -34,5 +35,8 @@ and writes tarballs plus `overrides.json`. It never publishes or versions the ch
 In jsonforms-editor, run `pnpm test:packed /tmp/jsonforms-release-packs` to install
 those tarballs in an isolated consumer and exercise both native and browser integrations.
 
-Run `pnpm test:packed` to smoke-test all three packed web components in Chromium.
-CI runs package validation and packed browser checks after building.
+Run `pnpm test:release` to check release configuration, manifest rewriting and
+Changesets versioning. Run `pnpm test:packed` to exercise the four packed Web
+Components in Chromium, including shadcn sketch. `pnpm test:standalone` exercises
+the built bundles directly. CI runs release-policy tests before building and
+package validation and browser checks after building.

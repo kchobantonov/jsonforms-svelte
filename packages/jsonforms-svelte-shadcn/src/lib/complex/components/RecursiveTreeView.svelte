@@ -5,7 +5,7 @@
     type RecursiveTreeViewProps,
   } from '@chobantonov/jsonforms-svelte-renderer-common';
   import * as Collapsible from '@jsonforms-svelte-shadcn-ui/collapsible';
-  import { ChevronRightIcon } from '$lib/components/icons';
+  import { ChevronRightIcon } from '../../components/icons';
   import RecursiveNodeActions from './RecursiveNodeActions.svelte';
   const model: RecursiveTreeViewProps = $props();
   const message = useRendererMessages();

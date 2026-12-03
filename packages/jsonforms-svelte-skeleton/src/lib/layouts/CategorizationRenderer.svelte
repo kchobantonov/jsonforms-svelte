@@ -58,7 +58,7 @@
               hidden={retired || !entry.category.visible}
               disabled={retired || !entry.category.visible}
             >
-              {#if selection.allEntries.some((current) => current.key === entry.key && current.category.visible)}
+              {#if nativeEntries.some((current) => current.key === entry.key && current.category.visible)}
                 <CategoryLabel
                   category={entry.category}
                   layout={binding.layout}

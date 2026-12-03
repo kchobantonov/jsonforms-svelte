@@ -1,4 +1,4 @@
-import MarkdownIt from 'markdown-it';
+import MarkdownIt, { type MarkdownIt as MarkdownItInstance } from 'markdown-it';
 import { isAllowedUrl, type UrlPolicy } from '@chobantonov/jsonforms-svelte-renderer-common';
 
 export type MarkdownProfile = 'basic' | 'extended';
@@ -62,9 +62,9 @@ const tags = new Set<string>([
   'th',
   'td',
 ]);
-const parsers = new Map<MarkdownProfile, MarkdownIt>();
+const parsers = new Map<MarkdownProfile, MarkdownItInstance>();
 
-export function markdownParser(profile: MarkdownProfile = 'basic'): MarkdownIt {
+export function markdownParser(profile: MarkdownProfile = 'basic'): MarkdownItInstance {
   const cached = parsers.get(profile);
   if (cached) return cached;
   const parser = new MarkdownIt({ html: false, linkify: false, breaks: false, typographer: false });
@@ -100,7 +100,7 @@ export function parseMarkdown(
   policy?: UrlPolicy,
 ) {
   const refusedUrls: string[] = [];
-  function walk(tokens: ReturnType<MarkdownIt['parse']>): MarkdownNode[] {
+  function walk(tokens: ReturnType<MarkdownItInstance['parse']>): MarkdownNode[] {
     const root: MarkdownNode[] = [];
     const stack: Frame[] = [];
     const push = (node: MarkdownNode) => (stack.at(-1)?.children ?? root).push(node);
@@ -123,7 +123,7 @@ export function parseMarkdown(
             : 'span';
         const attributes: Record<string, string | number> = {};
         if (token.type === 'link_open') {
-          const href = token.attrGet('href') ?? '';
+          const href = String(token.attrGet('href') ?? '');
           if (href && isAllowedUrl(href, policy)) {
             tag = 'a';
             Object.assign(attributes, { href, target: '_blank', rel: 'noopener noreferrer' });

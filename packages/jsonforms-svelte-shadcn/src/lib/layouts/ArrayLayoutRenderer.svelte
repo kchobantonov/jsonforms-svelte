@@ -23,7 +23,7 @@
     CircleAlertIcon as ExclamationCircleOutline,
     PlusIcon as PlusOutline,
     Trash2Icon as TrashBinOutline,
-  } from '$lib/components/icons';
+  } from '../components/icons';
   import { twMerge } from 'tailwind-merge';
   import ValidationIcon from '../controls/components/ValidationIcon.svelte';
   import TupleAction from '../components/TupleAction.svelte';

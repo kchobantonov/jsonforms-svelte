@@ -2,7 +2,7 @@
   import ContainerValidationIndicator from './ContainerValidationIndicator.svelte';
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
   import { Input } from '@jsonforms-svelte-shadcn-ui/input';
-  import { PencilIcon, Trash2Icon, CheckIcon, XIcon } from '$lib/components/icons';
+  import { PencilIcon, Trash2Icon, CheckIcon, XIcon } from '../../components/icons';
   import {
     RecursiveNodeContent,
     type RecursiveTreeNode,

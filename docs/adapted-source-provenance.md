@@ -34,6 +34,5 @@ against the installed spec release.
 
 The demo and Web Component `stepper` and `tags-input` adaptations from
 shadcn-svelte-extras are tracked in
-[the extras review](shadcn-extras-upstream-review.md). Installed shadcn
-components and their two local copies have completed the bounded
-[P0.8 upstream classification](shadcn-upstream-review.md).
+[the extras review](shadcn-extras-upstream-review.md). Official shadcn component ownership and sync adapters are documented in
+[the upstream source guide](shadcn-upstream-review.md).

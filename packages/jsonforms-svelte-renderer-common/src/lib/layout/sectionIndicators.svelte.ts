@@ -98,7 +98,7 @@ export function useSectionStatus(props: SectionIndicatorProps) {
       ? [...new SvelteSet([...(props.errorErrors ?? []), ...indicators.errors])]
       : indicators.errors,
   );
-  const attributes = $derived.by(() => {
+  const attributes = $derived.by((): Record<string, boolean | number | undefined> => {
     if (!hasOwnErrors)
       return {
         'data-container-validation-indicator': true,

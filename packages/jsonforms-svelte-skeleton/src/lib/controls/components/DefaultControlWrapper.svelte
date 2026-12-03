@@ -62,10 +62,13 @@
         {@render children()}
         {#if label}
           {#if accessory}
-            <div class="flex min-w-0 flex-1 items-start gap-1">
+            <div
+              data-control-label-accessory
+              class="flex w-fit max-w-full min-w-0 items-start gap-1"
+            >
               <label
                 for={id + '-input'}
-                class="block min-w-0 flex-1 cursor-pointer text-sm wrap-break-word whitespace-normal"
+                class="block min-w-0 cursor-pointer text-sm wrap-break-word whitespace-normal"
               >
                 <span class="wrap-break-word whitespace-normal">{label}</span>
                 {@render asterisk()}
@@ -100,10 +103,10 @@
     >
       {#if label}
         {#if accessory}
-          <div class="flex min-w-0 items-start gap-1">
+          <div data-control-label-accessory class="flex w-fit max-w-full min-w-0 items-start gap-1">
             <label
               for={id + '-input'}
-              class="label-text block min-w-0 flex-1 wrap-break-word whitespace-normal"
+              class="label-text block min-w-0 wrap-break-word whitespace-normal"
             >
               <span class="wrap-break-word whitespace-normal">{label}</span>
               {@render asterisk()}

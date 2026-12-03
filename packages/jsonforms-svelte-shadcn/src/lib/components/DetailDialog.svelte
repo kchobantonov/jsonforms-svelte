@@ -8,7 +8,7 @@
   } from '@chobantonov/jsonforms-svelte-renderer-common';
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
   import * as Dialog from '@jsonforms-svelte-shadcn-ui/dialog';
-  import { PencilIcon, MaximizeIcon, MinimizeIcon, XIcon } from '$lib/components/icons';
+  import { PencilIcon, MaximizeIcon, MinimizeIcon, XIcon } from './icons';
   import { getPortalTarget } from '../util';
   const props: DetailDialogProps = $props();
   const { label, children } = $derived(props);

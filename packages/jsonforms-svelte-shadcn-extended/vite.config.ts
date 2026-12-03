@@ -11,7 +11,11 @@ import path from 'node:path';
 
 export default defineConfig({
   plugins: lazyPlugins(() => [tailwindcss(), sveltekit()]),
-  ...testDependencies([...shadcnTestIconDependencies, extendedMonacoWorker]),
+  ...testDependencies([
+    // Resolve transitive icon imports from the base package that owns them.
+    ...shadcnTestIconDependencies.map((icon) => `@chobantonov/jsonforms-svelte-shadcn > ${icon}`),
+    extendedMonacoWorker,
+  ]),
   resolve: {
     alias: {
       '@jsonforms-svelte-shadcn-ui': path.resolve(

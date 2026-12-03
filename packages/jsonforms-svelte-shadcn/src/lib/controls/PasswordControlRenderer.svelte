@@ -6,7 +6,7 @@
     type ControlProps,
     usePasswordField,
   } from '@chobantonov/jsonforms-svelte-renderer-common';
-  import { XIcon } from '$lib/components/icons';
+  import { XIcon } from '../components/icons';
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
   import { Input } from '@jsonforms-svelte-shadcn-ui/input';
   import { twMerge } from 'tailwind-merge';

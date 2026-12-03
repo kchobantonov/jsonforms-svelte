@@ -2,12 +2,16 @@ import { workspaceTests } from '../../tests/helpers/vite-test-projects.ts';
 import { defineConfig } from 'vite-plus';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
-import { webComponentBuild, webComponentSvelte } from '../../webcomponent-vite.ts';
+import {
+  webComponentBuild,
+  webComponentEnvironment,
+  webComponentSvelte,
+} from '../../webcomponent-vite.ts';
 
 export default defineConfig({
   base: './',
 
-  plugins: [tailwindcss(), webComponentSvelte()],
+  plugins: [webComponentEnvironment(), tailwindcss(), webComponentSvelte()],
   resolve: {
     alias: {
       $lib: path.resolve(import.meta.dirname, 'src/lib'),

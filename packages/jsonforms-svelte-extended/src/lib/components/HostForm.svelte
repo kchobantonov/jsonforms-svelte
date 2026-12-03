@@ -15,6 +15,18 @@
   import type { ErrorObject } from 'ajv';
   import type { HostFormProps } from './hostFormProps';
   let {
+    events,
+    renderers,
+    cells,
+    ...inputs
+  }: HostFormProps & {
+    events: ReturnType<typeof createHostEventHandlers>;
+    renderers: JsonFormsProps['renderers'];
+    cells: JsonFormsProps['cells'];
+  } = $props();
+
+  // Track each raw input independently so changing config cannot reparse an unchanged schema.
+  const {
     data = undefined,
     schema = undefined,
     uischema = undefined,
@@ -28,14 +40,7 @@
     additionalErrors = [],
     externalSchemas = [],
     ajv: suppliedAjv = undefined,
-    events,
-    renderers,
-    cells,
-  }: HostFormProps & {
-    events: ReturnType<typeof createHostEventHandlers>;
-    renderers: JsonFormsProps['renderers'];
-    cells: JsonFormsProps['cells'];
-  } = $props();
+  } = $derived(inputs);
 
   const parsedData = $derived(parseHostData(data));
   const parsedSchema = $derived(parseJson(schema, undefined));

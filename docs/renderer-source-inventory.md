@@ -99,7 +99,7 @@ AG Grid is deliberately separate/lazy; verify its actual exported registry as we
 
 ## Shadcn direct component and option scan
 
-This static scan records direct imports and direct option accesses in each principal renderer. Options inherited through shared helpers/core and dynamic bag access are additional audit work. A raw-input finding must be checked against native attachment APIs; import presence alone does not prove library fidelity.
+This static scan records direct imports and direct option accesses in each principal renderer. Options inherited through shared helpers/core and dynamic bag access are outside this static inventory. A raw-input finding must be checked against native attachment APIs; import presence alone does not prove library fidelity.
 
 | Implementation                                                                                                                          | Direct native UI imports                                                        | Direct option accesses                                                                                                              |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -164,7 +164,7 @@ File counts are checked against current source by `pnpm audit:renderer-inventory
 | Package                                       | Test files | Browser component files |
 | --------------------------------------------- | ---------- | ----------------------- |
 | `jsonforms-svelte`                            | 2          | 1                       |
-| `jsonforms-svelte-renderer-common`            | 90         | 15                      |
+| `jsonforms-svelte-renderer-common`            | 91         | 16                      |
 | `jsonforms-svelte-demo-common`                | 30         | 4                       |
 | `jsonforms-svelte-extended`                   | 53         | 19                      |
 | `jsonforms-svelte-flowbite`                   | 162        | 148                     |
@@ -175,13 +175,13 @@ File counts are checked against current source by `pnpm audit:renderer-inventory
 | `jsonforms-svelte-shadcn-sketch-ui`           | 0          | 0                       |
 | `jsonforms-svelte-shadcn-sketch-webcomponent` | 1          | 0                       |
 | `jsonforms-svelte-shadcn-webcomponent`        | 8          | 0                       |
-| `jsonforms-svelte-skeleton`                   | 164        | 151                     |
+| `jsonforms-svelte-skeleton`                   | 165        | 152                     |
 | `jsonforms-svelte-skeleton-extended`          | 63         | 56                      |
-| `jsonforms-svelte-skeleton-webcomponent`      | 6          | 0                       |
+| `jsonforms-svelte-skeleton-webcomponent`      | 7          | 0                       |
 
 ## Source coverage safeguards
 
-`pnpm audit:renderer-inventory` checks all package entry-file links and test-file counts in CI. `node scripts/check-renderer-inventory.mjs --write` refreshes test-file counts. Package `RegistryInventory.spec.ts` suites verify every source entry against the actual public exports and renderer/cell registries, including delegated cells and the separate lazy AG Grid entry. The [pinned role map](../tests/fixtures/renderer-roles.json) maps all 65 audit roles to family or shared sources and records the legacy numeric-format compatibility difference. `tests/renderer-role-inventory.spec.ts` rejects unmapped entries, missing source paths and audit-role drift. These checks cover inventory and wiring; behavioral acceptance remains in the parity audit and current tests. When adding a renderer, add selection and incompatible-schema cases, a locale/cell capability decision, demo coverage, and a capability row. Do not use entry counts as a success criterion.
+`pnpm audit:renderer-inventory` checks all package entry-file links and test-file counts in CI. `node scripts/check-renderer-inventory.mjs --write` refreshes test-file counts. Package `RegistryInventory.spec.ts` suites verify every source entry against the actual public exports and renderer/cell registries, including delegated cells and the separate lazy AG Grid entry. The [pinned role map](../tests/fixtures/renderer-roles.json) maps all 65 audit roles to family or shared sources and records the legacy numeric-format compatibility difference. `tests/renderer-role-inventory.spec.ts` rejects unmapped entries, missing source paths and audit-role drift. These checks cover inventory and wiring; behavioral acceptance requires the corresponding current tests. When adding a renderer, add selection and incompatible-schema cases, a locale/cell capability decision, demo coverage, and a capability row. Do not use entry counts as a success criterion.
 
 Use `rg --files packages/<package>/tests packages/<package>/src` to locate existing tests before adding new ones.
 

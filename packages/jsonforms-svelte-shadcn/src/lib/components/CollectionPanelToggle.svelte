@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
-  import { ChevronDownIcon as Down, ChevronUpIcon as Up } from '$lib/components/icons';
+  import { ChevronDownIcon as Down, ChevronUpIcon as Up } from './icons';
   import type { useArrayTable } from '@chobantonov/jsonforms-svelte-renderer-common';
   const {
     panel,

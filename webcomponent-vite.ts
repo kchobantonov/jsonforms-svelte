@@ -1,8 +1,18 @@
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import type { ViteUserConfig } from 'vite-plus';
+import type { Plugin, ViteUserConfig } from 'vite-plus';
 import { webComponentManualChunks } from './webcomponent-chunks.ts';
+
+// Library mode preserves NODE_ENV expressions unless they are explicitly defined.
+// Standalone browser bundles must not require a Node process global.
+export function webComponentEnvironment(): Plugin {
+  return {
+    name: 'webcomponent-production-environment',
+    apply: 'build',
+    config: () => ({ define: { 'process.env.NODE_ENV': JSON.stringify('production') } }),
+  };
+}
 
 export function webComponentSvelte() {
   return svelte({

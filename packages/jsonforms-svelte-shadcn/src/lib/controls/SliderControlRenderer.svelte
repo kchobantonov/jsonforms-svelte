@@ -7,7 +7,7 @@
     useSliderControl,
   } from '@chobantonov/jsonforms-svelte-renderer-common';
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
-  import { XIcon } from '$lib/components/icons';
+  import { XIcon } from '../components/icons';
   import { Slider } from '@jsonforms-svelte-shadcn-ui/slider';
   import { Portal } from 'bits-ui';
   import { onMount } from 'svelte';

@@ -126,18 +126,24 @@
           <ArrayLayoutRow control={binding.control} {layout} {ValidationIcon}>
             {#snippet children(index)}
               <Accordion.Item value={`item-${index}`}>
-                <Accordion.ItemTrigger
-                  class="flex w-full items-center justify-between border-b text-start last:border-b-0"
-                  {...binding.skeletonProps('Accordion.ItemTrigger')}
-                >
-                  <ArrayLayoutItemHeading {index} {collection} hideAvatar={layout.hideAvatar}>
-                    {#snippet avatar()}<Avatar
-                        class="preset-filled-primary-500 size-10 rounded-full"
-                      >
-                        <Avatar.Fallback>{index + 1}</Avatar.Fallback>
-                      </Avatar>{/snippet}
-                  </ArrayLayoutItemHeading>
+                <div class="flex items-center border-b">
+                  <Accordion.ItemTrigger
+                    class="flex min-w-0 flex-1 items-center justify-between text-start"
+                    {...binding.skeletonProps('Accordion.ItemTrigger')}
+                  >
+                    <ArrayLayoutItemHeading {index} {collection} hideAvatar={layout.hideAvatar}>
+                      {#snippet avatar()}<Avatar
+                          class="preset-filled-primary-500 size-10 rounded-full"
+                        >
+                          <Avatar.Fallback>{index + 1}</Avatar.Fallback>
+                        </Avatar>{/snippet}
+                    </ArrayLayoutItemHeading>
 
+                    <Accordion.ItemIndicator class="group shrink-0">
+                      <ChevronDownOutline class="size-4 group-data-[state=open]:hidden" />
+                      <ChevronUpOutline class="hidden size-4 group-data-[state=open]:block" />
+                    </Accordion.ItemIndicator>
+                  </Accordion.ItemTrigger>
                   <div class="me-2 flex shrink-0 items-center gap-1">
                     {#if layout.showSortButtons}
                       <TupleAction
@@ -165,11 +171,7 @@
                       {#snippet icon()}<TrashBinOutline class="h-3 w-3" />{/snippet}
                     </TupleAction>
                   </div>
-                  <Accordion.ItemIndicator class="group shrink-0">
-                    <ChevronDownOutline class="size-4 group-data-[state=open]:hidden" />
-                    <ChevronUpOutline class="hidden size-4 group-data-[state=open]:block" />
-                  </Accordion.ItemIndicator>
-                </Accordion.ItemTrigger>
+                </div>
 
                 <Accordion.ItemContent
                   class="p-4"

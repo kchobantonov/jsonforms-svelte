@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { JsonTypeIcon } from '@chobantonov/jsonforms-svelte-renderer-common';
+  import { JsonTypeIcon as CommonJsonTypeIcon } from '@chobantonov/jsonforms-svelte-renderer-common';
   import type { ComponentProps } from 'svelte';
-  const props: Omit<ComponentProps<typeof JsonTypeIcon>, 'activeColor'> = $props();
+  type Props = Omit<ComponentProps<typeof CommonJsonTypeIcon>, 'activeColor'>;
+  const props: Props = $props();
 </script>
 
-<JsonTypeIcon {...props} activeColor="text-foreground" />
+<CommonJsonTypeIcon {...props} activeColor="text-foreground" />

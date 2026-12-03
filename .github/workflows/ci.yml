@@ -11,6 +11,10 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   fallow:
     name: Fallow changed-code audit
@@ -24,30 +28,23 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.21.2
         with:
-          version: 10.28.2
-
-      - name: Use Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22.x
-          cache: pnpm
+          node-version-file: .node-version
+          cache: true
+          run-install: false
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: vp install --frozen-lockfile
 
       - name: Audit introduced findings
-        run: pnpm run fallow:audit --base "${{ github.event.pull_request.base.sha }}" --format github-summary >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        run: pnpm run fallow:audit --base "${{ github.event.pull_request.base.sha }}" --format github-summary | tee -a "$GITHUB_STEP_SUMMARY"
 
   build:
-    # Playwright 1.58.2 does not support Chromium on Ubuntu 26.04.
+    # Playwright 1.58.1 does not support Chromium on Ubuntu 26.04.
     runs-on: ubuntu-24.04
-
-    strategy:
-      matrix:
-        node-version: [22.x]
 
     steps:
       - uses: actions/checkout@v4
@@ -58,19 +55,15 @@ jobs:
         if: github.event_name == 'pull_request'
         run: git show-ref --verify --quiet refs/heads/master || git branch master origin/master
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.21.2
         with:
-          version: 10.28.2
-
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: pnpm
+          node-version-file: .node-version
+          cache: true
+          run-install: false
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: vp install --frozen-lockfile
 
       - name: Check public release group
         run: pnpm run check:release-group
@@ -84,8 +77,8 @@ jobs:
       - name: Check renderer source inventory
         run: pnpm audit:renderer-inventory
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - name: Test release tooling
+        run: pnpm run test:release
 
       - name: Build
         run: pnpm run build:pages
@@ -100,14 +93,54 @@ jobs:
       - name: Validate release tarballs
         run: node scripts/pack-release.mjs
 
-      - name: Run workspace tests
-        run: pnpm test
+      - name: Test packed Web Components
+        run: pnpm run test:packed
+        env:
+          JSONFORMS_PACKED_ARTIFACTS: /tmp/jsonforms-release-packs
+
+      - name: Test standalone Web Components
+        run: pnpm run test:standalone
+
+      - name: Run package tests with coverage
+        run: pnpm run test:coverage
+
+      - name: Run demo tests
+        run: pnpm --workspace-concurrency=1 -r --filter './apps/**' --if-present run test
+
+      - name: Run integration tests
+        run: pnpm --dir tests exec vp test run --exclude packed-webcomponents.spec.ts
+        env:
+          JSONFORMS_PACKED_ARTIFACTS: /tmp/jsonforms-release-packs
+
+      - name: Merge coverage reports
+        run: pnpm run merge-report
+
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports
+          path: |
+            coverage/lcov.info
+            packages/*/coverage/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish coverage to Coveralls
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: coverage/lcov.info
+          format: lcov
 
       - name: Check declared Svelte compiler minimums
         run: pnpm check:svelte-minimums
 
       - name: Verify imported spec fixture provenance
         run: pnpm audit:spec-examples
+
+      - name: Setup Pages
+        if: github.event_name == 'push'
+        uses: actions/configure-pages@v5
 
       - name: Upload build artifacts
         if: github.event_name == 'push'

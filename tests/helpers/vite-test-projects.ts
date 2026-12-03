@@ -1,4 +1,4 @@
-import type { TestUserConfig } from 'vite-plus';
+import { coverageConfigDefaults, type TestUserConfig } from 'vite-plus';
 import { playwright } from 'vite-plus/test/browser-playwright';
 
 function browserExclusions(suite: string) {
@@ -24,6 +24,14 @@ export function workspaceTests(
   return {
     // Preserve separate SvelteKit browser and server plugin lifecycles.
     sharedViteServer: false,
+    maxWorkers: 2,
+    coverage: {
+      provider: 'v8',
+      include: ['src/lib/**/*.{js,ts,svelte}'],
+      exclude: [...coverageConfigDefaults.exclude, '**/components/ui/**'],
+      reporter: ['text-summary', 'lcov', 'html', 'json'],
+      reportsDirectory: 'coverage',
+    },
     expect: { requireAssertions: true },
     projects: [
       {

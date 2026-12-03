@@ -15,10 +15,10 @@
   import ContainerValidationIndicator from './components/ContainerValidationIndicator.svelte';
   import ConfirmationDialog from './components/ConfirmationDialog.svelte';
   import MixedFrame from './components/MixedFrame.svelte';
-  import JsonTypeIcon from '$lib/components/JsonTypeIcon.svelte';
-  import Pane from '$lib/components/Pane.svelte';
-  import SplitPane from '$lib/components/SplitPane.svelte';
-  import ControlWrapper from '$lib/controls/ControlWrapper.svelte';
+  import JsonTypeIcon from '../components/JsonTypeIcon.svelte';
+  import Pane from '../components/Pane.svelte';
+  import SplitPane from '../components/SplitPane.svelte';
+  import ControlWrapper from '../controls/ControlWrapper.svelte';
   import type { ControlElement } from '@jsonforms/core';
   import {
     CheckIcon,
@@ -28,7 +28,7 @@
     PencilIcon as PenOutline,
     Trash2Icon as TrashBinOutline,
     XIcon,
-  } from '$lib/components/icons';
+  } from '../components/icons';
   import * as Breadcrumb from '@jsonforms-svelte-shadcn-ui/breadcrumb';
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
   import * as Collapsible from '@jsonforms-svelte-shadcn-ui/collapsible';

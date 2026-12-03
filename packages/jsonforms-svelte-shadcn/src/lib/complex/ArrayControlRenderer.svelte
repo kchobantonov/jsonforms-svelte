@@ -22,7 +22,7 @@
     ChevronDownIcon as ChevronDownOutline,
     ChevronUpIcon as ChevronUpOutline,
     PencilIcon,
-  } from '$lib/components/icons';
+  } from '../components/icons';
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
   import { Checkbox } from '@jsonforms-svelte-shadcn-ui/checkbox';
   import * as Card from '@jsonforms-svelte-shadcn-ui/card';

@@ -372,6 +372,17 @@ it('marks the imported propertyNames failure on sensor-x itself', async () => {
   const indicator = row!.querySelector('[data-property-name-error]');
   expect(indicator).not.toBeNull();
   expect(indicator!.querySelector('button')).not.toBeNull();
+  await expect
+    .poll(() => {
+      const labelBox = label!.getBoundingClientRect();
+      const markerBox = indicator!.getBoundingClientRect();
+      return (
+        markerBox.left >= labelBox.right - 2 &&
+        markerBox.left <= labelBox.right + 20 &&
+        Math.abs(markerBox.top + markerBox.height / 2 - (labelBox.top + labelBox.height / 2)) < 8
+      );
+    })
+    .toBe(true);
   expect(row!.querySelector('input')?.value).toBe('9.1');
   const validLabel = [...view.container.querySelectorAll('label')].find(
     (candidate) => candidate.textContent?.trim() === 'sensor-deck-a',

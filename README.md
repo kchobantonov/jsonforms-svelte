@@ -1,5 +1,7 @@
 # JSON Forms Svelte renderers
 
+[![Coverage Status](https://coveralls.io/repos/github/kchobantonov/jsonforms-svelte/badge.svg?branch=master)](https://coveralls.io/github/kchobantonov/jsonforms-svelte?branch=master)
+
 A pnpm monorepo for JSON Forms on Svelte 5 with Flowbite, Skeleton, and
 shadcn-svelte renderer sets. Each set has base and extended renderers, a demo
 application, and a Web Component. The sketch presentation reuses the shadcn
@@ -31,7 +33,7 @@ required components and aliases.
 
 ## Get started
 
-Use Node 22.18+ within Node 22 and the pinned pnpm version. Install
+Use the Node version in `.node-version` and the pinned pnpm version. Install
 [Vite+](https://viteplus.dev/guide/) for the repository tooling, then run:
 
 ```sh
@@ -83,3 +85,11 @@ publishable package change with `pnpm run changeset`; private demos do not need
 one. Merge to `master` to open or update the release pull request, then merge
 that pull request to publish. The [release guide](.changeset/README.md)
 explains the version policy and validation commands.
+
+## Coverage
+
+Run `pnpm test:coverage` to collect package coverage and `pnpm merge-report` to
+produce `coverage/lcov.info`. CI uploads package reports and sends the merged
+LCOV report to Coveralls, which supplies the coverage percentage badge above.
+The badge reflects the latest uploaded report for `master`. Demo and production
+integration tests run separately from package coverage.

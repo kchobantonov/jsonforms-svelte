@@ -10,7 +10,7 @@
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
   import * as Dialog from '@jsonforms-svelte-shadcn-ui/dialog';
   import * as Select from '@jsonforms-svelte-shadcn-ui/select';
-  import { CircleAlertIcon as ExclamationCircleOutline, XIcon } from '$lib/components/icons';
+  import { CircleAlertIcon as ExclamationCircleOutline, XIcon } from '../components/icons';
   import { twMerge } from 'tailwind-merge';
   import ControlWrapper from '../controls/ControlWrapper.svelte';
   import TupleAction from '../components/TupleAction.svelte';

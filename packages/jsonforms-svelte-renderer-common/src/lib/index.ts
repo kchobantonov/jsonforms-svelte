@@ -1,3 +1,9 @@
+export {
+  useInputClearButton,
+  visibilityToggleAttributes,
+  type InputClearButtonProps,
+  type VisibilityToggleProps,
+} from './interaction/buttonActions.svelte';
 export { clearButtonAttributes } from './controls/clearButton';
 export { default as CategoryPanel } from './layout/CategoryPanel.svelte';
 export { default as CategoryLabel } from './layout/CategoryLabel.svelte';
@@ -359,3 +365,5 @@ export { default as AnyOfTabs } from './composition/AnyOfTabs.svelte';
 export { default as MixedTreeSearch } from './mixed/MixedTreeSearch.svelte';
 
 export { default as TupleActionIcon } from './tuple/TupleActionIcon.svelte';
+
+export { githubIconData } from './icons/githubIconData.js';

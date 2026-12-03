@@ -4,7 +4,7 @@ import {
   useLocalStorage,
 } from '@chobantonov/jsonforms-svelte-demo-common';
 
-export type AppMode = 'system' | 'light' | 'dark';
+type AppMode = 'system' | 'light' | 'dark';
 export const appThemeColors = ['sunset', 'ocean', 'forest', 'amber'] as const;
 export type AppThemeColor = (typeof appThemeColors)[number];
 

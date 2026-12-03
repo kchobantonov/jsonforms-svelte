@@ -17,10 +17,10 @@
   import ContainerValidationIndicator from './components/ContainerValidationIndicator.svelte';
   import ConfirmationDialog from './components/ConfirmationDialog.svelte';
   import MixedFrame from './components/MixedFrame.svelte';
-  import JsonTypeIcon from '$lib/components/JsonTypeIcon.svelte';
-  import TreeView from '$lib/components/TreeView/TreeView.svelte';
-  import type { FilterFunction, TreeNode } from '$lib/components/TreeView/types';
-  import ControlWrapper from '$lib/controls/ControlWrapper.svelte';
+  import JsonTypeIcon from '../components/JsonTypeIcon.svelte';
+  import TreeView from '../components/TreeView/TreeView.svelte';
+  import type { FilterFunction, TreeNode } from '../components/TreeView/types';
+  import ControlWrapper from '../controls/ControlWrapper.svelte';
   import type { ControlElement } from '@jsonforms/core';
   import {
     Breadcrumb,

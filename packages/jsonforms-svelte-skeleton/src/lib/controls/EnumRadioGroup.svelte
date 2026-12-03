@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { observeInheritedDirection, type TextDirection } from '../util/inheritedDirection';
+  let inheritedDirection = $state<TextDirection>('ltr');
   import { InvalidChoiceValue } from '@chobantonov/jsonforms-svelte-renderer-common';
   import { useRadioGroup } from '@chobantonov/jsonforms-svelte-renderer-common';
 
@@ -42,36 +44,42 @@
   });
 </script>
 
-<ControlWrapper {...binding.controlWrapper}>
-  <SegmentedControl
-    {...segmentedProps}
-    data-radio-orientation={vertical ? 'vertical' : 'horizontal'}
-  >
-    <SegmentedControl.Control
-      class={twMerge(
-        'btn-group preset-outlined-surface-200-800 flex w-full gap-1 p-1',
-        vertical ? 'flex-col' : 'flex-row',
-      )}
+<div
+  class="contents"
+  use:observeInheritedDirection={(direction) => (inheritedDirection = direction)}
+>
+  <ControlWrapper {...binding.controlWrapper}>
+    <SegmentedControl
+      dir={inheritedDirection}
+      {...segmentedProps}
+      data-radio-orientation={vertical ? 'vertical' : 'horizontal'}
     >
-      <SegmentedControl.Indicator class="preset-filled-primary-500 rounded-base shadow-sm" />
-      {#each choices as option, index (option.id)}
-        <SegmentedControl.Item
-          {...index === 0 ? { for: `${binding.control.id}-input` } : {}}
-          value={option.id}
-          disabled={!binding.control.enabled}
-          class="btn relative flex-1 justify-center"
-        >
-          <SegmentedControl.ItemText>{option.label}</SegmentedControl.ItemText>
-          <SegmentedControl.ItemHiddenInput
-            {...binding.skeletonProps('SegmentedControl.ItemHiddenInput')}
-            id={index === 0 ? `${binding.control.id}-input` : undefined}
-            aria-describedby={describedBy}
-            autofocus={option.id === initialChoiceId && binding.initialFocus}
-            {...binding.focusEvents()}
-          />
-        </SegmentedControl.Item>
-      {/each}
-    </SegmentedControl.Control>
-  </SegmentedControl>
-  <InvalidChoiceValue controlId={binding.control.id} value={invalidValue} />
-</ControlWrapper>
+      <SegmentedControl.Control
+        class={twMerge(
+          'btn-group preset-outlined-surface-200-800 flex w-full gap-1 p-1',
+          vertical ? 'flex-col' : 'flex-row',
+        )}
+      >
+        <SegmentedControl.Indicator class="preset-filled-primary-500 rounded-base shadow-sm" />
+        {#each choices as option, index (option.id)}
+          <SegmentedControl.Item
+            {...index === 0 ? { for: `${binding.control.id}-input` } : {}}
+            value={option.id}
+            disabled={!binding.control.enabled}
+            class="btn relative flex-1 justify-center"
+          >
+            <SegmentedControl.ItemText>{option.label}</SegmentedControl.ItemText>
+            <SegmentedControl.ItemHiddenInput
+              {...binding.skeletonProps('SegmentedControl.ItemHiddenInput')}
+              id={index === 0 ? `${binding.control.id}-input` : undefined}
+              aria-describedby={describedBy}
+              autofocus={option.id === initialChoiceId && binding.initialFocus}
+              {...binding.focusEvents()}
+            />
+          </SegmentedControl.Item>
+        {/each}
+      </SegmentedControl.Control>
+    </SegmentedControl>
+    <InvalidChoiceValue controlId={binding.control.id} value={invalidValue} />
+  </ControlWrapper>
+</div>

@@ -1,6 +1,6 @@
 # Linting, formatting, and verification
 
-The workspace uses Vite+ 1.4.0, migrated with the official `vp migrate` CLI.
+The workspace uses Vite+ from the workspace catalog.
 Vite/Vitest commands and imports use Vite+; the pnpm catalog pins its Vite alias
 and matching Vitest/browser/coverage packages. Library output still uses
 `svelte-package` and `publint`; type checks still use `svelte-check` and TypeScript.
@@ -11,11 +11,8 @@ and `.svelte.js`, preserving Svelte-aware script, template, accessibility and ru
 checks that Oxlint cannot replace. Shared fallback configuration lives in
 `scripts/eslint-config.js`, with each package's own Svelte config and TS root.
 
-The official migrator translated the existing root lint rules. The reviewed root
-`vite.config.ts` extends those rules to package/app JS/TS and preserves the base
-shadcn exceptions. New default advisory categories are disabled so migration does
-not silently add unrelated lint policy; the explicitly migrated rules remain
-active. Vite+'s generic type checking is disabled because it does not replace
+The root `vite.config.ts` defines package/app JS/TS rules and preserves the
+shadcn exceptions. Advisory categories and rule exceptions are configured explicitly in that file. Vite+'s generic type checking is disabled because it does not replace
 SvelteKit-aware `svelte-check`; `pnpm check` remains mandatory.
 
 ## Source and test layout
@@ -103,13 +100,10 @@ state, and reactive cache writes would invalidate the derived computations that
 populate them. Pending detail-dialog edits also use an imperative registry: adding a
 flush/cancel callback does not change rendered state. The unused dispatch generic in
 the core hook retains its existing public type-argument position. Both exceptions
-are scoped to their declarations. Group collapse state retains its state/effect
-synchronization because the shared core peer range starts at Svelte 5.20;
-[writable derived state requires Svelte 5.25](https://svelte.dev/docs/svelte/$derived#Overriding-derived-values).
-The compiler minimum gate verifies the declared floors. The shared core still requires this exception; family packages may retain the same state/effect synchronization for consistency.
-Flowbite and Skeleton additional-property editor state uses the same compatibility
-exception. Their group renderers retain the existing public `children` prop with a
-line-scoped unused-prop exception; this cleanup does not introduce snippet rendering.
+are scoped to their declarations. Group collapse state and Flowbite/Skeleton additional-property editors use scoped
+state/effect synchronization exceptions. Their group renderers retain the public
+`children` prop with a line-scoped unused-prop exception and handle body content
+through their existing layout integration.
 Flowbite's tree DOM-reference map is used by focus handlers only. Its match map is
 rebuilt by a derived computation. Both retain plain maps with scoped reactivity
 exceptions because map mutations are not independent rendering inputs.
@@ -150,16 +144,17 @@ CI runs the full workspace type gate after the dependency-ordered build. Workspa
 package exports point to `dist` declarations, which a fresh checkout does not yet
 have; each package build still runs its own Svelte check before bundling.
 
-## Svelte minimums
+## Svelte compatibility
 
-| Package family                     | Svelte peer minimum | Reason                                                    |
-| ---------------------------------- | ------------------- | --------------------------------------------------------- |
-| Core, shared extended, demo-common | 5.20.0              | Core uses `$props.id()`, introduced in 5.20.              |
-| Flowbite base/extended             | 5.40.0              | Flowbite Svelte 1.33.1 peer requirement.                  |
-| shadcn base/extended               | 5.33.0              | Bits UI 2.19.5 peer requirement; PaneForge requires 5.29. |
-| Skeleton base/extended             | 5.32.0              | Skeleton Svelte tooltip imports `fromAction`.             |
+Public Svelte peer ranges come from `catalogs.peers` in the workspace catalog.
+Check the package manifests and lockfile when selecting a runtime version.
+[Workspace catalog](../pnpm-workspace.yaml)
 
-`pnpm check:svelte-minimums` installs exact compiler versions in an owned temporary directory with lifecycle scripts disabled, compiles all library Svelte components and rune modules for client and server, and removes that directory. It does not modify workspace dependencies. `--compiler-dir <directory>` reuses an explicitly prepared directory with the version aliases declared in the script. This is a compiler compatibility gate. The isolated packed native consumer accepts `--svelte-floor` to build and edit the base-plus-extended form at each renderer family's advertised floor; a separately packed core-only consumer also builds and edits host data at Svelte 5.20.0; broader peer/export acceptance remains under P0.1.
+`pnpm check:svelte-minimums` compiles library Svelte components and rune modules
+with compiler versions resolved from package peer ranges and the workspace
+catalog. The gate checks explicit caret minimums before compiling. This compiler check does not establish browser or peer-dependency
+compatibility. Packed native consumers exercise package exports and runtime edits
+with the selected Svelte version. [Compiler gate](../scripts/check-svelte-minimums.mjs)
 
 `pnpm audit:spec-examples` checks that the demo adapters match the installed `@chobantonov/jsonforms-extended-spec@0.2.0` catalog and that no canonical fixture files remain in demo-common. Pass `--source <directory>` to audit another spec source. The demo and tests use the version locked in `pnpm-lock.yaml`.
 
@@ -167,6 +162,42 @@ have; each package build still runs its own Svelte check before bundling.
 
 Batch related fixes, then run the affected tests and package checks. Use the package's `prepack` script when a consumer needs refreshed library output without a production demo build. Do not call `svelte-package` directly for shadcn packages: their scripts set `SHADCN_PRESERVE_UI_IMPORTS=true`, preserving consumer UI aliases.
 
-The file, code-editor and color scripts accept family arguments (for example `shadcn`), `JSONFORMS_DEMO_LOCALE=bg` and `JSONFORMS_DEMO_NATIVE_ONLY=1` for focused checks. Code-editor and color scripts also accept `JSONFORMS_DEMO_URL` for a running demo server. An unset URL exercises the built applications. Refresh affected library output before starting a development server; Web Component checks additionally require refreshed Web Component bundles.
+Run focused production journeys from `tests/demos` through the integration
+workspace, using the file and test-name filters described in its README. Refresh
+affected library output before starting a development server. Web Component
+checks require refreshed bundles and demo copies of those bundles.
 
 Full demo matrices and packed-consumer checks remain integration and final acceptance gates. A passing development-server scenario does not replace production packaging evidence.
+
+## CI and release gates
+
+CI uses the Node version in `.node-version` and installs the frozen lockfile with
+Vite+. Library and demo builds use Vite Task caching and workspace dependency
+ordering, with two concurrent builds. SvelteKit type checks run after the build
+has generated dependency declarations. Demo artifacts are built before browser
+journeys that serve those artifacts.
+
+`pnpm test:release` checks public-package policy, pending changesets, packed
+manifest rewriting and Changesets versioning in temporary fixtures. Private demos
+and support packages are excluded from releases. Publishing runs these tests and
+validates tarballs before Changesets publishes the fixed public-package group.
+
+`pnpm test:packed` exercises Web Components extracted from release tarballs.
+`pnpm test:standalone` runs the same browser acceptance against the built `dist`
+trees, including the sketch host. `JSONFORMS_PACKED_ARTIFACTS` reuses a validated
+tarball directory for packed tests.
+
+`pnpm test:coverage` invokes each package's dedicated coverage command with V8
+coverage and per-test reporting,
+and a 90-second test budget for instrumented native-control renders.
+Shared test configuration limits workers to two; browser component files remain
+serial within each library project. Coverage excludes copied native UI trees,
+matching the ownership boundary used for the React reports. `pnpm merge-report`
+merges package LCOV files into `coverage/lcov.info` with repository-relative
+source paths. CI uploads the reports and submits the merged result to Coveralls.
+The separate demo and integration suites run after package tests. Superseded
+Pages CI runs are cancelled; release runs retain their serialized queue.
+
+Packed and standalone browser tests stage one renderer family at a time and
+remove its extraction after its checks finish. All four families are still
+exercised; this bounds temporary extraction space to one bundle instead of four.

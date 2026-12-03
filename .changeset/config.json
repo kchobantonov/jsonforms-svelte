@@ -26,6 +26,7 @@
   "updateInternalDependencies": "patch",
   "ignore": [
     "@chobantonov/jsonforms-svelte-demo-common",
+    "@chobantonov/jsonforms-svelte-integration-tests",
     "jsonforms-svelte-flowbite-demo",
     "jsonforms-svelte-pages-shell",
     "jsonforms-svelte-shadcn-demo",

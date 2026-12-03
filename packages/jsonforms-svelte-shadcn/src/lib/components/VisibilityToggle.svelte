@@ -4,44 +4,29 @@
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
   import * as Tooltip from '@jsonforms-svelte-shadcn-ui/tooltip';
   import { EyeIcon, EyeOffIcon } from './icons';
-  let {
-    label,
-    active,
-    expanded = false,
-    disabled,
-    onclick,
-    class: className = '',
-  }: {
-    label: string;
-    active: boolean;
-    expanded?: boolean;
-    disabled: boolean;
-    onclick: () => void;
-    class?: string;
-  } = $props();
-  const toggle = () => {
-    if (!disabled) onclick();
-  };
+  import {
+    visibilityToggleAttributes,
+    type VisibilityToggleProps,
+  } from '@chobantonov/jsonforms-svelte-renderer-common';
+  type Props = Omit<VisibilityToggleProps, 'style'>;
+  const props: Props = $props();
+  const button = $derived(visibilityToggleAttributes(props));
 </script>
 
 <Tooltip.Provider
   ><Tooltip.Root
     ><Tooltip.Trigger>
-      {#snippet child({ props })}
+      {#snippet child({ props: triggerProps })}
         <Button
-          {...mergeProps(props, { onclick: toggle })}
+          {...mergeProps(triggerProps, button)}
           type="button"
           variant="ghost"
           size="icon"
-          {disabled}
-          aria-label={label}
-          aria-expanded={expanded ? active : undefined}
-          aria-pressed={expanded ? undefined : active}
-          class={className}
+          class={props.class ?? ''}
         >
-          {#if active}<EyeIcon class="h-5 w-5" />{:else}<EyeOffIcon class="h-5 w-5" />{/if}
+          {#if props.active}<EyeIcon class="h-5 w-5" />{:else}<EyeOffIcon class="h-5 w-5" />{/if}
         </Button>
       {/snippet}
-    </Tooltip.Trigger><TooltipContent>{label}</TooltipContent>
+    </Tooltip.Trigger><TooltipContent>{props.label}</TooltipContent>
   </Tooltip.Root></Tooltip.Provider
 >

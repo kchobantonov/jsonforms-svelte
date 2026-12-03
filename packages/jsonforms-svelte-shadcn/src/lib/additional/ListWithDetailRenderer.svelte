@@ -17,7 +17,7 @@
     ChevronDownIcon as ChevronDownOutline,
     ChevronUpIcon as ChevronUpOutline,
     Trash2Icon as TrashBinOutline,
-  } from '$lib/components/icons';
+  } from '../components/icons';
   import ValidationBadge from '../controls/components/ValidationBadge.svelte';
   import ValidationIcon from '../controls/components/ValidationIcon.svelte';
   import { useShadcnArrayControl } from '../util';

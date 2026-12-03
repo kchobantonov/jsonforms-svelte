@@ -8,7 +8,7 @@
   import type { Snippet } from 'svelte';
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
   import * as Tooltip from '@jsonforms-svelte-shadcn-ui/tooltip';
-  import { PlusIcon, Trash2Icon } from '$lib/components/icons';
+  import { PlusIcon, Trash2Icon } from './icons';
   let {
     label,
     ariaLabel,

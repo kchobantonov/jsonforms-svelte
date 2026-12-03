@@ -19,7 +19,7 @@
     PencilIcon as PenOutline,
     PlusIcon as PlusOutline,
     Trash2Icon as TrashBinOutline,
-  } from '$lib/components/icons';
+  } from '../../components/icons';
 
   import { additionalPropertiesDefaultTranslations } from '../../i18n/additionalPropertiesTranslations';
   import { getPortalTarget, setIsDynamicProperty, useControlAppliedOptions } from '../../util';

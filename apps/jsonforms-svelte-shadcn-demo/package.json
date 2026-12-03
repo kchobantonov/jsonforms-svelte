@@ -34,7 +34,7 @@
     "monaco-editor": "catalog:",
     "runed": "catalog:",
     "svelte-toolbelt": "catalog:",
-    "tailwind-merge": "^3.4.0",
+    "tailwind-merge": "^3.7.3",
     "tailwind-variants": "catalog:",
     "@chobantonov/jsonforms-svelte-renderer-common": "workspace:*"
   },
@@ -48,7 +48,7 @@
     "@types/node": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "paneforge": "catalog:",
-    "playwright": "^1.58.1",
+    "playwright": "^1.65.2",
     "shadcn-svelte": "catalog:",
     "svelte": "catalog:",
     "svelte-check": "catalog:",

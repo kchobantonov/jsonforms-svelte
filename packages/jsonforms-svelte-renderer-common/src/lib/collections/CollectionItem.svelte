@@ -7,7 +7,6 @@
   import { DynamicUiContextSymbol, type DynamicUiContext } from '../dynamic/dynamicUi.js';
   import { dataPathSegments } from '../core/dataPath.js';
   import { useJsonForms } from '@chobantonov/jsonforms-svelte';
-  // eslint-disable-next-line svelte/no-unused-props -- Context getters read the reactive props object.
   let props: {
     identity: string;
     path: string;

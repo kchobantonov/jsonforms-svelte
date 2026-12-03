@@ -157,8 +157,12 @@
   :where(.property-rows) :global([data-additional-property-row]) {
     min-width: 0;
   }
-  :where(.property-rows) :global([data-additional-property-row] label[for$='-input']) {
+  :where(.property-rows) :global([data-additional-property-row] label[for$='-input']),
+  :where(.property-rows) :global([data-additional-property-row] [data-control-label-accessory]) {
     max-width: calc(100% - 5rem);
+  }
+  :where(.property-rows) :global([data-control-label-accessory] > label[for$='-input']) {
+    max-width: 100%;
   }
   :where(.property-rows)
     :global([data-additional-property-row] label[for$='-input'] > span:first-child) {

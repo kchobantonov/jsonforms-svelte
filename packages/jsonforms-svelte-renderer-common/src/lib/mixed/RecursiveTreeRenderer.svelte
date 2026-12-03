@@ -43,7 +43,6 @@
   import RecursiveNodeLink from './RecursiveNodeLink.svelte';
 
   // Adapter components are used by dynamic tags and the child navigation context.
-  // eslint-disable-next-line svelte/no-unused-props
   const props: ControlProps & {
     Tree: Component<RecursiveTreeViewProps>;
     Link: Component<RecursiveTreeLinkProps>;

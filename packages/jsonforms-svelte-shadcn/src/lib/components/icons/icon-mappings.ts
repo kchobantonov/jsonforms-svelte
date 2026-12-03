@@ -18,7 +18,7 @@ import Clock3Icon from '@lucide/svelte/icons/clock-3';
 import Dice5Icon from '@lucide/svelte/icons/dice-5';
 import EyeIcon from '@lucide/svelte/icons/eye';
 import EyeOffIcon from '@lucide/svelte/icons/eye-off';
-import GithubIcon from '@lucide/svelte/icons/github';
+import GithubIcon from './LucideGithub.svelte';
 import LaptopMinimalCheckIcon from '@lucide/svelte/icons/laptop-minimal-check';
 import ListIcon from '@lucide/svelte/icons/list';
 import MenuIcon from '@lucide/svelte/icons/menu';

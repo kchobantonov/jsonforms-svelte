@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vite-plus/test';
+import { page } from 'vite-plus/test/browser';
 import '../src/lib/webcomponent-register.js';
 
 let element: HTMLElement | undefined;
@@ -586,7 +587,8 @@ it('sends refused Markdown links to the author event without a form alert', asyn
   });
   document.body.append(element);
   const warnings = () => events.filter((event) => event.detail.code === 'markup.urlRefused');
-  await vi.waitFor(() => expect(warnings()).toHaveLength(1));
+  await expect.element(page.getByText('Help', { exact: true })).toBeVisible();
+  expect(warnings()).toHaveLength(1);
   expect(warnings()[0].bubbles).toBe(true);
   expect(warnings()[0].composed).toBe(true);
   expect(element.shadowRoot?.textContent).toContain('Help');

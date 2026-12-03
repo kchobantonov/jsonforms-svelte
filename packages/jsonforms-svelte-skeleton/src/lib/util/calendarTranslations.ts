@@ -25,7 +25,7 @@ export function calendarTranslations(
           : state.selected
             ? 'calendar.selectedDate'
             : 'calendar.chooseDate',
-        { date: state.formattedDate },
+        { date: state.valueText },
       ),
     nextTrigger: (mode) => message(next[mode]),
     prevTrigger: (mode) => message(previous[mode]),

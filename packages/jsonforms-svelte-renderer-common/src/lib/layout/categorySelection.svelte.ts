@@ -10,7 +10,7 @@ interface CategoryState {
   readonly uischema: UISchemaElement;
 }
 
-/** A disappearing category header may leave focus on the page or its custom-element host. */
+/** Recover only owned focus left on an unavailable header, the page, or its host. */
 export function categoryFocusWasLost(
   root: HTMLElement | undefined,
   focusedElement: HTMLElement | undefined,
@@ -19,12 +19,15 @@ export function categoryFocusWasLost(
   const wasInsideRoot = !focusedElement.isConnected || root.contains(focusedElement);
   if (!wasInsideRoot) return false;
   const tree = root.getRootNode();
+  const activeElement = tree instanceof ShadowRoot ? tree.activeElement : document.activeElement;
+  if (activeElement === focusedElement)
+    return focusedElement.closest(':disabled, [hidden], [inert]') !== null;
   if (tree instanceof ShadowRoot)
     return (
-      tree.activeElement === null &&
-      (document.activeElement === tree.host || document.activeElement === document.body)
+      activeElement === null &&
+      [tree.host, document.body].some((owner) => owner === document.activeElement)
     );
-  return document.activeElement === document.body;
+  return activeElement === document.body;
 }
 
 /** Selection belongs to a category identity, never to its filtered position. */
