@@ -154,3 +154,15 @@ it('indexes the visible text of a refused Markdown link without its destination'
   expect(summary).toBe('Support');
   expect(summary).not.toContain('javascript:');
 });
+
+it('keeps locale explicit in Label summaries', () => {
+  const state = form(false);
+  state.jsonforms.i18n = {
+    locale: 'bg',
+    translate: createTranslator((_key, fallback) => fallback),
+  };
+  const label: LabelElement = { type: 'Label', text: '{locale}', options: { interpolate: true } };
+  expect(labelSummaryText(state, label, '', undefined, undefined, evaluator)).toBe('');
+  const explicit = { ...label, options: { ...label.options, textParams: { locale: '{locale}' } } };
+  expect(labelSummaryText(state, explicit, '', undefined, undefined, evaluator)).toBe('bg');
+});

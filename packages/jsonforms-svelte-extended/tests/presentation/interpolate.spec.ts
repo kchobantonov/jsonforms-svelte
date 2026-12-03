@@ -17,9 +17,7 @@ it.each(['alert("x")', 'require("fs")', 'data.toString()', 'data.x = 1', 'while 
       buildNamespaceScope({ data: { x: 1 }, dynamicAllowed: true }),
     );
     expect(resolved.failures).toHaveLength(1);
-    expect(
-      renderTemplate(splitTemplate('{value}'), buildTextScope(resolved.params, 'en')).text,
-    ).toBe('');
+    expect(renderTemplate(splitTemplate('{value}'), buildTextScope(resolved.params)).text).toBe('');
   },
 );
 it.each(['constructor', '__proto__', 'hasOwnProperty'])('does not read inherited %s', (key) => {
@@ -27,9 +25,7 @@ it.each(['constructor', '__proto__', 'hasOwnProperty'])('does not read inherited
     { value: `{data.${key}}` },
     buildNamespaceScope({ data: {}, dynamicAllowed: true }),
   );
-  expect(renderTemplate(splitTemplate('{value}'), buildTextScope(resolved.params, 'en')).text).toBe(
-    '',
-  );
+  expect(renderTemplate(splitTemplate('{value}'), buildTextScope(resolved.params)).text).toBe('');
 });
 it('does not call functions supplied as data', () => {
   let calls = 0;
@@ -50,10 +46,11 @@ it('preserves quote-aware braces and literal escaping', () => {
 it('percent-encodes substitutions in authored Markdown link targets', () => {
   const rendered = renderTemplate(
     splitTemplate('[Open {name}](https://example.com/items/{slug}?lang={localeCode})'),
-    buildTextScope(
-      { name: '[unsafe](javascript:alert(1))', slug: 'a/b?x=(1)&y=2', localeCode: 'bg BG' },
-      'en',
-    ),
+    buildTextScope({
+      name: '[unsafe](javascript:alert(1))',
+      slug: 'a/b?x=(1)&y=2',
+      localeCode: 'bg BG',
+    }),
     escapeMarkdownSubstitution,
   ).text;
   expect(rendered).toContain('https://example.com/items/a%2Fb%3Fx%3D%281%29%26y%3D2?lang=bg%20BG');
@@ -71,7 +68,7 @@ it('percent-encodes substitutions in authored Markdown link targets', () => {
 it('keeps unmatched parentheses in URL values inside the authored link', () => {
   const rendered = renderTemplate(
     splitTemplate('[Open](https://example.com/items/{slug})'),
-    buildTextScope({ slug: 'a)b(c' }, 'en'),
+    buildTextScope({ slug: 'a)b(c' }),
     escapeMarkdownSubstitution,
   ).text;
   const links = parseMarkdown(rendered)
@@ -85,7 +82,7 @@ it('keeps unmatched parentheses in URL values inside the authored link', () => {
 it('keeps substitutions in code spans and link titles as text', () => {
   const rendered = renderTemplate(
     splitTemplate('`[x]({code})` [Open](https://example.com/{slug} "{title}")'),
-    buildTextScope({ code: 'a b', slug: 'a/b', title: 'a b' }, 'en'),
+    buildTextScope({ code: 'a b', slug: 'a/b', title: 'a b' }),
     escapeMarkdownSubstitution,
   ).text;
   expect(rendered).toContain('`[x](a b)`');

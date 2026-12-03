@@ -18,7 +18,6 @@
     buildTextScope,
     dynamicValuesEnabled,
     hasExpressions,
-    reservedParamNames,
     splitTemplate,
   } from '../presentation/interpolate';
   import { escapeMarkdownSubstitution } from '../presentation/markdownEscape';
@@ -62,7 +61,6 @@
       (value) => typeof value === 'string' && hasExpressions(splitTemplate(value)),
     ),
   );
-  const reserved = $derived(reservedParamNames(textParams));
   const namespace = $derived(
     buildNamespaceScope({
       data: hasExpressionParams ? form.core?.data : undefined,
@@ -120,7 +118,7 @@
     const resolved = loaded.resolveTextParams(textParams, namespace, locale, translate);
     const rendered = loaded.renderTemplate(
       expressions!,
-      buildTextScope(resolved.params, locale),
+      buildTextScope(resolved.params),
       request.markdown ? escapeMarkdownSubstitution : undefined,
       locale,
       translate,
@@ -191,7 +189,7 @@
     {#if loadedEvaluator}
       {@const { resolved, rendered } = interpolated(loadedEvaluator)}
       {@render body(rendered.text)}
-      {#if resolved.failures.length || rendered.failures.length || reserved.length}
+      {#if resolved.failures.length || rendered.failures.length}
         <AuthorFailureDiagnostic
           code="markup.interpolationFailed"
           message="Text interpolation could not resolve one or more author expressions."
@@ -199,11 +197,7 @@
         />
         <p role="alert" data-markup-diagnostic="interpolationFailed">
           {message('interpolationFailed', {
-            detail: [
-              ...resolved.failures,
-              ...rendered.failures,
-              ...reserved.map((name) => `textParams.${name} is reserved`),
-            ].join('; '),
+            detail: [...resolved.failures, ...rendered.failures].join('; '),
           })}
         </p>
       {/if}

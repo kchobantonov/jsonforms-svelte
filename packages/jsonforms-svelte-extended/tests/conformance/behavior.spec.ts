@@ -29,7 +29,7 @@ it('markdown-substitution', () => {
   const { input, expected } = vector('markdown-substitution');
   const result = renderTemplate(
     splitTemplate(input.text!),
-    buildTextScope(input.params!, 'en'),
+    buildTextScope(input.params!),
     escapeMarkdown,
     'en',
   );

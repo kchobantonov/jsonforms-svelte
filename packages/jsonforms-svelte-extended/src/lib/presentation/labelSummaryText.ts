@@ -68,7 +68,7 @@ export function labelSummaryText(
   return displayed(
     evaluator.renderTemplate(
       segments,
-      buildTextScope(resolved.params, form.i18n?.locale),
+      buildTextScope(resolved.params),
       request.markdown ? escapeMarkdownSubstitution : undefined,
       form.i18n?.locale,
       form.i18n?.translate,

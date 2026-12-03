@@ -22,7 +22,7 @@ const render = (
   const resolved = resolveTextParams(params, ns, locale);
   const out = renderTemplate(
     splitTemplate(template),
-    buildTextScope(resolved.params, locale),
+    buildTextScope(resolved.params),
     undefined,
     locale,
   );
@@ -149,7 +149,7 @@ describe('translate, in a parameter value', () => {
     const resolved = resolveTextParams({ v: value }, ns, locale, tr);
     const out = renderTemplate(
       splitTemplate('{v}'),
-      buildTextScope(resolved.params, locale),
+      buildTextScope(resolved.params),
       undefined,
       locale,
       tr,
