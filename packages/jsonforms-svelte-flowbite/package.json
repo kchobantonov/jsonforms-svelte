@@ -20,7 +20,8 @@
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "lint": "vp fmt --check . && vp lint . && eslint .",
     "format": "vp fmt .",
-    "test": "vp test --run"
+    "test": "vp test --run",
+    "test:coverage": "vp test --run --coverage --reporter=verbose --testTimeout=90000"
   },
   "files": [
     "dist",
@@ -55,7 +56,8 @@
     "maska": "catalog:",
     "svelte": "catalog:peers",
     "tailwind-merge": "catalog:peers",
-    "tailwind-variants": "catalog:"
+    "tailwind-variants": "catalog:",
+    "@chobantonov/jsonforms-svelte-renderer-common": "workspace:^"
   },
   "devDependencies": {
     "@chobantonov/jsonforms-svelte": "workspace:*",
@@ -75,11 +77,11 @@
     "flowbite-svelte-icons": "catalog:",
     "lodash": "^4.17.21",
     "maska": "catalog:",
-    "playwright": "^1.58.1",
+    "playwright": "^1.65.2",
     "publint": "catalog:",
     "svelte": "catalog:",
     "svelte-check": "catalog:",
-    "tailwind-merge": "^3.4.0",
+    "tailwind-merge": "^3.7.3",
     "tailwind-variants": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
@@ -87,6 +89,7 @@
     "vitest": "catalog:",
     "vitest-browser-svelte": "catalog:",
     "vite-plus": "catalog:",
-    "@chobantonov/jsonforms-extended-spec": "catalog:"
+    "@chobantonov/jsonforms-extended-spec": "catalog:",
+    "@chobantonov/jsonforms-svelte-renderer-common": "workspace:*"
   }
 }

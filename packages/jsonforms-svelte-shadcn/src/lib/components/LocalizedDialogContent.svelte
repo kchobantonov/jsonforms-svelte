@@ -2,7 +2,7 @@
   import type { ComponentProps, Snippet } from 'svelte';
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
   import * as Dialog from '@jsonforms-svelte-shadcn-ui/dialog';
-  import { XIcon } from '$lib/components/icons';
+  import { XIcon } from './icons';
 
   let {
     children,

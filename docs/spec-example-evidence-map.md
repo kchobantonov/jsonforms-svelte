@@ -4,10 +4,6 @@ Each row links a canonical catalog fixture to its primary built-demo browser
 journey. A source reference alone does not prove a passing run; use current
 test output for that claim.
 
-The newly shared `spec-job-application` has not yet been added to this production
-browser evidence map; its catalog and three-demo build checks passed at the
-time of review.
-
 | Catalog example                       | Built-demo evidence                                                                                                                                                                                                                   |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `spec-additional-errors`              | [additional-errors](../tests/demos/additional-errors.spec.ts)                                                                                                                                                                         |
@@ -35,6 +31,7 @@ time of review.
 | `spec-file-control`                   | [file-control](../tests/demos/file-control.spec.ts)                                                                                                                                                                                   |
 | `spec-group-layout`                   | [group-layout](../tests/demos/group-layout.spec.ts)                                                                                                                                                                                   |
 | `spec-input-adornments`               | [input-adornments](../tests/demos/input-adornments.spec.ts)                                                                                                                                                                           |
+| `spec-job-application`                | [job-application-actions](../tests/demos/job-application-actions.spec.ts), [job-application-profile-picture](../tests/demos/job-application-profile-picture.spec.ts)                                                                  |
 | `spec-json-editor`                    | [json-editor](../tests/demos/json-editor.spec.ts)                                                                                                                                                                                     |
 | `spec-json-inference`                 | [inference](../tests/demos/inference.spec.ts)                                                                                                                                                                                         |
 | `spec-kitchen-sink`                   | [kitchen-sink-journey](../tests/demos/kitchen-sink-journey.spec.ts)                                                                                                                                                                   |
@@ -60,5 +57,5 @@ time of review.
 | `spec-tuple-control`                  | [tuple-control](../tests/demos/tuple-control.spec.ts)                                                                                                                                                                                 |
 | `spec-validator-profile`              | [validator-profile-acceptance](../tests/demos/validator-profile-acceptance.spec.ts)                                                                                                                                                   |
 
-All 47 catalog IDs have a linked production test source. The map does not
+All 50 installed catalog IDs have linked production test sources. The map does not
 expand a test's scope beyond the assertions described in the example matrix.

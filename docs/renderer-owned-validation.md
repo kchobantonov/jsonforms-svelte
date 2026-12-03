@@ -1,6 +1,6 @@
 # Renderer-owned validation
 
-`JsonForms` provides `useOwnedErrors()` and `onvaliditychange` for the integration required by spec §§15.4–15.6. The ordinary `onchange` event retains its JSON Forms contract: data and schema errors. It does not fold additional errors into `errors`.
+Import `useOwnedErrors` from `@chobantonov/jsonforms-svelte-renderer-common`. Its `JsonForms` host supplies the store and accepts `onvaliditychange` for the integration required by spec §§15.4–15.6. The ordinary `onchange` event retains its JSON Forms contract: data and schema errors. It does not fold additional errors into `errors`.
 
 ## Publishing
 
@@ -24,6 +24,18 @@ Publication merges into current core state. It does not replay a captured data s
 
 The demo wrappers forward validity events, and all three Demo badges combine schema and additional errors. Pending validation and submission gates remain separate from this error-count display.
 
-## Remaining integration
+## Host and editor integration
 
-The store and form channel are implemented and tested. The extended form forwards the callback and exposes merged additional errors in its action context. Web Components emit a typed `validity-change` CustomEvent with the same payload; attach listeners before inserting the element. Monaco editors opt in through `propagateErrors` and publish one owned parse or language-service summary. Error-level markers are scoped to the editor model; language changes and corrections retract that editor’s summary, while schema validation and host errors remain independent. The canonical additional-errors demo supplies simulated server actions and field-value-based retraction. Pending language analysis, generation rejection, collection occurrence identity, property rename, tuple-tail and mixed literal-detail reassociation now have targeted native and production acceptance. Text/password/duration lifetimes are also covered. Host-owned submit rules can close over the reactive validity callback, requiring `current && !pending` and empty schema/additional errors; these rules are verified against all three native Button implementations. This does not add a validation-state field to core rule context or serialized UI schemas. Local file-operation warnings do not use this channel: rejected selections that leave valid data unchanged remain local feedback under the newer file contract.
+The extended form forwards `onvaliditychange` and exposes merged additional errors
+in its action context. Web Components emit a typed `validity-change` CustomEvent
+with the same payload; attach listeners before inserting the element.
+
+Monaco editors opt in through `propagateErrors` and publish one owned parse or
+language-service summary. Error-level markers are scoped to the editor model.
+Language changes and corrections retract that editor's summary. Schema validation
+and host errors retain their own lifetimes. The additional-errors demo illustrates
+simulated server actions and field-value-based retraction.
+
+Host-owned submit rules can close over the reactive validity callback and require
+`current && !pending` with empty schema and additional errors. Rejected file
+selections that preserve valid stored data produce local operation feedback.

@@ -1,6 +1,6 @@
 import { expect } from 'vite-plus/test';
 import { demoTest } from '../helpers/demo';
-import messages from '../../packages/jsonforms-svelte-demo-common/src/lib/components/demo-messages.json';
+import messages from '../../packages/jsonforms-svelte-demo-common/src/lib/i18n/messages.js';
 
 const luminance = (channels: number[]) =>
   channels
@@ -38,30 +38,45 @@ demoTest(
       }
       const link = page.getByRole('link', { name: messages[locale]['spec.source'] });
       await expect.poll(() => link.isVisible()).toBe(true);
-      const { foreground, background } = await link.evaluate((element) => {
-        const canvas = document.createElement('canvas');
-        const context = canvas.getContext('2d')!;
-        const channels = (color: string) => {
-          context.clearRect(0, 0, 1, 1);
-          context.fillStyle = color;
-          context.fillRect(0, 0, 1, 1);
-          return [...context.getImageData(0, 0, 1, 1).data];
-        };
-        const foreground = channels(getComputedStyle(element).color).slice(0, 3);
-        let ancestor = element.parentElement;
-        while (ancestor) {
-          const color = channels(getComputedStyle(ancestor).backgroundColor);
-          if (color[3] >= 254) return { foreground, background: color.slice(0, 3) };
-          ancestor = ancestor.parentElement;
-        }
-        return { foreground, background: [255, 255, 255] };
-      });
-      const bright = Math.max(luminance(foreground), luminance(background));
-      const dark = Math.min(luminance(foreground), luminance(background));
-      expect(
-        (bright + 0.05) / (dark + 0.05),
-        `${family} ${locale} ${mode} foreground=${foreground} background=${background}`,
-      ).toBeGreaterThanOrEqual(4.5);
+      await expect
+        .poll(() =>
+          page
+            .locator('html')
+            .evaluate(
+              (element) =>
+                element.getAttribute('data-mode') ??
+                (element.classList.contains('dark') ? 'dark' : 'light'),
+            ),
+        )
+        .toBe(mode);
+      await expect
+        .poll(
+          async () => {
+            const { foreground, background } = await link.evaluate((element) => {
+              const canvas = document.createElement('canvas');
+              const context = canvas.getContext('2d')!;
+              const channels = (color: string) => {
+                context.clearRect(0, 0, 1, 1);
+                context.fillStyle = color;
+                context.fillRect(0, 0, 1, 1);
+                return [...context.getImageData(0, 0, 1, 1).data];
+              };
+              const foreground = channels(getComputedStyle(element).color).slice(0, 3);
+              let ancestor = element.parentElement;
+              while (ancestor) {
+                const color = channels(getComputedStyle(ancestor).backgroundColor);
+                if (color[3] >= 254) return { foreground, background: color.slice(0, 3) };
+                ancestor = ancestor.parentElement;
+              }
+              return { foreground, background: [255, 255, 255] };
+            });
+            const bright = Math.max(luminance(foreground), luminance(background));
+            const dark = Math.min(luminance(foreground), luminance(background));
+            return (bright + 0.05) / (dark + 0.05);
+          },
+          { message: `${family} ${locale} ${mode} source-link contrast` },
+        )
+        .toBeGreaterThanOrEqual(4.5);
     }
   },
   { timeout: 20_000 },

@@ -50,7 +50,7 @@ it('keeps every canonical example linked to a production evidence source', () =>
   const catalog = JSON.parse(
     readFileSync(resolve(specRoot, 'examples/catalog.json'), 'utf8'),
   ) as Array<{ id: string }>;
-  const documented = catalog.filter(({ id }) => id !== 'job-application');
+  const documented = catalog;
   const map = readFileSync(resolve(root, 'docs/spec-example-evidence-map.md'), 'utf8');
   const rows = [...map.matchAll(/^\|\s*`spec-([^`]+)`\s*\|\s*(.+?)\s*\|$/gm)];
   const ids = rows.map((row) => row[1]);

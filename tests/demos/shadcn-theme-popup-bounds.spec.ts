@@ -1,6 +1,6 @@
 import { expect } from 'vite-plus/test';
 import { demoTest } from '../helpers/demo';
-import messages from '../../packages/jsonforms-svelte-demo-common/src/lib/components/demo-messages.json';
+import messages from '../../packages/jsonforms-svelte-demo-common/src/lib/i18n/messages.js';
 
 demoTest(
   'shadcn-theme-popup-bounds',
@@ -35,7 +35,7 @@ demoTest(
         .toBe(true);
 
       const lastItem = menu.locator('[data-slot="select-item"]').last();
-      await lastItem.scrollIntoViewIfNeeded();
+      await trigger.press('End');
       await expect
         .poll(async () => {
           const [menuBounds, itemBounds] = await Promise.all([
@@ -61,7 +61,7 @@ demoTest(
       const menu = page.locator('[data-slot="select-content"][data-state="open"]');
       await menu.waitFor();
       const lastItem = menu.locator('[data-slot="select-item"]').last();
-      await lastItem.scrollIntoViewIfNeeded();
+      await page.locator(`[data-slot="select-trigger"]#${id}`).press('End');
       await expect
         .poll(async () => {
           const [menuBounds, itemBounds] = await Promise.all([

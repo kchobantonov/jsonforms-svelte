@@ -28,5 +28,5 @@ define portable behavior. The manifests and lockfile record the consumed version
 - [Example-to-test map](spec-example-evidence-map.md) links imported spec
   examples to production tests. Run current tests before claiming a pass.
 
-Completed upgrade ledgers and component review notes remain in Git history.
+Completed upgrade ledgers and historical component reviews remain in Git history.
 Their dated acceptance counts are not current test results.

@@ -16,6 +16,31 @@ Do not catalogue ordinary coding mistakes. Preserve behavior across renderer
 sets; explicitly record platform limitations and unverified support instead of
 claiming parity. Distinguish executable tests from proposed acceptance cases.
 
-Before reporting renderer work complete, run the repository lint and format
-checks (`pnpm run lint` and `pnpm run check-format`). Fix errors in changed files
-and report any remaining warnings or failures accurately.
+# Implementation verification
+
+After every implementation, before reporting the work complete:
+
+- Run the tests relevant to the affected behavior and packages. Svelte component
+  checks use `svelte-check`; run `pnpm check` after building dependency declarations.
+  For release-tooling or package-export changes, also run `pnpm test:release`,
+  validate release tarballs, and exercise packed and standalone Web Components.
+- Run repository lint and formatting checks: `pnpm run lint` and
+  `pnpm run check-format`.
+- Run both Fallow checks: `pnpm exec fallow dead-code` for unused files,
+  exports, types, and dependencies, and `pnpm exec fallow dupes` for duplicate
+  code.
+
+Run `pnpm run fallow:report` and review the report. Fix errors, unused code, and unnecessary duplication
+introduced by the change. Do not suppress findings merely to pass the checks.
+Report any remaining warnings, failures, or findings accurately, distinguishing
+existing findings from those introduced by the change. See
+[development checks](docs/linting-and-formatting.md) for the Fallow workflow.
+
+# Changesets
+
+For every publishable change to a public Svelte package, include a Markdown
+changeset under `.changeset/` in the same change. Select the affected public
+package and the appropriate patch, minor, or major bump; the fixed Changesets
+group releases all public packages together. An existing pending changeset may
+cover the change if its release note still describes it accurately. Changes
+limited to private demos, tooling, or documentation do not need a changeset.

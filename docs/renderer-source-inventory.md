@@ -81,25 +81,25 @@ AG Grid is deliberately separate/lazy; verify its actual exported registry as we
 - Each base family has `cells/SpecializedCells.entries.ts`: suggested string, toggle, multiline, oneOf radio, password, radio, slider, and mask delegate through `DispatchRendererCell`. Test each as a cell; delegating a control is not proof of compact error/label correctness.
 - Each extended family has `cells/index.ts`: color, duration, file, and null use delegated cells.
 - Shared `jsonforms-svelte-extended/src/lib/layouts` contains TemplateLayout, Template, and Slot with individual entries and TemplateSlotHost.
-- Shared `jsonforms-svelte/src/lib/components/ScalarCompositionControl.svelte` is used by combinators; this role exists without a separate family entry.
+- Shared `jsonforms-svelte-renderer-common/src/lib/composition/ScalarCompositionControl.svelte` is used by combinators; this role exists without a separate family entry.
 - AdditionalProperties, AdditionalItems, CombinatorProperties, TupleFields/TupleField, MixedLiteralDetail, DetailDialog, TimePicker, and tree-builder utilities affect renderer behavior even though they are not independently ranked entries.
 
 ## Shared scalar state and native adapters
 
-- [Color channel state](../packages/jsonforms-svelte-extended/src/lib/core/colorPicker.svelte.ts)
+- [Color channel state](../packages/jsonforms-svelte-extended/src/lib/color/colorPicker.svelte.ts)
   separates HEX/RGB/HSB presentation from save format, retains invalid drafts and
-  guards permission/target changes. [ColorChannels](../packages/jsonforms-svelte-extended/src/lib/components/ColorChannels.svelte)
+  guards permission/target changes. [ColorChannels](../packages/jsonforms-svelte-extended/src/lib/color/ColorChannels.svelte)
   delegates fields/selectors to each family's native `controls/components/ColorPicker.svelte`.
-  [ColorSwatch](../packages/jsonforms-svelte-extended/src/lib/components/ColorSwatch.svelte)
+  [ColorSwatch](../packages/jsonforms-svelte-extended/src/lib/color/ColorSwatch.svelte)
   converts stored HSB and renders empty/alpha checkerboards.
-- [Boolean state](../packages/jsonforms-svelte/src/lib/booleanState.svelte.ts) supplies
+- [Boolean state](../packages/jsonforms-svelte-renderer-common/src/lib/controls/booleanState.svelte.ts) supplies
   strict checked/invalid/absent state and identifies array slots for context-aware
   clearing. Family `controls/components/BooleanClearButton.svelte` files use native
   buttons; checkbox/switch renderers and delegated cells own permission and value dispatch.
 
 ## Shadcn direct component and option scan
 
-This static scan records direct imports and direct option accesses in each principal renderer. Options inherited through shared helpers/core and dynamic bag access are additional audit work. A raw-input finding must be checked against native attachment APIs; import presence alone does not prove library fidelity.
+This static scan records direct imports and direct option accesses in each principal renderer. Options inherited through shared helpers/core and dynamic bag access are outside this static inventory. A raw-input finding must be checked against native attachment APIs; import presence alone does not prove library fidelity.
 
 | Implementation                                                                                                                          | Direct native UI imports                                                        | Direct option accesses                                                                                                              |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -163,7 +163,8 @@ File counts are checked against current source by `pnpm audit:renderer-inventory
 
 | Package                                       | Test files | Browser component files |
 | --------------------------------------------- | ---------- | ----------------------- |
-| `jsonforms-svelte`                            | 90         | 15                      |
+| `jsonforms-svelte`                            | 2          | 1                       |
+| `jsonforms-svelte-renderer-common`            | 91         | 16                      |
 | `jsonforms-svelte-demo-common`                | 30         | 4                       |
 | `jsonforms-svelte-extended`                   | 53         | 19                      |
 | `jsonforms-svelte-flowbite`                   | 162        | 148                     |
@@ -174,13 +175,13 @@ File counts are checked against current source by `pnpm audit:renderer-inventory
 | `jsonforms-svelte-shadcn-sketch-ui`           | 0          | 0                       |
 | `jsonforms-svelte-shadcn-sketch-webcomponent` | 1          | 0                       |
 | `jsonforms-svelte-shadcn-webcomponent`        | 8          | 0                       |
-| `jsonforms-svelte-skeleton`                   | 164        | 151                     |
+| `jsonforms-svelte-skeleton`                   | 165        | 152                     |
 | `jsonforms-svelte-skeleton-extended`          | 63         | 56                      |
-| `jsonforms-svelte-skeleton-webcomponent`      | 6          | 0                       |
+| `jsonforms-svelte-skeleton-webcomponent`      | 7          | 0                       |
 
 ## Source coverage safeguards
 
-`pnpm audit:renderer-inventory` checks all package entry-file links and test-file counts in CI. `node scripts/check-renderer-inventory.mjs --write` refreshes test-file counts. Package `RegistryInventory.spec.ts` suites verify every source entry against the actual public exports and renderer/cell registries, including delegated cells and the separate lazy AG Grid entry. The [pinned role map](../tests/fixtures/renderer-roles.json) maps all 65 audit roles to family or shared sources and records the legacy numeric-format compatibility difference. `tests/renderer-role-inventory.spec.ts` rejects unmapped entries, missing source paths and audit-role drift. These checks cover inventory and wiring; behavioral acceptance remains in the parity audit and current tests. When adding a renderer, add selection and incompatible-schema cases, a locale/cell capability decision, demo coverage, and a capability row. Do not use entry counts as a success criterion.
+`pnpm audit:renderer-inventory` checks all package entry-file links and test-file counts in CI. `node scripts/check-renderer-inventory.mjs --write` refreshes test-file counts. Package `RegistryInventory.spec.ts` suites verify every source entry against the actual public exports and renderer/cell registries, including delegated cells and the separate lazy AG Grid entry. The [pinned role map](../tests/fixtures/renderer-roles.json) maps all 65 audit roles to family or shared sources and records the legacy numeric-format compatibility difference. `tests/renderer-role-inventory.spec.ts` rejects unmapped entries, missing source paths and audit-role drift. These checks cover inventory and wiring; behavioral acceptance requires the corresponding current tests. When adding a renderer, add selection and incompatible-schema cases, a locale/cell capability decision, demo coverage, and a capability row. Do not use entry counts as a success criterion.
 
 Use `rg --files packages/<package>/tests packages/<package>/src` to locate existing tests before adding new ones.
 

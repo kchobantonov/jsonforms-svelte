@@ -1,7 +1,10 @@
 <script lang="ts">
-  import type { RecursiveTreeNode, RecursiveTreeViewProps } from '@chobantonov/jsonforms-svelte';
-  import TreeView from '$lib/components/TreeView/TreeView.svelte';
-  import type { TreeNode } from '$lib/components/TreeView/types';
+  import type {
+    RecursiveTreeNode,
+    RecursiveTreeViewProps,
+  } from '@chobantonov/jsonforms-svelte-renderer-common';
+  import TreeView from '../../components/TreeView/TreeView.svelte';
+  import type { TreeNode } from '../../components/TreeView/types';
   import RecursiveNodeActions from './RecursiveNodeActions.svelte';
   const model: RecursiveTreeViewProps = $props();
   const project = (node: RecursiveTreeNode): TreeNode<RecursiveTreeNode> => ({

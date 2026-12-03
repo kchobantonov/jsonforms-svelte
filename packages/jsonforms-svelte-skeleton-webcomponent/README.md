@@ -10,6 +10,11 @@ open shadow root. The consuming page does not need Svelte or a build tool.
 - [Properties and attributes](#properties-and-attributes)
 - [Events](#events)
 
+The current source uses Skeleton v5. When upgrading an existing custom theme
+through `customStyle`, migrate its design tokens using the
+[Skeleton v5 migration guide](https://www.skeleton.dev/docs/svelte/get-started/migrate-from-v4).
+Preset themes are bundled; the consuming page does not need to install Skeleton.
+
 ## Loading from an npm CDN
 
 Load the browser bundle directly from jsDelivr:

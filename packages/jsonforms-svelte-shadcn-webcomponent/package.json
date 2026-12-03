@@ -17,24 +17,24 @@
     "check:watch": "svelte-check --tsconfig ./tsconfig.json --watch",
     "lint": "vp fmt --check . && vp lint . && eslint .",
     "format": "vp fmt .",
-    "test": "vp test --run"
+    "test": "vp test --run",
+    "test:coverage": "vp test --run --coverage --reporter=verbose --testTimeout=90000"
   },
   "files": [
     "dist",
     "src/lib/components/ui/stepper/LICENSE",
     "src/lib/components/ui/tags-input/LICENSE",
     "!dist/**/*.test.*",
-    "!dist/**/*.spec.*",
-    "types"
+    "!dist/**/*.spec.*"
   ],
-  "types": "./types/index.d.ts",
+  "types": "./dist/types/index.d.ts",
   "type": "module",
   "publishConfig": {
     "access": "public"
   },
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
+      "types": "./dist/types/index.d.ts",
       "default": "./dist/jsonforms-svelte-shadcn.js"
     },
     "./dist/*": "./dist/*",
@@ -67,21 +67,22 @@
     "lodash": "^4.17.21",
     "maska": "catalog:",
     "paneforge": "catalog:",
-    "playwright": "^1.58.1",
+    "playwright": "^1.65.2",
     "publint": "catalog:",
     "runed": "catalog:",
     "shadcn-svelte": "catalog:",
     "svelte": "catalog:",
     "svelte-check": "catalog:",
     "svelte-toolbelt": "catalog:",
-    "tailwind-merge": "^3.4.0",
+    "tailwind-merge": "^3.7.3",
     "tailwind-variants": "catalog:",
     "tailwindcss": "catalog:",
     "tw-animate-css": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "@chobantonov/jsonforms-svelte-renderer-common": "workspace:*"
   },
   "sideEffects": true
 }

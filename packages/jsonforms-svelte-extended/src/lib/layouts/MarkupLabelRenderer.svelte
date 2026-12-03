@@ -1,14 +1,14 @@
 <script lang="ts">
   import type { Component, Snippet } from 'svelte';
+  import { useJsonForms } from '@chobantonov/jsonforms-svelte';
   import {
-    useJsonForms,
     useJsonFormsLabel,
-    useCollectionItemIdentity,
     dataPathSegments,
-    resolveUrlPolicy,
     useUIDiagnosticReporter,
     type RendererProps,
-  } from '@chobantonov/jsonforms-svelte';
+    useCollectionItemIdentity,
+    resolveUrlPolicy,
+  } from '@chobantonov/jsonforms-svelte-renderer-common';
   import type { LabelElement } from '@jsonforms/core';
   import { useFormContext } from '../jsonFormsCompositions.svelte';
   import { markdownProfile, resolveMarkup } from '../presentation/markup';
@@ -27,7 +27,6 @@
   import AuthorFailureDiagnostic from '../presentation/AuthorFailureDiagnostic.svelte';
 
   type TypographyProps = { block: boolean; children: Snippet };
-  // eslint-disable-next-line svelte/no-unused-props -- The reactive renderer props are read through their object.
   const props: RendererProps<LabelElement> & {
     typographyComponent?: Component<TypographyProps>;
   } = $props();

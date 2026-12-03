@@ -21,7 +21,8 @@
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "lint": "vp fmt --check . && vp lint . && eslint .",
     "format": "vp fmt .",
-    "test": "vp test --run"
+    "test": "vp test --run",
+    "test:coverage": "vp test --run --coverage --reporter=verbose --testTimeout=90000"
   },
   "files": [
     "dist",
@@ -52,9 +53,10 @@
     "dayjs": "catalog:",
     "lodash": "^4.17.21",
     "monaco-editor": "catalog:",
-    "@chobantonov/jsonforms-svelte": "workspace:*",
     "@chobantonov/jsonforms-svelte-extended": "workspace:*",
-    "@chobantonov/jsonforms-extended-spec": "catalog:"
+    "@chobantonov/jsonforms-extended-spec": "catalog:",
+    "@chobantonov/jsonforms-svelte-renderer-common": "workspace:*",
+    "culori": "catalog:"
   },
   "devDependencies": {
     "@sveltejs/adapter-auto": "catalog:",
@@ -64,7 +66,7 @@
     "@tailwindcss/vite": "catalog:",
     "@types/lodash": "catalog:",
     "@vitest/browser-playwright": "catalog:",
-    "playwright": "^1.58.1",
+    "playwright": "^1.65.2",
     "publint": "catalog:",
     "svelte": "catalog:",
     "svelte-check": "catalog:",
@@ -72,6 +74,7 @@
     "vite": "catalog:",
     "vitest": "catalog:",
     "vitest-browser-svelte": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "@types/culori": "catalog:"
   }
 }

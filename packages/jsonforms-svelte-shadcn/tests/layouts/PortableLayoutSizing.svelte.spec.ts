@@ -1,5 +1,5 @@
 import '../test.css';
-import { JsonForms } from '@chobantonov/jsonforms-svelte';
+import { JsonForms } from '@chobantonov/jsonforms-svelte-renderer-common';
 import { RuleEffect, type UISchemaElement } from '@jsonforms/core';
 import { afterEach, expect, it, vi } from 'vite-plus/test';
 import { cleanup, render } from 'vitest-browser-svelte';
@@ -32,7 +32,8 @@ it.each(['HorizontalLayout', 'VerticalLayout', 'Group'])(
     );
     const root = view.container.querySelector<HTMLElement>('[data-layout]')!;
     expect(getComputedStyle(root).alignItems).toBe('center');
-    expect(getComputedStyle(root).justifyContent).toBe('flex-end');
+    // New Chromium versions serialize flex-end using its equivalent flow-end alias.
+    expect(getComputedStyle(root).justifyContent).toMatch(/^(flex|flow)-end$/);
     expect(getComputedStyle(root).gap).toBe('0px');
     expect(getComputedStyle(root).flexWrap).toBe('nowrap');
   },

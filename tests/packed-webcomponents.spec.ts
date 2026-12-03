@@ -1,7 +1,7 @@
 import type { JsonFormsFlowbiteElement } from '../packages/jsonforms-svelte-flowbite-webcomponent/types/index';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -12,12 +12,40 @@ import type { AddressInfo } from 'node:net';
 
 const styles = ['flowbite', 'skeleton', 'shadcn', 'shadcn-sketch'] as const;
 
-test('packed Web Component imports and behavior', async () => {
+const standalone = process.env.JSONFORMS_STANDALONE === 'true';
+
+function stageBundle(
+  style: (typeof styles)[number],
+  staging: string,
+  overrides: Record<string, string>,
+) {
+  if (standalone) {
+    const source = fileURLToPath(
+      new URL(`../packages/jsonforms-svelte-${style}-webcomponent/dist/`, import.meta.url),
+    );
+    cpSync(source, path.join(staging, style, 'package/dist'), { recursive: true });
+    return;
+  }
+  const archive = overrides[`@chobantonov/jsonforms-svelte-${style}-webcomponent`].slice(5);
+  const entry = `jsonforms-svelte-${style}.js`;
+  const packed = execFileSync('tar', ['-xOzf', archive, `package/dist/${entry}`]);
+  const built = readFileSync(
+    fileURLToPath(
+      new URL(`../packages/jsonforms-svelte-${style}-webcomponent/dist/${entry}`, import.meta.url),
+    ),
+  );
+  assert.ok(packed.equals(built), `${style}: packed bundle is stale; run pnpm release:pack`);
+  const directory = path.join(staging, style);
+  mkdirSync(directory);
+  execFileSync('tar', ['-xzf', archive, '-C', directory]);
+}
+
+test(`${standalone ? 'standalone' : 'packed'} Web Component imports and behavior`, async () => {
   const suppliedArtifacts = process.env.JSONFORMS_PACKED_ARTIFACTS;
   const artifacts = path.resolve(
     suppliedArtifacts ?? path.join(tmpdir(), 'jsonforms-release-packs'),
   );
-  if (!suppliedArtifacts) {
+  if (!standalone && !suppliedArtifacts) {
     execFileSync(
       process.execPath,
       [fileURLToPath(new URL('../scripts/pack-release.mjs', import.meta.url)), artifacts],
@@ -26,7 +54,9 @@ test('packed Web Component imports and behavior', async () => {
       },
     );
   }
-  const overrides = JSON.parse(readFileSync(path.join(artifacts, 'overrides.json'), 'utf8'));
+  const overrides = standalone
+    ? {}
+    : JSON.parse(readFileSync(path.join(artifacts, 'overrides.json'), 'utf8'));
   const staging = mkdtempSync(path.join(tmpdir(), 'jsonforms-packed-browser-'));
   const server = createServer((request, response) => {
     try {
@@ -54,27 +84,11 @@ test('packed Web Component imports and behavior', async () => {
   });
   let browser;
   try {
-    for (const style of styles) {
-      const archive = overrides[`@chobantonov/jsonforms-svelte-${style}-webcomponent`].slice(5);
-      const entry = `jsonforms-svelte-${style}.js`;
-      const packed = execFileSync('tar', ['-xOzf', archive, `package/dist/${entry}`]);
-      const built = readFileSync(
-        fileURLToPath(
-          new URL(
-            `../packages/jsonforms-svelte-${style}-webcomponent/dist/${entry}`,
-            import.meta.url,
-          ),
-        ),
-      );
-      assert.ok(packed.equals(built), `${style}: packed bundle is stale; run pnpm release:pack`);
-      const directory = path.join(staging, style);
-      mkdirSync(directory);
-      execFileSync('tar', ['-xzf', archive, '-C', directory]);
-    }
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     browser = await chromium.launch();
     for (const style of styles) {
+      stageBundle(style, staging, overrides);
       const page = await browser.newPage();
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
@@ -86,8 +100,13 @@ test('packed Web Component imports and behavior', async () => {
         type: 'module',
         url: `${base}/${style}/package/dist/jsonforms-svelte-${style}.js`,
       });
-      await page.evaluate(async (style) => {
-        await customElements.whenDefined(`jsonforms-svelte-${style}`);
+      assert.deepEqual(errors, [], `${style}: standalone module initialization`);
+      await page.waitForFunction(
+        (style) => Boolean(customElements.get(`jsonforms-svelte-${style}`)),
+        style,
+        { timeout: 15_000 },
+      );
+      await page.evaluate((style) => {
         const form = document.createElement(
           `jsonforms-svelte-${style}`,
         ) as JsonFormsFlowbiteElement;
@@ -296,11 +315,12 @@ test('packed Web Component imports and behavior', async () => {
       await page.waitForFunction(
         () => window.formValidity?.valid === true && window.formValidity.pending === false,
       );
-      assert.deepEqual(errors, [], `${style}: browser errors or missing packed assets`);
+      assert.deepEqual(errors, [], `${style}: browser errors or missing bundle assets`);
       console.log(
-        `${style}: packed browser registration, rendering, data changes, readonly, root inference, locale fallback, OTP, file validity and assets passed`,
+        `${style}: ${standalone ? 'standalone' : 'packed'} browser registration, rendering, data changes, readonly, root inference, locale fallback, OTP, file validity and assets passed`,
       );
       await page.close();
+      rmSync(path.join(staging, style), { recursive: true, force: true });
     }
   } finally {
     await browser?.close();

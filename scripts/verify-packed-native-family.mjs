@@ -1,20 +1,12 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import {
-  cpSync,
-  existsSync,
-  mkdtempSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { createServer } from 'node:http';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { createPackedConsumer } from './packed-consumer-server.mjs';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { parse } from 'yaml';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const requireFromCorePackage = createRequire(
@@ -26,27 +18,27 @@ const assets = args.includes('--assets');
 const svelteFloor = args.includes('--svelte-floor');
 const archiveArgs = args.filter((arg) => arg !== '--assets' && arg !== '--svelte-floor');
 assert.ok(['flowbite', 'shadcn', 'skeleton'].includes(family), 'Pass a renderer family');
-const minimumSvelte = { flowbite: '5.40.0', shadcn: '5.33.0', skeleton: '5.32.0' };
+const workspace = parse(readFileSync(path.join(root, 'pnpm-workspace.yaml'), 'utf8'));
+const minimumSvelte = workspace.catalogs.peers.svelte.match(/\d+\.\d+\.\d+/)[0];
 assert.ok(
-  archiveArgs.length === 2 || archiveArgs.length === 4,
-  'Pass base and family renderer tarballs, optionally followed by common and family extended tarballs',
+  archiveArgs.length === 3 || archiveArgs.length === 5,
+  'Pass binding, renderer-common and family renderer tarballs, optionally followed by common and family extended tarballs',
 );
-const [baseArchive, rendererArchive, commonExtendedArchive, familyExtendedArchive] =
-  archiveArgs.map((archive) => path.resolve(archive));
-const extended = archiveArgs.length === 4;
+const [
+  baseArchive,
+  rendererCommonArchive,
+  rendererArchive,
+  commonExtendedArchive,
+  familyExtendedArchive,
+] = archiveArgs.map((archive) => path.resolve(archive));
+const extended = archiveArgs.length === 5;
 assert.ok(!assets || extended, 'The asset profile requires both extended tarballs');
 assert.ok(
   archiveArgs.every((archive) => existsSync(path.resolve(archive))),
   'All tarballs must exist',
 );
 
-const consumer = mkdtempSync(path.join(tmpdir(), `jsonforms-packed-native-${family}-`));
-const write = (file, content) => {
-  const destination = path.join(consumer, file);
-  mkdirSync(path.dirname(destination), { recursive: true });
-  writeFileSync(destination, content);
-};
-const run = (command, args) => execFileSync(command, args, { cwd: consumer, stdio: 'inherit' });
+const { consumer, run, write, buildAndServe } = createPackedConsumer(`native-${family}`);
 let browser;
 let server;
 try {
@@ -68,12 +60,13 @@ try {
         type: 'module',
         dependencies: {
           '@chobantonov/jsonforms-svelte': `file:${baseArchive}`,
+          '@chobantonov/jsonforms-svelte-renderer-common': `file:${rendererCommonArchive}`,
           [`@chobantonov/jsonforms-svelte-${family}`]: `file:${rendererArchive}`,
           ...(extended
             ? {
                 '@chobantonov/jsonforms-svelte-extended': `file:${commonExtendedArchive}`,
                 [`@chobantonov/jsonforms-svelte-${family}-extended`]: `file:${familyExtendedArchive}`,
-                'ag-grid-community': '^36.0.1',
+                'ag-grid-community': '^36.3.0',
                 ajv: '^8.20.0',
                 'ajv-errors': '^3.0.0',
                 'ajv-i18n': '^4.2.0',
@@ -87,9 +80,9 @@ try {
             : {}),
           '@jsonforms/core': jsonFormsCoreVersion,
           clsx: '^2.1.1',
-          svelte: svelteFloor ? minimumSvelte[family] : '5.50.1',
+          svelte: svelteFloor ? minimumSvelte : workspace.catalog.svelte,
           'tailwind-merge': '^3.4.0',
-          'tailwind-variants': '^3.2.2',
+          'tailwind-variants': workspace.catalog['tailwind-variants'],
           ...(family === 'flowbite'
             ? {
                 flowbite: '^4.0.1',
@@ -98,23 +91,28 @@ try {
               }
             : family === 'skeleton'
               ? {
-                  '@lucide/svelte': '^0.542.0',
-                  '@skeletonlabs/skeleton': '^4.12.1',
-                  '@skeletonlabs/skeleton-svelte': '^4.12.1',
+                  '@lucide/svelte': workspace.catalog['@lucide/svelte'],
+                  '@skeletonlabs/skeleton': '5.0.7',
+                  '@skeletonlabs/skeleton-svelte': '5.0.7',
                 }
               : {
-                  '@internationalized/date': '^3.12.0',
-                  '@lucide/svelte': '^0.542.0',
+                  '@internationalized/date': '^3.12.4',
+                  '@lucide/svelte': workspace.catalog['@lucide/svelte'],
                   'bits-ui': '^2.19.5',
                   paneforge: '^1.0.2',
                   runed: '0.35.1',
-                  'svelte-toolbelt': '0.10.6',
+                  'svelte-toolbelt': '0.10.7',
                 }),
         },
+        pnpm: {
+          overrides: { esrap: workspace.overrides[`svelte@${workspace.catalog.svelte}>esrap`] },
+        },
         devDependencies: {
-          '@sveltejs/vite-plugin-svelte': '7.3.1',
-          typescript: '5.9.3',
-          vite: 'npm:@voidzero-dev/vite-plus-core@1.4.0',
+          // esrap 2.2.3 imports this type package without declaring the dependency.
+          '@typescript-eslint/types': '^8.2.0',
+          '@sveltejs/vite-plugin-svelte': '7.3.2',
+          typescript: requireFromCorePackage('typescript/package.json').version,
+          vite: 'npm:@voidzero-dev/vite-plus-core@8.3.8001',
         },
       },
       null,
@@ -151,7 +149,7 @@ export default defineConfig({
   );
   write(
     'src/declarations.ts',
-    `import { JsonForms } from '@chobantonov/jsonforms-svelte';
+    `import { JsonForms } from '@chobantonov/jsonforms-svelte-renderer-common';
 import { ${family}Renderers, ${family}Cells } from '@chobantonov/jsonforms-svelte-${family}';
 ${extended ? `import { ${family}ExtendedRenderers, ${family}ExtendedCells } from '@chobantonov/jsonforms-svelte-${family}-extended';` : ''}
 import * as baseApi from '@chobantonov/jsonforms-svelte';
@@ -162,6 +160,9 @@ ${
 import * as familyExtendedApi from '@chobantonov/jsonforms-svelte-${family}-extended';`
     : ''
 }
+import type { ComponentProps } from 'svelte';
+// @ts-expect-error JSON type icons must reject unknown type names.
+export const invalidIconProps: ComponentProps<typeof rendererApi.JsonTypeIcon> = { type: 'not-a-json-type' };
 export const formComponent: typeof JsonForms = JsonForms;
 export const renderers = [...${family}Renderers${extended ? `, ...${family}ExtendedRenderers` : ''}];
 export const cells = [...${family}Cells${extended ? `, ...${family}ExtendedCells` : ''}];
@@ -187,7 +188,7 @@ export const exportedApi = { baseApi, rendererApi${extended ? ', commonExtendedA
   write(
     'src/App.svelte',
     `<script lang="ts">
-  import { JsonForms } from '@chobantonov/jsonforms-svelte';
+  import { JsonForms } from '@chobantonov/jsonforms-svelte-renderer-common';
   import { ${family}Renderers, ${family}Cells } from '@chobantonov/jsonforms-svelte-${family}';
   ${extended ? `import { ${family}ExtendedRenderers, ${family}ExtendedCells } from '@chobantonov/jsonforms-svelte-${family}-extended';` : ''}
   let data = $state({ name: 'Ada'${extended ? ", swatch: '#ff0000'" : ''}${assets ? ", code: 'const x = 1;', items: [{ name: 'One' }]" : ''} });
@@ -210,11 +211,7 @@ export const exportedApi = { baseApi, rendererApi${extended ? ', commonExtendedA
     const installed = JSON.parse(
       readFileSync(path.join(consumer, 'node_modules/svelte/package.json')),
     );
-    assert.equal(
-      installed.version,
-      minimumSvelte[family],
-      'Consumer must use the exact peer floor',
-    );
+    assert.equal(installed.version, minimumSvelte, 'Consumer must use the exact peer floor');
   }
   const typecheck = spawnSync(
     process.execPath,
@@ -240,36 +237,15 @@ export const exportedApi = { baseApi, rendererApi${extended ? ', commonExtendedA
     console.warn(
       `Strict declaration check has ${upstreamDiagnostics.length} known upstream diagnostics`,
     );
-  run(process.execPath, ['node_modules/vite/dist/vite/node/cli.js', 'build']);
-
-  const dist = path.join(consumer, 'dist');
-  server = createServer((request, response) => {
-    const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
-    const file = path.resolve(dist, `.${pathname === '/' ? '/index.html' : pathname}`);
-    if (!file.startsWith(dist + path.sep)) {
-      response.writeHead(404).end();
-      return;
-    }
-    try {
-      response.setHeader(
-        'Content-Type',
-        file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html',
-      );
-      response.end(readFileSync(file));
-    } catch {
-      response.writeHead(404).end();
-    }
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const address = server.address();
-  assert.ok(address && typeof address === 'object');
+  const host = await buildAndServe();
+  server = host.server;
   browser = await chromium.launch();
   const page = await browser.newPage();
   const errors = [];
   const workerUrls = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('worker', (worker) => workerUrls.push(worker.url()));
-  await page.goto(`http://127.0.0.1:${address.port}/`);
+  await page.goto(host.url);
   const expectedData = {
     name: 'Ada',
     ...(extended ? { swatch: '#ff0000' } : {}),
@@ -345,7 +321,7 @@ export const exportedApi = { baseApi, rendererApi${extended ? ', commonExtendedA
   assert.equal(await page.getByTestId('form-data').textContent(), JSON.stringify(expectedData));
   assert.deepEqual(errors, []);
   console.log(
-    `Packed ${family}${extended ? ' extended' : ''}${assets ? ' assets' : ''}${svelteFloor ? ` Svelte ${minimumSvelte[family]}` : ''} native consumer: build and exact-data browser edit passed`,
+    `Packed ${family}${extended ? ' extended' : ''}${assets ? ' assets' : ''}${svelteFloor ? ` Svelte ${minimumSvelte}` : ''} native consumer: build and exact-data browser edit passed`,
   );
 } finally {
   await browser?.close();

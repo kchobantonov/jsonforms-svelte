@@ -8,10 +8,12 @@
     "check": "tsc --noEmit"
   },
   "devDependencies": {
-    "@types/node": "22.19.3",
-    "playwright": "1.58.1",
-    "typescript": "^5.3.0",
+    "@types/node": "catalog:",
+    "playwright": "1.65.2",
+    "typescript": "catalog:",
     "vite-plus": "catalog:",
-    "@chobantonov/jsonforms-extended-spec": "catalog:"
+    "@chobantonov/jsonforms-extended-spec": "catalog:",
+    "vitest": "catalog:",
+    "vite": "catalog:"
   }
 }
