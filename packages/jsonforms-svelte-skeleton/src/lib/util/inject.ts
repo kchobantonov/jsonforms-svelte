@@ -38,9 +38,9 @@ export function getPortalRootNodeGetter(): () => ShadowRoot | Document | Node {
   const resolver = getPortalTargetResolver();
   return () => {
     const target = resolver();
-    if (target?.getRootNode) {
-      return target.getRootNode();
-    }
+    const root = target?.getRootNode();
+    if (root && 'getElementById' in root) return root;
+    if (target?.ownerDocument) return target.ownerDocument;
     if (typeof document !== 'undefined') {
       return document;
     }

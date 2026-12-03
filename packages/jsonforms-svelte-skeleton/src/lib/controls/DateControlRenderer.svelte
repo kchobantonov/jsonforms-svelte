@@ -81,7 +81,7 @@
     };
   });
 
-  $effect(() => {
+  $effect.pre(() => {
     if (showMenu) {
       selectedDate = [...pickerValue];
       focusedDate = pickerValue[0] ?? untrack(() => focusedDate);

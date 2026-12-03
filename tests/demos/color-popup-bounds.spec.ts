@@ -35,22 +35,29 @@ demoTest(
       'xpath=ancestor::*[@role="dialog" or @role="tooltip" or @data-slot="popover-content" or (@data-scope="popover" and @data-part="content")][1]',
     );
     await popup.waitFor();
-    const state = await popup.evaluate((element) => {
-      const bounds = element.getBoundingClientRect();
-      return {
-        top: bounds.top,
-        bottom: bounds.bottom,
-        hasScroller: [element, ...element.querySelectorAll('*')].some(
-          (node) =>
-            getComputedStyle(node).overflowY === 'auto' && node.scrollHeight > node.clientHeight,
-        ),
-        rootIsShadow: element.getRootNode() instanceof ShadowRoot,
-      };
-    });
-    expect(state.rootIsShadow).toBe(webcomponent);
-    expect(state.top).toBeGreaterThanOrEqual(0);
-    expect(state.bottom).toBeLessThanOrEqual(450);
-    expect(state.hasScroller).toBe(true);
+    await expect
+      .poll(async () => {
+        const state = await popup.evaluate((element) => {
+          const bounds = element.getBoundingClientRect();
+          return {
+            top: bounds.top,
+            bottom: bounds.bottom,
+            hasScroller: [element, ...element.querySelectorAll('*')].some(
+              (node) =>
+                getComputedStyle(node).overflowY === 'auto' &&
+                node.scrollHeight > node.clientHeight,
+            ),
+            rootIsShadow: element.getRootNode() instanceof ShadowRoot,
+          };
+        });
+        return (
+          state.rootIsShadow === webcomponent &&
+          state.top >= 0 &&
+          state.bottom <= 450 &&
+          state.hasScroller
+        );
+      })
+      .toBe(true);
     const blue = page.getByRole(family === 'shadcn' ? 'textbox' : 'spinbutton', {
       name: locale === 'bg' ? 'Синьо' : 'Blue',
       exact: true,

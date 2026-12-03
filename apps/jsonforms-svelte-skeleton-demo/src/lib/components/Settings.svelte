@@ -57,6 +57,7 @@
 </script>
 
 <Dialog
+  dir={appStore.rtl ? 'rtl' : 'ltr'}
   open={appStore.settings}
   onOpenChange={({ open }) => (appStore.settings = open)}
   initialFocusEl={() => document.querySelector<HTMLElement>('[data-demo-settings-close]')}

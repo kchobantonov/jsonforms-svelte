@@ -112,6 +112,10 @@
 <Dialog
   open={rename.name !== null}
   {getRootNode}
+  onRequestDismiss={(event) => {
+    // A validation popover is an independent layer, not the rename dialog's owner.
+    if (event.detail.targetLayer?.querySelector('[data-error-summary]')) event.preventDefault();
+  }}
   onOpenChange={(event) => !event.open && closeRenameDialog()}
 >
   <Portal target={getPortalTarget()}>

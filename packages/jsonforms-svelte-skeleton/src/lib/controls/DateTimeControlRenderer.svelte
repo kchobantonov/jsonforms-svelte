@@ -53,7 +53,7 @@
   const { draft, handlePickerChange } = picker;
   const { pickerValue, showActions, dateMode, monthYearOnly, draftRangeError } = $derived(picker);
 
-  $effect(() => {
+  $effect.pre(() => {
     void draft.open;
 
     untrack(() => {

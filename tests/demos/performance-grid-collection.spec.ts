@@ -39,7 +39,8 @@ demoTest(
       const filterStart = await page.evaluate(() => performance.now());
       await filterButton.click();
       await filter.fill('Candidate 299');
-      await filter.press('Escape');
+      await filterButton.click();
+      await filter.waitFor({ state: 'hidden' });
       await expect
         .poll(() => row.inputValue())
         .toBe(iteration === 0 ? 'Candidate 299' : `Candidate 299 Updated ${iteration - 1}`);
@@ -56,7 +57,8 @@ demoTest(
       }
       await filterButton.click();
       await filter.fill('');
-      await filter.press('Escape');
+      await filterButton.click();
+      await filter.waitFor({ state: 'hidden' });
       await expect.poll(() => row.inputValue()).toBe('Candidate 000');
     }
     filterSamples.sort((a, b) => a - b);
