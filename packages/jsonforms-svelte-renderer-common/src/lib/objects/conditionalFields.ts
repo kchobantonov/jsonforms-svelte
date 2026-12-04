@@ -1,4 +1,4 @@
-import { retainLayoutPositions } from '../layout/layoutIdentity';
+import { retainLayoutPositions, omitTemplateChild } from '../layout/layoutIdentity';
 import { retainDynamicPresentation } from '../dynamic/dynamicTree.js';
 import { literalPropertySchema } from './literalPropertySchema.js';
 import { ruleValidationAjv } from '../validation/ruleValidation.js';
@@ -285,10 +285,13 @@ type LayoutNode = UISchemaElement & {
 function filterLayoutRegion(
   children: UISchemaElement[],
   visit: (element: LayoutNode) => LayoutNode | undefined,
+  preserveSlots: boolean,
 ): UISchemaElement[] {
   const indices: number[] = [];
   const next = children.flatMap((child, index) => {
-    const filtered = visit(child);
+    const filtered =
+      visit(child) ??
+      (preserveSlots ? retainDynamicPresentation(child, omitTemplateChild(child)) : undefined);
     if (!filtered) return [];
     indices.push(index);
     return [filtered];
@@ -310,7 +313,11 @@ function mapLayoutRegions(
   for (const region of ['elements', 'header', 'footer'] as const) {
     const children = element[region];
     if (!children) continue;
-    const next = filterLayoutRegion(children, visit);
+    const next = filterLayoutRegion(
+      children,
+      visit,
+      region === 'elements' && ['TemplateLayout', 'Template', 'Slot'].includes(element.type),
+    );
     if (next !== children) patch[region] = next;
   }
   if (element.cover) {

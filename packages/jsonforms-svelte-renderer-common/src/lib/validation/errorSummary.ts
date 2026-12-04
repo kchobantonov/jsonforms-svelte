@@ -1,3 +1,4 @@
+import { isOmittedTemplateChild } from '../layout/layoutIdentity';
 import {
   defaultErrorTranslator,
   getCombinedErrorMessage,
@@ -93,7 +94,13 @@ export function formatErrorSummary(
   const controls = new Map<string, UISchemaElement>();
   const visited = new Set<object>();
   const visit = (element: unknown) => {
-    if (!element || typeof element !== 'object' || visited.has(element)) return;
+    if (
+      !element ||
+      typeof element !== 'object' ||
+      visited.has(element) ||
+      isOmittedTemplateChild(element)
+    )
+      return;
     visited.add(element);
     const node = element as UISchemaElement & { scope?: string; elements?: unknown[] };
     if (node.type === 'Control' && typeof node.scope === 'string') controls.set(node.scope, node);

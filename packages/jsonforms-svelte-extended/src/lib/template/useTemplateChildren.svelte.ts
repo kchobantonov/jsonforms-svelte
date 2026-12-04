@@ -1,3 +1,4 @@
+import { isOmittedTemplateChild } from '@chobantonov/jsonforms-svelte-renderer-common';
 import type { UISchemaElement } from '@jsonforms/core';
 import type {
   UIDiagnosticReporter,
@@ -15,7 +16,11 @@ export function useTemplateChildren(
   const elements = $derived.by(() => {
     const resolve = getResolver();
     return resolve
-      ? children.elements.map((element) => ({ ...resolve(element, getPath()), name: element.name }))
+      ? children.elements.map((element) =>
+          isOmittedTemplateChild(element)
+            ? element
+            : { ...resolve(element, getPath()), name: element.name },
+        )
       : children.elements;
   });
   const byName = $derived(Object.fromEntries(elements.map((element) => [element.name, element])));

@@ -18,3 +18,27 @@ export function retainLayoutPositions<T extends UISchemaElement[]>(
     );
   return next;
 }
+
+// Template addresses survive conditional omission. This is presentation metadata,
+// never a serialized UI-schema option or a mutation of an authored child.
+const omittedTemplateChildren = new WeakSet<object>();
+const omittedTemplateViews = new WeakMap<UISchemaElement, UISchemaElement>();
+export const isOmittedTemplateChild = (element: unknown): boolean =>
+  element !== null && typeof element === 'object' && omittedTemplateChildren.has(element);
+export function omitTemplateChild(element: UISchemaElement): UISchemaElement {
+  if (isOmittedTemplateChild(element)) return element;
+  let view = omittedTemplateViews.get(element);
+  if (!view) {
+    view = { ...element };
+    omittedTemplateViews.set(element, view);
+    omittedTemplateChildren.add(view);
+  }
+  return view;
+}
+export function retainTemplateOmission<T extends UISchemaElement>(
+  source: UISchemaElement,
+  target: T,
+): T {
+  if (isOmittedTemplateChild(source)) omittedTemplateChildren.add(target);
+  return target;
+}

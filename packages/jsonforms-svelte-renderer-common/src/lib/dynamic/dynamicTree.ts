@@ -1,4 +1,4 @@
-import { retainLayoutPositions } from '../layout/layoutIdentity';
+import { retainLayoutPositions, isOmittedTemplateChild } from '../layout/layoutIdentity';
 import type { UISchemaElement } from '@jsonforms/core';
 import type { DynamicUiResult } from './dynamicUi';
 
@@ -56,6 +56,7 @@ export function createDynamicTreeResolver() {
     if (!dynamicPresentation(element) && !hasDynamicTree(element)) return element;
     const active = new Set<UISchemaElement>();
     const visit = (authored: UISchemaElement, depth: number): UISchemaElement => {
+      if (isOmittedTemplateChild(authored)) return authored;
       if (!authored || typeof authored !== 'object' || active.has(authored) || depth > 100)
         return authored;
       if (!dynamicPresentation(authored) && !hasDynamicTree(authored)) return authored;

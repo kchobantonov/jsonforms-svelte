@@ -2,6 +2,7 @@
   import {
     type useDynamicTreeResolver,
     DispatchRenderer,
+    isOmittedTemplateChild,
     useRendererMessages,
     useJsonFormsLayout,
     useUIDiagnosticReporter,
@@ -251,7 +252,7 @@
 
     {#each slotPlaceholders as { name, el } (el)}
       <TemplateSlotHost mountTo={el} registerRoot={(root) => controller.registerSlotRoot(root)}>
-        {#if Object.hasOwn(children.byName, name)}
+        {#if Object.hasOwn(children.byName, name) && !isOmittedTemplateChild(children.byName[name])}
           <DispatchRenderer
             schema={layout.schema}
             uischema={children.byName[name]}

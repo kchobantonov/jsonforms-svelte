@@ -2,6 +2,7 @@
   import { getContext } from 'svelte';
   import {
     DispatchRenderer,
+    isOmittedTemplateChild,
     useUIDiagnosticReporter,
   } from '@chobantonov/jsonforms-svelte-renderer-common';
   import {
@@ -36,14 +37,16 @@
 </script>
 
 {#if element}
-  <DispatchRenderer
-    schema={context.schema}
-    uischema={element}
-    path={context.path}
-    enabled={context.enabled}
-    renderers={context.renderers}
-    cells={context.cells}
-  />
+  {#if !isOmittedTemplateChild(element)}
+    <DispatchRenderer
+      schema={context.schema}
+      uischema={element}
+      path={context.path}
+      enabled={context.enabled}
+      renderers={context.renderers}
+      cells={context.cells}
+    />
+  {/if}
 {:else}
   {@render children?.()}
 {/if}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     DispatchRenderer,
+    isOmittedTemplateChild,
     useJsonFormsLayout,
     type RendererProps,
   } from '@chobantonov/jsonforms-svelte-renderer-common';
@@ -42,7 +43,7 @@
   });
 </script>
 
-{#if slotUISchema}
+{#if slotUISchema && !isOmittedTemplateChild(slotUISchema)}
   <DispatchRenderer
     visible={layout.visible}
     enabled={layout.enabled}

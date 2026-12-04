@@ -93,3 +93,5 @@ run the relevant package tests and built-demo browser tests. Run
 a release. The [development checks](../linting-and-formatting.md) list commands
 and prerequisites. Historical run counts do not certify a new spec release or
 untested host combinations.
+
+See [conditional template slots](conditional-template-slots.md) for stable inactive-slot addressing, template ownership and executed native-family coverage.

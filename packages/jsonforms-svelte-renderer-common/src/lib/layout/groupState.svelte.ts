@@ -1,3 +1,4 @@
+import { isOmittedTemplateChild } from './layoutIdentity';
 import { useDynamicTreeResolver } from '../dynamic/dynamicTree.svelte';
 import { scopeDataSegments } from '../core/schemaScope.js';
 import { useRendererMessages } from '../locale/rendererMessages.svelte.js';
@@ -18,6 +19,7 @@ export function groupHasData(
   data: unknown,
   path: string | readonly string[] = '',
 ): boolean {
+  if (isOmittedTemplateChild(element)) return false;
   const node = element as UISchemaElement & { scope?: string; elements?: UISchemaElement[] };
   if (
     (node.type === 'Control' || node.type === 'ListWithDetail') &&

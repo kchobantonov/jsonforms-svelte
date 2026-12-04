@@ -1,3 +1,5 @@
+import { groupHasData } from '../../src/lib/layout/groupState.svelte';
+import { sectionBoundPaths } from '../../src/lib/layout/sectionValidation';
 import { layoutChildKey } from '../../src/lib/layout/layoutIdentity';
 import { createAjv, type JsonSchema, type UISchemaElement } from '@jsonforms/core';
 import { expect, it, vi } from 'vite-plus/test';
@@ -295,4 +297,21 @@ it('evaluates immutable form inputs once while the standalone projector accepts 
   expect(mutable(schema, schema, value, ajv).schema.properties).toHaveProperty('vat');
   value.kind = 'personal';
   expect(mutable(schema, schema, value, ajv).schema.properties).toHaveProperty('nickname');
+});
+
+it('keeps inactive template addresses out of active section binding bookkeeping', () => {
+  const ui = {
+    type: 'TemplateLayout',
+    elements: [
+      { type: 'Control', scope: '#/properties/vat' },
+      { type: 'Control', scope: '#/properties/notes' },
+    ],
+  };
+  const result = conditionalLayout(
+    ui,
+    { properties: { notes: { type: 'string' } } },
+    new Set(['vat', 'notes']),
+  );
+  expect(sectionBoundPaths(result)).toEqual([['notes']]);
+  expect(groupHasData(result, { vat: 'Retained', notes: '' })).toBe(false);
 });

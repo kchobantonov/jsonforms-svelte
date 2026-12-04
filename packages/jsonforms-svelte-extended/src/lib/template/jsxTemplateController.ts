@@ -1,3 +1,4 @@
+import { retainTemplateFocus } from './templateFocus';
 import { templateSlotOwnership } from './templateSlotOwnership';
 import cloneDeep from 'lodash/cloneDeep';
 import {
@@ -15,14 +16,14 @@ type TemplateValues = {
   elements?: { name: string }[];
   translate?: (key: string, fallback?: string) => string;
 };
-type JsxNode = { tag: string | symbol; props: Record<string, unknown>; children: unknown[] };
+type JsxNode = { tag: string | symbol | Slot; props: Record<string, unknown>; children: unknown[] };
 const slotIdentity = Symbol('template slot');
 type Slot = { readonly [slotIdentity]: string };
 type Render = (h: typeof createElement, ...values: unknown[]) => unknown;
 
 const Fragment = Symbol('jsx-fragment');
 const createElement = (
-  tag: string | symbol,
+  tag: string | symbol | Slot,
   props: Record<string, unknown> | null,
   ...children: unknown[]
 ): JsxNode => ({
@@ -44,6 +45,9 @@ export class JsxTemplateEngineLoadError extends Error {
   }
 }
 
+function isTemplateSlot(value: unknown): value is Slot {
+  return value !== null && typeof value === 'object' && slotIdentity in value;
+}
 function appendValue(
   parent: Node,
   value: unknown,
@@ -70,6 +74,10 @@ function appendValue(
     return;
   }
   const node = value as JsxNode;
+  // Component-style references are the same delegated slots as expression children.
+  // Unknown/undefined types still fail below rather than hiding authoring mistakes.
+  if (isTemplateSlot(node.tag)) return appendValue(parent, node.tag, slots, reusable);
+
   if (node.tag === Fragment) {
     for (const child of node.children) appendValue(parent, child, slots, reusable);
     return;
@@ -220,6 +228,7 @@ export class JsxTemplateController {
       this.values.translate,
       Fragment,
     );
+    const restoreFocus = retainTemplateFocus(this.container);
     const stage = document.createElement('div');
     const slots: SlotPlaceholder[] = [];
     appendValue(stage, output, slots, reusable);
@@ -232,6 +241,7 @@ export class JsxTemplateController {
     );
     this.container.replaceChildren(...Array.from(stage.childNodes));
     this.slots = slots;
+    restoreFocus();
     this.onMountSlots(slots);
   }
 }
