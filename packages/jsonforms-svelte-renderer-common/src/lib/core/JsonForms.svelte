@@ -71,10 +71,6 @@
     if (typeof error !== 'object' || error === null || !('missingRef' in error)) return undefined;
     return typeof error.missingRef === 'string' ? error.missingRef : undefined;
   };
-  const canonicalConfig = (value: Record<string, unknown> | undefined) =>
-    value && Object.hasOwn(value, 'readOnly')
-      ? Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'readOnly'))
-      : value;
   const referenceMessage = (
     reference: string,
     locale?: string,
@@ -242,7 +238,7 @@
   const initialCells = untrack(() => cells as JsonFormsCellRendererRegistryEntry[]);
   const initialUischemas = untrack(() => uischemas as JsonFormsUISchemaRegistryEntry[]);
   const initialReadonly = untrack(() => readonly);
-  const initialConfig = untrack(() => canonicalConfig(config));
+  const initialConfig = untrack(() => config);
   const initialI18n = untrack(() => i18n);
   const initialValidationMode = untrack(() => validationMode);
   const defaultAjv = createRendererAjv();
@@ -503,7 +499,7 @@
       return;
     }
 
-    formConfig = configReducer(undefined, Actions.setConfig(canonicalConfig(config)));
+    formConfig = configReducer(undefined, Actions.setConfig(config));
   });
 
   $effect(() => {

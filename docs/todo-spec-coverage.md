@@ -113,3 +113,23 @@ Follow-up validation completed successfully:
   are clear. The React change audit passes with warnings; the Svelte change
   audit has no introduced findings. The inherited health-report findings above
   remain and are not evidence of warning-free repositories.
+
+## Group and diagnostic ownership verification — 2026-12-04
+
+- React: 42 files / 419 tests passed across conditional discovery/projection,
+  dynamic resolution, layouts, native adapters and splitter boundaries. The
+  strengthened composition-draft cases also passed in both native families
+  (12 cases); these overlap the larger run and are not additional unique tests.
+- Svelte: six native suites passed 65 Flowbite, 66 Skeleton and 67 shadcn tests.
+  The strengthened composition-draft cases passed six tests per family. Group
+  body identity already held in Svelte; its displayed inherited messages and
+  stripped core readOnly aliases needed fixes. Existing recovery assertions now
+  count the conditional diagnostic code, independently of renderer warnings.
+- React library builds, Svelte common packaging, workspace and affected-package
+  type/component checks passed. Required lint, formatting, dead-code and
+  duplication checks passed; existing warnings and inherited health findings
+  remain as described above. No broader all-suite or browser certification is
+  implied by these focused checks.
+- Spec: 220 Node and 89 TypeScript tests passed; example validation passed for
+  51 examples, 213 documents and seven schemas. New behavior vectors specify
+  acceptance targets; they are not renderer UI execution by themselves.

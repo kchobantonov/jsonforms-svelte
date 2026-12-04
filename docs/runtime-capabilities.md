@@ -48,3 +48,27 @@ The initial full React follow-up reproduced a heavy AG Grid test exceeding its
 consume that entire budget. The test now allows setup/cleanup as well (30 seconds),
 and passes in the focused run; it does not use extra sleeps or weaken assertions.
 The final full-suite result is recorded in the coverage audit.
+
+## Core readonly compatibility and conditional ownership
+
+Use `options.readonly` and `config.readonly` in portable authoring. Both adapters
+preserve JSON Forms core's `readOnly` UI/config compatibility alias. A boolean
+lowercase option wins over the camelCase alias at the same source; local options
+still precede global defaults. JSON Schema continues to use `readOnly`. Removing
+an adapter's alias handler alone would not remove support supplied by core.
+
+Conditional region filtering preserves compatible Group body editor instances,
+focus and selection when the final header/footer/cover field disappears and
+returns. React now derives frame selection from authored region metadata; Svelte
+already has a stable body structure. Projection failures are reported by their
+owning boundary. Descendants reuse schema/field decisions without repeating the
+owner's diagnostic; equal failures at independent paths remain separate.
+
+Shared native regressions cover these transitions, collapsible/noncollapsible
+Groups, nested same-object reuse, independent object paths, and alias precedence.
+
+The existing Svelte unresolved-reference repair transition can also emit a
+`renderer.unsupported` warning while a child binding is remapped. This was
+reproduced with the unchanged implementation. Conditional recovery assertions
+count the `conditional.referenceFailed` channel specifically; this change does
+not claim that every transient renderer diagnostic is coalesced.

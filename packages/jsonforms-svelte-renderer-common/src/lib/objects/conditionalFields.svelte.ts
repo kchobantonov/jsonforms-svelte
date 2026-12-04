@@ -88,6 +88,7 @@ export function useConditionalFields(
       return projection.schema !== source;
     },
   });
+  const diagnostics = $derived(projection === inherited?.value ? [] : projection.diagnostics);
   let reported = new Set<string>();
   $effect(() => {
     if (projection === inherited?.value) return;
@@ -110,6 +111,9 @@ export function useConditionalFields(
     reported = active;
   });
   return {
+    get diagnostics() {
+      return diagnostics;
+    },
     get value() {
       return projection;
     },

@@ -432,6 +432,11 @@ describe('ObjectRenderer', () => {
   it('reports an unresolved conditional reference through the form callback', async () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const ondiagnostic = vi.fn();
+    // The sink can also report reference/renderer diagnostics during rebinding.
+    const conditionalFailures = () =>
+      ondiagnostic.mock.calls.filter(
+        ([diagnostic]) => diagnostic.code === 'conditional.referenceFailed',
+      );
     const data = { value: { kind: 'business' } };
     const propertySchema = {
       type: 'object',
@@ -475,11 +480,11 @@ describe('ObjectRenderer', () => {
     } as JsonSchema;
     await view.rerender({ schema: repairedSchema });
     await vi.waitFor(() => expect(view.container.querySelector('[role="status"]')).toBeNull());
-    expect(ondiagnostic).toHaveBeenCalledTimes(1);
+    expect(conditionalFailures()).toHaveLength(1);
     await view.rerender({
       schema: { type: 'object', properties: { value: propertySchema } } as JsonSchema,
     });
-    await vi.waitFor(() => expect(ondiagnostic).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(conditionalFailures()).toHaveLength(2));
     expect(onchange.mock.lastCall?.[0].data).toEqual(data);
   });
 

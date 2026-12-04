@@ -135,30 +135,11 @@ export const useControl = defineControlBinding(
 
     const scalarErrors = getContext<ScalarErrorsContext | undefined>(ScalarErrorsSymbol);
     const mappedState = $derived.by(() => {
-      const config = jsonforms.config as Record<string, unknown> | undefined;
-      const canonicalConfig =
-        config && Object.hasOwn(config, 'readOnly')
-          ? Object.fromEntries(Object.entries(config).filter(([key]) => key !== 'readOnly'))
-          : config;
-      let state = {
-        jsonforms:
-          canonicalConfig === config ? jsonforms : { ...jsonforms, config: canonicalConfig },
-      } as JsonFormsState;
-      const options = (props.uischema as UISchemaElement & { options?: Record<string, unknown> })
-        .options;
-      const canonicalElement =
-        options && Object.hasOwn(options, 'readOnly')
-          ? {
-              ...props.uischema,
-              options: Object.fromEntries(
-                Object.entries(options).filter(([key]) => key !== 'readOnly'),
-              ),
-            }
-          : props.uischema;
+      let state = { jsonforms } as JsonFormsState;
       const mappedProps = {
         ...props,
         uischema: ruleValidationElement(
-          canonicalElement as P['uischema'],
+          props.uischema,
           getAjv(state),
           rulePathSegments(),
           reportRuleReference,

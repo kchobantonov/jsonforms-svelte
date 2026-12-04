@@ -26,7 +26,7 @@ it.each([
   { config: { readOnly: true }, options: {} },
   { config: {}, options: { readOnly: true } },
 ])(
-  'ignores undeclared camel-case readonly in authored configuration',
+  'preserves core camel-case readOnly compatibility in authored configuration',
   async ({ config, options }) => {
     const view = await render(JsonForms, {
       props: {
@@ -39,8 +39,8 @@ it.each([
     });
     const input = view.container.querySelector<HTMLInputElement>('input[id$="-input"]')!;
     await vi.waitFor(() => {
-      expect(input.readOnly).toBe(false);
-      expect(input.disabled).toBe(false);
+      expect(input.readOnly).toBe(true);
+      expect(input.disabled).toBe(true);
     });
   },
 );
