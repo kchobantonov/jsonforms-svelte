@@ -88,8 +88,16 @@ explains the version policy and validation commands.
 
 ## Coverage
 
-Run `pnpm test:coverage` to collect package coverage and `pnpm merge-report` to
+Build with `VITE_JSONFORMS_BUILD_COVERAGE=true pnpm build:pages` and validate
+release tarballs with `node scripts/pack-release.mjs`, then run
+`pnpm test:coverage` to collect public-package and root integration coverage and `pnpm merge-report` to
 produce `coverage/lcov.info`. CI uploads package reports and sends the merged
 LCOV report to Coveralls, which supplies the coverage percentage badge above.
-The badge reflects the latest uploaded report for `master`. Demo and production
-integration tests run separately from package coverage.
+The badge reflects the latest uploaded report for `master`. Coverage includes
+public library and Web Component packages, matching the React project's scope.
+Consumer test runs also collect coverage for their public workspace dependencies,
+so shared source exercised by a renderer contributes to the merged report.
+Root `tests/` integration tests also contribute executions of public source,
+including code loaded in Chromium from production bundles. Private demo support
+(including `demo-common`) and demo app test suites run separately; their source
+does not contribute to the coverage report.

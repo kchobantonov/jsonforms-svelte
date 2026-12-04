@@ -23,5 +23,5 @@ export default defineConfig({
     'JsonFormsSvelteShadcnWebComponent',
     'jsonforms-svelte-shadcn.js',
   ),
-  test: workspaceTests('webcomponent'),
+  test: workspaceTests(import.meta.dirname, 'webcomponent'),
 });

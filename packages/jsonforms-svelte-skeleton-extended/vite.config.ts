@@ -11,5 +11,5 @@ import { sveltekit } from '@sveltejs/kit/vite';
 export default defineConfig({
   plugins: lazyPlugins(() => [tailwindcss(), sveltekit()]),
   ...testDependencies([extendedMonacoWorker, ...extendedPresentationDependencies]),
-  test: workspaceTests(),
+  test: workspaceTests(import.meta.dirname),
 });

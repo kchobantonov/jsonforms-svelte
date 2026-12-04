@@ -10,5 +10,5 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 export default defineConfig({
   plugins: lazyPlugins(() => [sveltekit(), tailwindcss()]),
   ...testDependencies(rendererTestDependencies),
-  test: workspaceTests(),
+  test: workspaceTests(import.meta.dirname),
 });

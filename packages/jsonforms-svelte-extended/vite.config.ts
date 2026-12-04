@@ -10,5 +10,5 @@ export default defineConfig({
     '@marcbachmann/cel-js',
     'markdown-it',
   ]),
-  test: workspaceTests(),
+  test: workspaceTests(import.meta.dirname),
 });

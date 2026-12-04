@@ -40,5 +40,5 @@ export default defineConfig({
       'remixicon-svelte',
     ],
   },
-  test: workspaceTests(),
+  test: workspaceTests(import.meta.dirname),
 });

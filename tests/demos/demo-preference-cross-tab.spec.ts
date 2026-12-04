@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'vite-plus/test';
 import { chromium, type Browser } from 'playwright';
 import type { AddressInfo } from 'node:net';
 import { createDemoServer } from '../helpers/demo-server';
+import { startIntegrationCoverage, stopIntegrationCoverage } from '../helpers/browser-coverage';
 
 const families = ['flowbite', 'shadcn', 'skeleton'] as const;
 const server = createDemoServer();
@@ -28,6 +29,7 @@ test.each(families)(
     try {
       const first = await context.newPage();
       const second = await context.newPage();
+      await Promise.all([startIntegrationCoverage(first), startIntegrationCoverage(second)]);
       const url = `${base}/${family}/#/examples/spec-presentation?drawer=false`;
       await Promise.all([first.goto(url), second.goto(url)]);
       const preference =
@@ -75,6 +77,7 @@ test.each(families)(
       await first.evaluate((key) => localStorage.removeItem(key), preference.key);
       await expect.poll(current).toBe(preference.fallback);
     } finally {
+      await Promise.all(context.pages().map(stopIntegrationCoverage));
       await context.close();
     }
   },

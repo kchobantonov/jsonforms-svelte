@@ -4,6 +4,7 @@ import { afterAll, beforeAll, test } from 'vite-plus/test';
 import { chromium, type Browser, type Page } from 'playwright';
 import type { AddressInfo } from 'node:net';
 import { createDemoServer, assertCurrentDemoWebComponent } from './demo-server';
+import { startIntegrationCoverage, stopIntegrationCoverage } from './browser-coverage';
 
 const families = ['flowbite', 'shadcn', 'skeleton'] as const;
 const locales = ['en', 'bg'] as const;
@@ -63,6 +64,7 @@ export function demoTest(
       });
       page.setDefaultTimeout(20_000);
       try {
+        await startIntegrationCoverage(page);
         await run({ ...scenario, page, base });
       } catch (error) {
         const directory = path.resolve('test-results');
@@ -79,7 +81,11 @@ export function demoTest(
           .catch(() => {});
         throw error;
       } finally {
-        await page.close();
+        try {
+          await stopIntegrationCoverage(page);
+        } finally {
+          await page.close();
+        }
       }
     },
     options.timeout,

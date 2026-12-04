@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { test } from 'vite-plus/test';
+import { startIntegrationCoverage, stopIntegrationCoverage } from './helpers/browser-coverage';
 import type { AddressInfo } from 'node:net';
 
 const styles = ['flowbite', 'skeleton', 'shadcn', 'shadcn-sketch'] as const;
@@ -90,6 +91,7 @@ test(`${standalone ? 'standalone' : 'packed'} Web Component imports and behavior
     for (const style of styles) {
       stageBundle(style, staging, overrides);
       const page = await browser.newPage();
+      await startIntegrationCoverage(page);
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('response', (response) => {
@@ -319,6 +321,7 @@ test(`${standalone ? 'standalone' : 'packed'} Web Component imports and behavior
       console.log(
         `${style}: ${standalone ? 'standalone' : 'packed'} browser registration, rendering, data changes, readonly, root inference, locale fallback, OTP, file validity and assets passed`,
       );
+      await stopIntegrationCoverage(page);
       await page.close();
       rmSync(path.join(staging, style), { recursive: true, force: true });
     }

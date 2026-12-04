@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import type { Plugin, ViteUserConfig } from 'vite-plus';
 import { webComponentManualChunks } from './webcomponent-chunks.ts';
+import { workspaceSourceBuild } from './tests/helpers/workspace-coverage.ts';
 
 // Library mode preserves NODE_ENV expressions unless they are explicitly defined.
 // Standalone browser bundles must not require a Node process global.
@@ -15,17 +16,20 @@ export function webComponentEnvironment(): Plugin {
 }
 
 export function webComponentSvelte() {
-  return svelte({
-    // Scoped component styles must follow their nodes into the shadow root.
-    emitCss: false,
-    dynamicCompileOptions: ({ filename, compileOptions }) => {
-      const normalized = filename.replace(/\\/g, '/');
-      if (normalized.endsWith('/src/lib/JsonFormsWebComponent.svelte')) {
-        return { ...compileOptions, customElement: true };
-      }
-      return compileOptions;
-    },
-  });
+  return [
+    workspaceSourceBuild(),
+    ...svelte({
+      // Scoped component styles must follow their nodes into the shadow root.
+      emitCss: false,
+      dynamicCompileOptions: ({ filename, compileOptions }) => {
+        const normalized = filename.replace(/\\/g, '/');
+        if (normalized.endsWith('/src/lib/JsonFormsWebComponent.svelte')) {
+          return { ...compileOptions, customElement: true };
+        }
+        return compileOptions;
+      },
+    }),
+  ];
 }
 
 export function webComponentBuild(

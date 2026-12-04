@@ -19,5 +19,5 @@ export default defineConfig({
     'JsonFormsSvelteSkeletonWebComponent',
     'jsonforms-svelte-skeleton.js',
   ),
-  test: workspaceTests('webcomponent'),
+  test: workspaceTests(import.meta.dirname, 'webcomponent'),
 });

@@ -1,5 +1,6 @@
 import { coverageConfigDefaults, type TestUserConfig } from 'vite-plus';
 import { playwright } from 'vite-plus/test/browser-playwright';
+import { workspaceCoverage } from './workspace-coverage.ts';
 
 function browserExclusions(suite: string) {
   if (suite === 'webcomponent') return {};
@@ -12,8 +13,12 @@ function serverTestFiles(suite: string, roots: string[]) {
 }
 
 export function workspaceTests(
+  directory: string,
   suite: 'library' | 'demo' | 'demo-common' | 'webcomponent' = 'library',
 ): TestUserConfig {
+  const sources = ['library', 'webcomponent'].includes(suite)
+    ? workspaceCoverage(directory)
+    : undefined;
   const roots = suite === 'library' ? ['src', 'tests'] : ['tests'];
   const browserTests =
     suite === 'webcomponent'
@@ -27,7 +32,8 @@ export function workspaceTests(
     maxWorkers: 2,
     coverage: {
       provider: 'v8',
-      include: ['src/lib/**/*.{js,ts,svelte}'],
+      allowExternal: true,
+      include: sources?.include ?? ['src/lib/**/*.{js,ts,svelte}'],
       exclude: [...coverageConfigDefaults.exclude, '**/components/ui/**'],
       reporter: ['text-summary', 'lcov', 'html', 'json'],
       reportsDirectory: 'coverage',
@@ -36,6 +42,7 @@ export function workspaceTests(
     projects: [
       {
         extends: true,
+        resolve: { alias: sources?.aliases ?? [] },
         test: {
           name: 'client',
           ...(suite === 'demo' ? {} : { fileParallelism: false }),
@@ -52,6 +59,7 @@ export function workspaceTests(
       },
       {
         extends: true,
+        resolve: { alias: sources?.aliases ?? [] },
         test: { name: 'server', environment: 'node', include: serverTests, exclude: browserTests },
       },
     ],
