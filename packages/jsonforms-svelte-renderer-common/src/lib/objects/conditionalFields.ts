@@ -21,6 +21,23 @@ export const conditionalFieldsEnabled = (ui: UISchemaElement, config: unknown): 
     (config as { jsonformsExtended?: { conditionalFields?: unknown } } | undefined)
       ?.jsonformsExtended?.conditionalFields) === true;
 
+/** Missing references remain discoverable so projection can report their diagnostic. */
+function referenceHasFields(schema: Schema, root: JsonSchema, scan: (input: unknown) => boolean) {
+  if (!schema.$ref) return false;
+  try {
+    const resolved = Resolve.schema(root, schema.$ref, root);
+    return resolved === undefined || scan(resolved);
+  } catch {
+    return true;
+  }
+}
+function declaresConditionalFields(schema: Schema) {
+  return (
+    (schema.if !== undefined && (schema.then !== undefined || schema.else !== undefined)) ||
+    Object.keys(schema.dependencies ?? {}).length > 0
+  );
+}
+
 /** An opted-in allOf may declare fields even without a condition. */
 function hasAllOfFields(input: unknown, root: JsonSchema, seen = new Set<object>()): boolean {
   if (!input || typeof input !== 'object' || seen.has(input)) return false;
@@ -28,14 +45,8 @@ function hasAllOfFields(input: unknown, root: JsonSchema, seen = new Set<object>
   const schema = input as Schema;
   if (Object.keys(schema.properties ?? {}).length > 0 || (schema.required?.length ?? 0) > 0)
     return true;
-  if (schema.$ref) {
-    try {
-      const resolved = Resolve.schema(root, schema.$ref, root);
-      if (resolved === undefined || hasAllOfFields(resolved, root, seen)) return true;
-    } catch {
-      return true;
-    }
-  }
+  if (referenceHasFields(schema, root, (resolved) => hasAllOfFields(resolved, root, seen)))
+    return true;
   return (schema.allOf ?? []).some((part) => hasAllOfFields(part, root, seen));
 }
 
@@ -47,17 +58,10 @@ function scanConditionalFields(
   if (!input || typeof input !== 'object' || seen.has(input)) return false;
   seen.add(input);
   const schema = input as Schema;
-  if (schema.$ref) {
-    try {
-      const resolved = Resolve.schema(root, schema.$ref, root);
-      if (resolved === undefined || scanConditionalFields(resolved, seen, root)) return true;
-    } catch {
-      return true; // Let projection report the unresolved reference.
-    }
-  }
+  if (referenceHasFields(schema, root, (resolved) => scanConditionalFields(resolved, seen, root)))
+    return true;
   return (
-    (schema.if !== undefined && (schema.then !== undefined || schema.else !== undefined)) ||
-    Object.keys(schema.dependencies ?? {}).length > 0 ||
+    declaresConditionalFields(schema) ||
     (schema.allOf ?? []).some(
       (part) => scanConditionalFields(part, seen, root) || hasAllOfFields(part, root),
     )
