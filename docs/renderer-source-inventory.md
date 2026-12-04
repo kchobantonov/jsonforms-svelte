@@ -164,18 +164,18 @@ File counts are checked against current source by `pnpm audit:renderer-inventory
 | Package                                       | Test files | Browser component files |
 | --------------------------------------------- | ---------- | ----------------------- |
 | `jsonforms-svelte`                            | 2          | 1                       |
-| `jsonforms-svelte-renderer-common`            | 91         | 16                      |
+| `jsonforms-svelte-renderer-common`            | 92         | 17                      |
 | `jsonforms-svelte-demo-common`                | 30         | 4                       |
 | `jsonforms-svelte-extended`                   | 55         | 19                      |
-| `jsonforms-svelte-flowbite`                   | 162        | 148                     |
+| `jsonforms-svelte-flowbite`                   | 165        | 151                     |
 | `jsonforms-svelte-flowbite-extended`          | 65         | 58                      |
 | `jsonforms-svelte-flowbite-webcomponent`      | 7          | 0                       |
-| `jsonforms-svelte-shadcn`                     | 165        | 150                     |
+| `jsonforms-svelte-shadcn`                     | 168        | 153                     |
 | `jsonforms-svelte-shadcn-extended`            | 69         | 60                      |
 | `jsonforms-svelte-shadcn-sketch-ui`           | 0          | 0                       |
 | `jsonforms-svelte-shadcn-sketch-webcomponent` | 1          | 0                       |
 | `jsonforms-svelte-shadcn-webcomponent`        | 8          | 0                       |
-| `jsonforms-svelte-skeleton`                   | 165        | 152                     |
+| `jsonforms-svelte-skeleton`                   | 168        | 155                     |
 | `jsonforms-svelte-skeleton-extended`          | 65         | 58                      |
 | `jsonforms-svelte-skeleton-webcomponent`      | 7          | 0                       |
 

@@ -424,3 +424,37 @@ it('reuses a named template at successive data paths and stops at an absent chil
   await view.rerender({ data: { tree: { name: 'Only root' } } });
   await expect.poll(() => inputs().map((input) => input.value)).toEqual(['Only root']);
 });
+
+it('keeps later caller content while diagnosing duplicate names separately from registry lookup', async () => {
+  const ondiagnostic = vi.fn();
+  const view = await render(JsonForms, {
+    props: {
+      schema,
+      data: {},
+      ondiagnostic,
+      uischema: {
+        type: 'Template',
+        name: 'page',
+        elements: [
+          { type: 'Label', name: 'heading', text: 'First caller' },
+          { type: 'Label', name: 'heading', text: 'Later caller' },
+        ],
+      } as unknown as UISchemaElement,
+      uischemas: [
+        createRegistryEntry({
+          type: 'VerticalLayout',
+          name: 'page',
+          elements: [{ type: 'Slot', name: 'heading' }],
+        } as unknown as UISchemaElement),
+      ],
+      renderers: templateTestRenderers,
+    },
+  });
+  await expect.element(page.getByText('Later caller', { exact: true })).toBeVisible();
+  expect(view.container.textContent).not.toContain('First caller');
+  await vi.waitFor(() =>
+    expect(
+      ondiagnostic.mock.calls.some(([entry]) => entry.code === 'template.duplicateChildName'),
+    ).toBe(true),
+  );
+});

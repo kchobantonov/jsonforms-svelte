@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { useTranslator } from '@chobantonov/jsonforms-svelte';
+  import { useUIDiagnosticReporter } from '../validation/authorDiagnostic.svelte';
   import { inputAdornments, supportsInputAdornments } from './inputAdornments';
 
   let {
@@ -14,6 +15,15 @@
     options: Record<string, unknown>;
     children: Snippet;
   } = $props();
+  const reportDiagnostic = useUIDiagnosticReporter();
+  $effect(() => {
+    if (!eligible && (options.startAdornment !== undefined || options.endAdornment !== undefined))
+      reportDiagnostic('adornment.unsupportedVariant', {
+        severity: 'warning',
+        message: 'This control has no supported input adornment boundary.',
+        details: { id },
+      });
+  });
   const translator = useTranslator();
   const eligible = $derived(supportsInputAdornments(schema, options));
   const start = $derived(eligible ? inputAdornments(options.startAdornment) : []);

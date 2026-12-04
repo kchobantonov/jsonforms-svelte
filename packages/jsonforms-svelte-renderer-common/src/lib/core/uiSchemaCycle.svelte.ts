@@ -1,10 +1,15 @@
+import { useJsonForms } from '@chobantonov/jsonforms-svelte';
 import type { UISchemaElement } from '@jsonforms/core';
 import { getContext, setContext } from 'svelte';
 import { useUIDiagnosticReporter } from '../validation/authorDiagnostic.svelte.js';
 
 const context = Symbol('object detail dispatch');
 type Dispatch = { uischema: UISchemaElement; path: string };
-type Ancestor = { current: () => Dispatch; parent?: Ancestor };
+type Ancestor = {
+  form: ReturnType<typeof useJsonForms>;
+  current: () => Dispatch;
+  parent?: Ancestor;
+};
 
 export const UI_SCHEMA_CYCLE_DIAGNOSTIC = 'uischema.registryCycle';
 
@@ -20,12 +25,13 @@ const signatureOf = ({ uischema, path }: Dispatch): string =>
  * entry is valid in sibling forms and at different nested data paths. */
 export function useUiSchemaCycleGuard(current: () => Dispatch) {
   const reportDiagnostic = useUIDiagnosticReporter();
+  const form = useJsonForms();
   const parent = getContext<Ancestor | undefined>(context);
-  setContext<Ancestor>(context, { current, parent });
+  setContext<Ancestor>(context, { form, current, parent });
   let warnedSignature: string | undefined;
   const cycle = (): boolean => {
     const signature = signatureOf(current());
-    for (let ancestor = parent; ancestor; ancestor = ancestor.parent) {
+    for (let ancestor = parent; ancestor?.form === form; ancestor = ancestor.parent) {
       if (signatureOf(ancestor.current()) === signature) return true;
     }
     return false;
