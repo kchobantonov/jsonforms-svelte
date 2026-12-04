@@ -1,4 +1,4 @@
-import { Environment } from '@marcbachmann/cel-js';
+import { Environment, type EnvironmentOptions } from '@marcbachmann/cel-js';
 
 /**
  * The evaluator, with locale-aware formatting.
@@ -85,67 +85,66 @@ const UTC = 'UTC';
 const toNumeric = (value: unknown): number | bigint =>
   typeof value === 'bigint' ? value : Number(value);
 
-const build = (locale: string): Environment =>
-  new Environment()
-    /*
-      Registered per numeric CEL type. A value read out of the form's data is
-      a `double` to CEL whether or not it has a fraction; a literal or the
-      result of `size()` is an `int`. Both have to be accepted or an author
-      has to know which is which, which is not knowable from the schema.
-    */
-    .registerFunction('number(double): string', (v: unknown) =>
-      new Intl.NumberFormat(locale).format(toNumeric(v)),
-    )
-    .registerFunction('number(int): string', (v: unknown) =>
-      new Intl.NumberFormat(locale).format(toNumeric(v)),
-    )
-    .registerFunction('number(double, int): string', (v: unknown, d: unknown) =>
-      new Intl.NumberFormat(locale, {
-        minimumFractionDigits: Number(d),
-        maximumFractionDigits: Number(d),
-      }).format(toNumeric(v)),
-    )
-    .registerFunction('currency(double, string): string', (v: unknown, code: unknown) =>
-      new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency: String(code),
-      }).format(toNumeric(v)),
-    )
-    .registerFunction('currency(int, string): string', (v: unknown, code: unknown) =>
-      new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency: String(code),
-      }).format(toNumeric(v)),
-    )
-    .registerFunction('percent(double): string', (v: unknown) =>
-      new Intl.NumberFormat(locale, { style: 'percent' }).format(toNumeric(v)),
-    )
-    .registerFunction('date(string): string', (v: unknown) => {
-      const { date, timeZone } = toInstant(v);
-      return new Intl.DateTimeFormat(locale, {
-        dateStyle: 'medium',
-        timeZone,
-      }).format(date);
-    })
-    .registerFunction('time(string): string', (v: unknown) => {
-      const { date, timeZone } = toInstant(v);
-      return new Intl.DateTimeFormat(locale, {
-        timeStyle: 'short',
-        timeZone,
-      }).format(date);
-    })
-    // Encode one URL component; markup escaping and URL policy still apply later.
-    .registerFunction('encodeUriComponent(string): string', (v: unknown) =>
-      encodeURIComponent(String(v)),
-    )
-    .registerFunction('dateTime(string): string', (v: unknown) => {
-      const { date, timeZone } = toInstant(v);
-      return new Intl.DateTimeFormat(locale, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-        timeZone,
-      }).format(date);
-    });
+const numericTypes = ['double', 'int'] as const;
+const temporalTypes = ['string', 'google.protobuf.Timestamp'] as const;
+const temporalFormats: ReadonlyArray<readonly [string, Intl.DateTimeFormatOptions]> = [
+  ['date', { dateStyle: 'medium' }],
+  ['time', { timeStyle: 'short' }],
+  ['dateTime', { dateStyle: 'medium', timeStyle: 'short' }],
+];
+
+function withNumericFunctions(environment: Environment, locale: string): Environment {
+  const number = (value: unknown, digits?: unknown) =>
+    new Intl.NumberFormat(
+      locale,
+      digits === undefined
+        ? undefined
+        : {
+            minimumFractionDigits: Number(digits),
+            maximumFractionDigits: Number(digits),
+          },
+    ).format(toNumeric(value));
+  const currency = (value: unknown, code: unknown) =>
+    new Intl.NumberFormat(locale, { style: 'currency', currency: String(code) }).format(
+      toNumeric(value),
+    );
+  const percent = (value: unknown) =>
+    new Intl.NumberFormat(locale, { style: 'percent' }).format(toNumeric(value));
+  // JSON numbers are CEL doubles; integer literals and size() results are CEL ints.
+  for (const type of numericTypes) {
+    environment.registerFunction(`number(${type}): string`, number);
+    environment.registerFunction(`number(${type}, int): string`, number);
+    environment.registerFunction(`currency(${type}, string): string`, currency);
+    environment.registerFunction(`percent(${type}): string`, percent);
+  }
+  return environment;
+}
+
+function withTemporalFunctions(environment: Environment, locale: string): Environment {
+  for (const [name, style] of temporalFormats) {
+    const format = (value: unknown) => {
+      const { date, timeZone } = toInstant(value);
+      return new Intl.DateTimeFormat(locale, { ...style, timeZone }).format(date);
+    };
+    for (const type of temporalTypes) {
+      environment.registerFunction(`${name}(${type}): string`, format);
+    }
+  }
+  return environment;
+}
+
+/** Fresh text-profile environment for hosts that own their evaluator cache and limits. */
+export function buildEnvironment(locale?: string, options?: EnvironmentOptions): Environment {
+  const activeLocale = locale ?? 'en';
+  const environment = withTemporalFunctions(
+    withNumericFunctions(new Environment(options), activeLocale),
+    activeLocale,
+  );
+  // Encode one component; markup escaping and URL policy still apply later.
+  return environment.registerFunction('encodeUriComponent(string): string', (value: unknown) =>
+    encodeURIComponent(String(value)),
+  );
+}
 
 const environments = new Map<string, Environment>();
 
@@ -156,7 +155,7 @@ const environmentFor = (locale: string | undefined): Environment => {
   if (existing) {
     return existing;
   }
-  const created = build(key);
+  const created = buildEnvironment(key);
   environments.set(key, created);
   return created;
 };
