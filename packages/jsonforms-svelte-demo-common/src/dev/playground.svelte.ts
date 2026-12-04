@@ -2,12 +2,12 @@ import { tick } from 'svelte';
 import type { ExampleDescription } from './examples';
 
 type JsonFormsElement = HTMLElement & {
-  schema?: string;
-  uischema?: string;
-  uischemas?: string;
-  data?: string;
-  config?: string;
-  translations?: string;
+  schema?: unknown;
+  uischema?: unknown;
+  uischemas?: unknown;
+  data?: unknown;
+  config?: unknown;
+  translations?: unknown;
   mode?: string | boolean;
   theme?: string;
 };

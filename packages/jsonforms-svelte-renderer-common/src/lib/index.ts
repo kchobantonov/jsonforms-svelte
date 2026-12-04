@@ -369,3 +369,5 @@ export { default as TupleActionIcon } from './tuple/TupleActionIcon.svelte';
 export { githubIconData } from './icons/githubIconData.js';
 
 export { isOmittedTemplateChild, retainTemplateOmission } from './layout/layoutIdentity';
+
+export { registerHostElement } from './core/elementRegistration';

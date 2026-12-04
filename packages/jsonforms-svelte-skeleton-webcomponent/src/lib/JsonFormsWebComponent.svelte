@@ -1,6 +1,5 @@
 <svelte:options
   customElement={{
-    tag: 'jsonforms-svelte-skeleton',
     shadow: 'open',
   }}
 />

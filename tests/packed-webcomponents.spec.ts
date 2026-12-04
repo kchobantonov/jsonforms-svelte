@@ -1,3 +1,4 @@
+import { checkCustomRegistration } from './helpers/custom-registration';
 import type { JsonFormsFlowbiteElement } from '../packages/jsonforms-svelte-flowbite-webcomponent/types/index';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -90,6 +91,20 @@ test(`${standalone ? 'standalone' : 'packed'} Web Component imports and behavior
     browser = await chromium.launch();
     for (const style of styles) {
       stageBundle(style, staging, overrides);
+      const manualPage = await browser.newPage();
+      await manualPage.goto(base);
+      await checkCustomRegistration(manualPage, {
+        url: `${base}/${style}/package/dist/define.js`,
+        registerName: {
+          flowbite: 'registerJsonFormsFlowbite',
+          skeleton: 'registerJsonFormsSkeleton',
+          shadcn: 'registerJsonFormsShadcn',
+          'shadcn-sketch': 'registerJsonFormsShadcnSketch',
+        }[style],
+        tagName: `json-forms-${style}`,
+        defaultTag: `jsonforms-svelte-${style}`,
+      });
+      await manualPage.close();
       const page = await browser.newPage();
       await startIntegrationCoverage(page);
       const errors: string[] = [];

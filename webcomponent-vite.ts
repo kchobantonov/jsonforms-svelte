@@ -44,10 +44,13 @@ export function webComponentBuild(
     sourcemap: true,
     cssCodeSplit: true,
     lib: {
-      entry: path.resolve(directory, 'src/lib/webcomponent-entry.ts'),
+      entry: {
+        main: path.resolve(directory, 'src/lib/webcomponent-entry.ts'),
+        define: path.resolve(directory, 'src/lib/define.ts'),
+      },
       name,
       formats: ['es'],
-      fileName: () => fileName,
+      fileName: (_format, name) => (name === 'main' ? fileName : 'define.js'),
     },
     rolldownOptions: {
       plugins: [
@@ -61,6 +64,16 @@ export function webComponentBuild(
               type: 'asset',
               fileName: 'types/webcomponent-host.d.ts',
               source: readFileSync(shared, 'utf8'),
+            });
+            const definition = path.resolve(directory, 'types/define.d.ts');
+            this.addWatchFile(definition);
+            this.emitFile({
+              type: 'asset',
+              fileName: 'types/define.d.ts',
+              source: readFileSync(definition, 'utf8').replaceAll(
+                '../../../webcomponent-host.js',
+                './webcomponent-host.js',
+              ),
             });
             this.emitFile({
               type: 'asset',
@@ -77,7 +90,7 @@ export function webComponentBuild(
       preserveEntrySignatures: 'allow-extension',
       output: {
         strictExecutionOrder: true,
-        entryFileNames: fileName,
+        entryFileNames: (chunk) => (chunk.name === 'main' ? fileName : 'define.js'),
         chunkFileNames: 'chunks/[name]-[hash].js',
         assetFileNames: 'assets/[name]-[hash][extname]',
         codeSplitting: {

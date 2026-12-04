@@ -94,3 +94,43 @@ complete property and attribute reference.
 The repository's [packed browser test](../../tests/packed-webcomponents.spec.ts)
 loads this published-file layout from a static server and checks form edits,
 events, localization, and packaged assets.
+
+## Custom tag names and defaults
+
+Use the manual entry in your own loader when you want to define only a custom tag:
+
+```html
+<json-forms id="form"></json-forms>
+<script type="module">
+  import { registerJsonFormsShadcnSketch } from './dist/define.js';
+  registerJsonFormsShadcnSketch('json-forms', { defaults: { locale: 'bg' } });
+  const form = document.getElementById('form');
+  form.schema = { type: 'object', properties: { name: { type: 'string' } } };
+  form.data = { name: 'Ada' };
+  form.addEventListener('change', (event) => console.log(event.detail));
+</script>
+```
+
+Bundlers can import the same function from
+`@chobantonov/jsonforms-svelte-shadcn-sketch-webcomponent/define`. Self-host the complete
+`dist` directory together so the manual entry can load its supporting chunks.
+
+Importing `define.js` registers no tags. This example defines only `<json-forms>`;
+the standard `<jsonforms-svelte-shadcn-sketch>` remains undefined unless its automatic
+entry is also loaded or you explicitly register it. The existing default browser
+module still registers the standard tag automatically.
+
+Use the existing JavaScript property names in `defaults`, including `locale`,
+`validationMode`, `readonly`, `schema`, `data`, `config`, and `translations`.
+Instance properties and attributes override these defaults. Removing an attribute
+or assigning `undefined` restores the registered default. Explicit `false`, `null`,
+and empty strings keep their normal host meaning. Values replace whole
+properties: an instance `config` replaces the default `config` rather than
+merging with it.
+
+Mutable records and arrays are snapshotted at registration and copied per
+instance. Callbacks, capability symbols, and opaque services such as an Ajv
+instance keep their identities. Multiple tags can use different defaults; the
+first registration of a tag wins and later calls return its constructor without
+changing the defaults. Custom tags retain the standard properties, attributes,
+events and renderer skin.

@@ -134,6 +134,10 @@ const build = (locale: string): Environment =>
         timeZone,
       }).format(date);
     })
+    // Encode one URL component; markup escaping and URL policy still apply later.
+    .registerFunction('encodeUriComponent(string): string', (v: unknown) =>
+      encodeURIComponent(String(v)),
+    )
     .registerFunction('dateTime(string): string', (v: unknown) => {
       const { date, timeZone } = toInstant(v);
       return new Intl.DateTimeFormat(locale, {
