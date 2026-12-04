@@ -212,3 +212,31 @@ test('merges consumer hits into the shared source record and excludes private re
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('package coverage includes its own source with root-relative patterns', async () => {
+  const { workspaceTests } = await import('../../tests/helpers/vite-test-projects.ts');
+  const directory = fileURLToPath(
+    new URL('../../packages/jsonforms-svelte-renderer-common/', import.meta.url),
+  );
+  const config = workspaceTests(directory);
+  assert.ok(config.coverage.include.includes('src/lib/**/*.{js,ts,svelte}'));
+  assert.ok(
+    config.coverage.include.some((pattern) => pattern.includes('/jsonforms-svelte/src/lib/')),
+  );
+});
+
+test('coverage builds bypass task caches before assembling the Pages shell', async () => {
+  const manifest = JSON.parse(
+    await readFile(new URL('../../package.json', import.meta.url), 'utf8'),
+  );
+  const script = manifest.scripts['build:coverage'];
+  assert.match(
+    script,
+    /VITE_JSONFORMS_BUILD_COVERAGE=true vp run --no-cache --filter '\.\/packages\/\*\*'/,
+  );
+  assert.match(
+    script,
+    /VITE_JSONFORMS_BUILD_COVERAGE=true vp run --no-cache --filter '\.\/apps\/\*-demo'/,
+  );
+  assert.match(script, /&& vp run --no-cache --filter jsonforms-svelte-pages-shell build$/);
+});

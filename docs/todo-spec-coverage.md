@@ -133,3 +133,28 @@ Follow-up validation completed successfully:
 - Spec: 220 Node and 89 TypeScript tests passed; example validation passed for
   51 examples, 213 documents and seven schemas. New behavior vectors specify
   acceptance targets; they are not renderer UI execution by themselves.
+
+## Spec 0.4.0 and coverage-map verification — 2026-12-04
+
+The workspace catalog and lockfile now consume published spec 0.4.0. Earlier
+version statements in this audit describe their original review dates.
+
+- All 14 public-package coverage suites passed across batches: 876 files and
+  7,937 tests. This includes a new sketch-outline lifecycle browser suite.
+- The canonical merged report contains 24,182 executable lines and 20,090
+  branches: 22,858 lines and 15,752 branches covered (87.21% combined). Production
+  integration reports supplement known lines without adding synthetic branches.
+  This locally generated percentage is not a new hosted Coveralls result.
+- Own-package coverage patterns now match Vitest 5 relative paths. Coverage
+  builds bypass task caches so restored ordinary source maps cannot silently
+  empty production browser coverage. Regression tests cover both cases.
+- All 62 release-tooling tests, workspace checks, release tarball validation and
+  packed/standalone Web Component checks passed. Coverage libraries and all
+  four demos were rebuilt uncached; disk exhaustion required recovering the
+  demo stages serially. Native coverage suites were also rerun after cleanup.
+- The published catalog audit passed for 51 examples. Node integration passed
+  198 tests. The conditional-template-slots journey passed all 12 combinations
+  of three renderer families, two locales and native/Web Component hosts.
+- Required lint, formatting, dead-code and duplication checks passed. Existing
+  Svelte warnings and inherited health-report findings remain; the change audit
+  introduces no findings. These checks do not certify every demo journey.

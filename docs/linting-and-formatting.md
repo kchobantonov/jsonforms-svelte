@@ -156,7 +156,7 @@ catalog. The gate checks explicit caret minimums before compiling. This compiler
 compatibility. Packed native consumers exercise package exports and runtime edits
 with the selected Svelte version. [Compiler gate](../scripts/check-svelte-minimums.mjs)
 
-`pnpm audit:spec-examples` checks that the demo adapters match the installed `@chobantonov/jsonforms-extended-spec@0.3.0` catalog and that no canonical fixture files remain in demo-common. Pass `--source <directory>` to audit another spec source. The demo and tests use the version locked in `pnpm-lock.yaml`.
+`pnpm audit:spec-examples` checks that the demo adapters match the installed `@chobantonov/jsonforms-extended-spec@0.4.0` catalog and that no canonical fixture files remain in demo-common. Pass `--source <directory>` to audit another spec source. The demo and tests use the version locked in `pnpm-lock.yaml`.
 
 ## Focused development checks
 
@@ -223,3 +223,26 @@ Pages CI runs are cancelled; release runs retain their serialized queue.
 Packed and standalone browser tests stage one renderer family at a time and
 remove its extraction after its checks finish. All four families are still
 exercised; this bounds temporary extraction space to one bundle instead of four.
+
+## Canonical coverage maps
+
+Each public source file's owning package report defines the merged executable
+line, branch and function maps. Run every public-package coverage suite at the
+same source revision before merging; missing owner maps fail the merge. Consumer
+packages contribute line hits and contribute branch/function hits only when the
+full corresponding map matches the owner. Different Svelte compilation modes
+can produce incompatible maps even between package suites.
+
+Browser and Node integration reports supplement existing canonical executable
+lines only. They cannot invent new denominator entries from generated code or
+source-map offsets. Complete integration branch/function maps remain available
+separately in `tests/coverage/*.info`, JSON reports and CI artifacts. The merge
+logs unmapped generated lines and incompatible consumer maps. Existing uncovered
+package branches remain counted; no threshold is reduced. Compare Coveralls
+percentages only between reports using the same canonical-map policy.
+
+Use `pnpm build:coverage` for coverage checkpoints. It builds libraries and demos
+with source coverage maps and task caches disabled, then assembles the Pages
+shell. Replaying a regular-build cache can otherwise restore relative maps that
+the integration collector cannot attribute to public source. CI uses this same
+command. Normal development builds retain their cache behavior.

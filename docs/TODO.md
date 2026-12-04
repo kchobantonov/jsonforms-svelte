@@ -16,8 +16,8 @@ record supported boundaries and implementation limitations.
       inactive-branch previews. Runtime conditional field discovery is separate.
 - [ ] Settle explicit Use default / Use example actions and writeOnly summary policy.
 
-These entries are not missing mandatory runtime behavior in spec 0.3.0. See the
-[spec backlog](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.3.0/docs/todo.md)
+These entries are not missing mandatory runtime behavior in spec 0.4.0. See the
+[spec backlog](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.4.0/docs/todo.md)
 for promotion criteria. Dedicated contains matching-item highlighting, not
 explanations and boolean-false visual treatments remain the visual roadmap;
 validation feedback and preservation of invalid data remain runtime requirements.

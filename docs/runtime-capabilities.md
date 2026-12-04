@@ -2,7 +2,7 @@
 
 This records capability limits and verification evidence, not a list of missing
 features inferred from broad acceptance questions. The consumed contract is the
-extended spec 0.3.0.
+extended spec 0.4.0.
 
 ## Remaining TODO investigation
 

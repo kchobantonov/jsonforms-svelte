@@ -26,5 +26,4 @@ sketch stylesheet or embedding application. Packed/standalone host smoke checks
 exercise package consumption separately.
 
 The corresponding normative clarifications, pitfalls and portable example are
-in the sibling spec source for its next release. Consumed dependencies remain
-pinned to published spec 0.3.0 until that release is available.
+in the consumed published spec 0.4.0.

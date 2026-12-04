@@ -1,6 +1,7 @@
 # Conditional layouts and Label parameter spans
 
-These features follow `@chobantonov/jsonforms-extended-spec@0.3.0` and are shared
+These features were introduced in spec 0.3 and now follow
+`@chobantonov/jsonforms-extended-spec@0.4.0` and are shared
 by Flowbite, Skeleton and shadcn.
 
 ## Direct conditional layouts
@@ -66,7 +67,10 @@ The default is false. A Label's own `options.textParamSpans` overrides
 `config.jsonformsExtended.markup.textParamSpans` in either direction. Layout
 options do not become Label options. Only successful, nonempty, bare declared
 parameter references receive markers. Zero and false are eligible; expressions,
-reserved `locale`, empty values and escaped braces remain ordinary text.
+empty values and escaped braces remain ordinary text. A declared parameter named
+`locale` is eligible; undeclared `{locale}` is an authoring error. Read the host
+locale through an explicit parameter, for example
+`"textParams": { "language": "{locale}" }`.
 Interpolation must also be enabled.
 
 Plain output uses native Svelte text and span nodes. Markdown markers are placed
@@ -101,5 +105,4 @@ layouts accept type arrays containing object, including ["object", "null"].
 Null/object/null transitions preserve null without automatically creating an
 object. The shared native acceptance suite executes referenced branches,
 unconditional allOf fields, nullable object layouts and local opt-out in each
-family. Additional framework-neutral vectors live in the sibling spec source;
-these additions do not change the consumed 0.3.0 dependency.
+family. Framework-neutral vectors are included in the consumed spec 0.4.0 release.

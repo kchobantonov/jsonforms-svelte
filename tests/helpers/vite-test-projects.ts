@@ -33,7 +33,9 @@ export function workspaceTests(
     coverage: {
       provider: 'v8',
       allowExternal: true,
-      include: sources?.include ?? ['src/lib/**/*.{js,ts,svelte}'],
+      // Vitest 5 matches in-root files against relative paths; absolute
+      // patterns remain necessary for dependency source outside this package.
+      include: ['src/lib/**/*.{js,ts,svelte}', ...(sources?.include ?? [])],
       exclude: [...coverageConfigDefaults.exclude, '**/components/ui/**'],
       reporter: ['text-summary', 'lcov', 'html', 'json'],
       reportsDirectory: 'coverage',
