@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "JSON Forms Extended UI schema",
-  "description": "Implemented serialized UI vocabulary, verified against the reference renderer implementation. Unknown extensions remain open; acceptance of an unknown key does not imply support. Unimplemented and provisional features are tracked in TODO.md.",
+  "description": "Published serialized UI vocabulary. Unknown extensions remain open; acceptance of an unknown key does not imply renderer support. Design proposals and provisional features are tracked in TODO.md.",
   "$ref": "#/$defs/element",
   "$defs": {
     "uiSchema": {
@@ -46,6 +46,15 @@
             },
             "readonly": {
               "type": "boolean"
+            },
+            "part": {
+              "type": "string",
+              "pattern": "^\\s*([A-Za-z][A-Za-z0-9_-]*(\\s+|$))*$",
+              "description": "Optional host styling names separated by whitespace. HTML implementations expose normalized names as data-part on the layout slot; non-HTML renderers may use a documented no-op. No built-in styling or behavior."
+            },
+            "conditionalFields": {
+              "type": "boolean",
+              "description": "Opt in to conditional object presentation on an object Control or owning VerticalLayout, HorizontalLayout, Group, Categorization, TemplateLayout, Template or Slot entry. Entry-local false overrides config. Descendant layout and Category options are ignored in both directions; this option is also ignored on other element kinds. Nested object/item and independent host form boundaries resolve independently. Filter inactive branch-only field bindings in bodies and Group regions without adding controls, pruning empty containers or deleting data. Whole-value editors retain the authored schema. Template child addresses remain reserved when inactive; known inactive slots render nothing without fallback or unknown-slot warnings."
             }
           }
         },
@@ -60,6 +69,11 @@
         "textParams": {
           "type": "object",
           "additionalProperties": true
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Placement in the immediate parent’s named destination, independent of name. Group assigns the first authored child for each of cover, header and footer; later matches and unrecognized names use ordinary body placement. Omission uses ordinary placement."
         }
       },
       "allOf": [
@@ -887,7 +901,7 @@
         },
         "conditionalFields": {
           "type": "boolean",
-          "description": "Opt in to active conditional object field discovery (if/then/else and Draft-07 dependencies). Local false overrides config. Explicit detail layouts retain placement; inactive branch-only controls are omitted without deleting data."
+          "description": "Opt in to conditional object presentation on an object Control or owning VerticalLayout, HorizontalLayout, Group, Categorization, TemplateLayout, Template or Slot entry. Entry-local false overrides config. Descendant layout and Category options are ignored in both directions; this option is also ignored on other element kinds. Nested object/item and independent host form boundaries resolve independently. Filter inactive branch-only field bindings in bodies and Group regions without adding controls, pruning empty containers or deleting data. Whole-value editors retain the authored schema. Template child addresses remain reserved when inactive; known inactive slots render nothing without fallback or unknown-slot warnings."
         },
         "choices": {
           "type": "array",
@@ -946,6 +960,12 @@
           "type": "boolean",
           "default": false,
           "description": "Keeps the native radio control visible inside each card. Hidden by default; keyboard interaction and accessible radio semantics remain either way."
+        },
+        "startAdornment": {
+          "$ref": "#/$defs/inputAdornmentValue"
+        },
+        "endAdornment": {
+          "$ref": "#/$defs/inputAdornmentValue"
         }
       }
     },
@@ -1494,7 +1514,7 @@
                 "textParams": {
                   "type": "object",
                   "additionalProperties": true,
-                  "description": "Named values exposed to the expressions as bare identifiers. Always in scope, unlike the data/item/config/context namespaces, which require jsonformsExtended.dynamicValues.enabled."
+                  "description": "Declared values exposed to text expressions as bare identifiers. Text has no implicit locale variable: declare a parameter such as language with value {locale} to expose the host locale. A parameter named locale is allowed. Parameter expressions may read host locale without the data-access gate; data/item/config/context require jsonformsExtended.dynamicValues.enabled."
                 }
               }
             }
@@ -1622,6 +1642,108 @@
     },
     "detailDialog": {
       "$ref": "jsonforms-uischema.schema.json#/$defs/detailDialog"
+    },
+    "inputAdornment": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "text"],
+          "properties": {
+            "kind": {
+              "const": "text"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "i18n": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tooltip": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "icon"],
+          "properties": {
+            "kind": {
+              "const": "icon"
+            },
+            "icon": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "i18n": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tooltip": {
+              "type": "string",
+              "minLength": 1
+            },
+            "decorative": {
+              "type": "boolean"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "decorative": {
+                    "const": true
+                  }
+                },
+                "required": ["decorative"]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": ["label"]
+                    },
+                    {
+                      "required": ["tooltip"]
+                    },
+                    {
+                      "required": ["i18n"]
+                    }
+                  ]
+                }
+              },
+              "else": {
+                "required": ["label"]
+              }
+            }
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "inputAdornmentValue": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/inputAdornment"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inputAdornment"
+          }
+        }
+      ],
+      "description": "Logical input-edge content. Strings preserve JSON Forms React Material literal startAdornment/endAdornment behavior; objects add localized text or semantic icons; arrays compose objects in order."
     }
   },
   "$id": "https://kchobantonov.github.io/jsonforms-extended-spec/schemas/jsonforms-extended-uischema.schema.json"

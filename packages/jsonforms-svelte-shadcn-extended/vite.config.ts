@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import {
   extendedMonacoWorker,
+  extendedPresentationDependencies,
   testDependencies,
   workspaceTests,
 } from '../../tests/helpers/vite-test-projects.ts';
@@ -12,6 +13,7 @@ import path from 'node:path';
 export default defineConfig({
   plugins: lazyPlugins(() => [tailwindcss(), sveltekit()]),
   ...testDependencies([
+    ...extendedPresentationDependencies,
     // Resolve transitive icon imports from the base package that owns them.
     ...shadcnTestIconDependencies.map((icon) => `@chobantonov/jsonforms-svelte-shadcn > ${icon}`),
     extendedMonacoWorker,
@@ -38,5 +40,5 @@ export default defineConfig({
       'remixicon-svelte',
     ],
   },
-  test: workspaceTests(),
+  test: workspaceTests(import.meta.dirname),
 });

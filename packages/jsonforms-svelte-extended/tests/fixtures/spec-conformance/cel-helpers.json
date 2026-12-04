@@ -1,0 +1,223 @@
+{
+  "section": "9.3a",
+  "description": "Portable CEL text-helper vectors. For utf16CodeUnits, construct scope.value from those UTF-16 code units before evaluation. Numeric reference values preserve CEL integer precision. Execute cases in each host.",
+  "cases": [
+    {
+      "id": "reserved-delimiters",
+      "expression": "encodeUriComponent(value)",
+      "scope": {
+        "value": "a/b?x=1&y=#frag"
+      },
+      "expected": "a%2Fb%3Fx%3D1%26y%3D%23frag"
+    },
+    {
+      "id": "unicode-and-space",
+      "expression": "encodeUriComponent(value)",
+      "scope": {
+        "value": "Име 😀"
+      },
+      "expected": "%D0%98%D0%BC%D0%B5%20%F0%9F%98%80"
+    },
+    {
+      "id": "literal-percent",
+      "expression": "encodeUriComponent(value)",
+      "scope": {
+        "value": "a%2Fb"
+      },
+      "expected": "a%252Fb"
+    },
+    {
+      "id": "unescaped-component-characters",
+      "expression": "encodeUriComponent(value)",
+      "scope": {
+        "value": "a(b)!*'~-_."
+      },
+      "expected": "a(b)!*'~-_."
+    },
+    {
+      "id": "unbalanced-markup-delimiters",
+      "expression": "encodeUriComponent(value)",
+      "scope": {
+        "value": "a)b('"
+      },
+      "expected": "a)b('"
+    },
+    {
+      "id": "empty-string",
+      "expression": "encodeUriComponent(value)",
+      "scope": {
+        "value": ""
+      },
+      "expected": ""
+    },
+    {
+      "id": "explicit-numeric-conversion",
+      "expression": "encodeUriComponent(string(value))",
+      "scope": {
+        "value": 42
+      },
+      "expected": "42"
+    },
+    {
+      "id": "numeric-input-is-not-coerced",
+      "expression": "encodeUriComponent(value)",
+      "scope": {
+        "value": 42
+      },
+      "expectError": true
+    },
+    {
+      "id": "null-input-is-not-coerced",
+      "expression": "encodeUriComponent(value)",
+      "scope": {
+        "value": null
+      },
+      "expectError": true
+    },
+    {
+      "id": "unpaired-surrogate",
+      "expression": "encodeUriComponent(value)",
+      "scope": {
+        "value": ""
+      },
+      "expectError": true,
+      "utf16CodeUnits": [55296]
+    }
+  ],
+  "numericCases": [
+    {
+      "id": "int-fixed-fraction",
+      "expression": "number(1234, 2)",
+      "scope": {},
+      "format": "number",
+      "precision": 2,
+      "numericType": "int",
+      "referenceValue": "1234"
+    },
+    {
+      "id": "double-fixed-fraction",
+      "expression": "number(value, 2)",
+      "scope": {
+        "value": 1234.5
+      },
+      "format": "number",
+      "precision": 2,
+      "numericType": "double",
+      "referenceValue": "1234.5"
+    },
+    {
+      "id": "int-computation-fixed-fraction",
+      "expression": "number(size(values), 2)",
+      "scope": {
+        "values": ["a", "b"]
+      },
+      "format": "number",
+      "precision": 2,
+      "numericType": "int",
+      "referenceValue": "2"
+    },
+    {
+      "id": "int64-fixed-fraction",
+      "expression": "number(9007199254740993, 2)",
+      "scope": {},
+      "format": "number",
+      "precision": 2,
+      "numericType": "int",
+      "referenceValue": "9007199254740993"
+    },
+    {
+      "id": "int-percent",
+      "expression": "percent(1)",
+      "scope": {},
+      "format": "percent",
+      "numericType": "int",
+      "referenceValue": "1"
+    },
+    {
+      "id": "double-percent",
+      "expression": "percent(value)",
+      "scope": {
+        "value": 0.25
+      },
+      "format": "percent",
+      "numericType": "double",
+      "referenceValue": "0.25"
+    },
+    {
+      "id": "int-computation-percent",
+      "expression": "percent(size(values))",
+      "scope": {
+        "values": ["a", "b"]
+      },
+      "format": "percent",
+      "numericType": "int",
+      "referenceValue": "2"
+    },
+    {
+      "id": "int64-currency",
+      "expression": "currency(9007199254740993, \"EUR\")",
+      "scope": {},
+      "format": "currency",
+      "currency": "EUR",
+      "numericType": "int",
+      "referenceValue": "9007199254740993"
+    },
+    {
+      "id": "int-number",
+      "expression": "number(1234)",
+      "scope": {},
+      "format": "number",
+      "numericType": "int",
+      "referenceValue": "1234"
+    },
+    {
+      "id": "double-currency",
+      "expression": "currency(value, \"EUR\")",
+      "scope": {
+        "value": 0.25
+      },
+      "format": "currency",
+      "currency": "EUR",
+      "numericType": "double",
+      "referenceValue": "0.25"
+    },
+    {
+      "id": "double-literal-fixed-fraction",
+      "expression": "number(1234.0, 2)",
+      "scope": {},
+      "format": "number",
+      "precision": 2,
+      "numericType": "double",
+      "referenceValue": "1234"
+    },
+    {
+      "id": "double-literal-percent",
+      "expression": "percent(1.0)",
+      "scope": {},
+      "format": "percent",
+      "numericType": "double",
+      "referenceValue": "1"
+    }
+  ],
+  "timestampCases": [
+    {
+      "function": "date",
+      "style": {
+        "dateStyle": "medium"
+      }
+    },
+    {
+      "function": "time",
+      "style": {
+        "timeStyle": "short"
+      }
+    },
+    {
+      "function": "dateTime",
+      "style": {
+        "dateStyle": "medium",
+        "timeStyle": "short"
+      }
+    }
+  ]
+}

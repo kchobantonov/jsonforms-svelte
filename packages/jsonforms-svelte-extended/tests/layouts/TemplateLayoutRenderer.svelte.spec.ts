@@ -10,6 +10,7 @@ import { page } from 'vite-plus/test/browser';
 import JsonForms from '../../src/lib/components/JsonForms.svelte';
 import { templateLayoutRendererEntry } from '../../src/lib/layouts';
 import CaptureRenderer from '../fixtures/CaptureRenderer.svelte';
+import { JsxTemplateController } from '../../src/lib/template/jsxTemplateController';
 
 const captureRendererEntry: JsonFormsRendererRegistryEntry = {
   tester: () => 1,
@@ -38,6 +39,70 @@ const createUiSchema = (): UISchemaElement =>
   }) as unknown as UISchemaElement;
 
 describe('TemplateLayoutRenderer', () => {
+  it('preserves JSX attributes, styles, events and nested primitive children', async () => {
+    const container = document.createElement('div');
+    const controller = new JsxTemplateController(
+      () => {},
+      () => true,
+    );
+    try {
+      await controller.setup(
+        container,
+        `<>
+          <label htmlFor="field" className="label" key="key" ref="ref" __self="self"
+            __source="source" hidden={false} data-empty={null} data-enabled={true}
+            style={{ backgroundColor: 'red', '--accent': 'blue' }}>
+            {['before', 0, false, [null, 2n], 'after']}
+          </label>
+          <button onClick={event => event.currentTarget.setAttribute('data-clicked', 'yes')}>Go</button>
+        </>`,
+        {},
+        true,
+      );
+      const label = container.querySelector('label')!;
+      expect(label.textContent).toBe('before02after');
+      expect(label.htmlFor).toBe('field');
+      expect(label.className).toBe('label');
+      expect(label.hasAttribute('data-enabled')).toBe(true);
+      for (const attribute of ['key', 'ref', '__self', '__source', 'hidden', 'data-empty'])
+        expect(label.hasAttribute(attribute)).toBe(false);
+      expect(label.style.backgroundColor).toBe('red');
+      expect(label.style.getPropertyValue('--accent')).toBe('blue');
+      const button = container.querySelector('button')!;
+      expect(button.hasAttribute('onclick')).toBe(false);
+      button.click();
+      expect(button.getAttribute('data-clicked')).toBe('yes');
+    } finally {
+      await controller.destroy();
+    }
+  });
+
+  it.each(['dangerouslySetInnerHTML', 'innerHTML'])(
+    'continues rejecting raw HTML through the JSX %s property',
+    async (property) => {
+      const container = document.createElement('div');
+      const controller = new JsxTemplateController(
+        () => {},
+        () => true,
+      );
+      try {
+        await expect(
+          controller.setup(
+            container,
+            `<div {...{ [data.property]: '<b>unsafe</b>' }} />`,
+            {
+              data: { property },
+            },
+            true,
+          ),
+        ).rejects.toThrow('Raw HTML is not supported in JSX templates.');
+        expect(container.querySelector('b')).toBeNull();
+      } finally {
+        await controller.destroy();
+      }
+    },
+  );
+
   it('renders JSX expressions and preserves delegated children across data updates', async () => {
     const view = await render(JsonForms, {
       props: {

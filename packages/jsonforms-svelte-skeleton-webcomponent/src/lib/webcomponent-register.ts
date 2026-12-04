@@ -1,3 +1,3 @@
-import './JsonFormsWebComponent.svelte';
+import { registerJsonFormsSkeleton } from './define';
 
-export {};
+registerJsonFormsSkeleton();

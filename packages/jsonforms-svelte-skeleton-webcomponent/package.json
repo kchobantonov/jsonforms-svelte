@@ -36,7 +36,11 @@
       "default": "./dist/jsonforms-svelte-skeleton.js"
     },
     "./dist/*": "./dist/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./define": {
+      "types": "./dist/types/define.d.ts",
+      "default": "./dist/define.js"
+    }
   },
   "devDependencies": {
     "@chobantonov/jsonforms-svelte": "workspace:*",

@@ -25,5 +25,5 @@ export default defineConfig({
     noExternal: ['paneforge'],
   },
   ...testDependencies([...shadcnTestIconDependencies, ...rendererTestDependencies]),
-  test: workspaceTests(),
+  test: workspaceTests(import.meta.dirname),
 });

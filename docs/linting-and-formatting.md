@@ -156,7 +156,7 @@ catalog. The gate checks explicit caret minimums before compiling. This compiler
 compatibility. Packed native consumers exercise package exports and runtime edits
 with the selected Svelte version. [Compiler gate](../scripts/check-svelte-minimums.mjs)
 
-`pnpm audit:spec-examples` checks that the demo adapters match the installed `@chobantonov/jsonforms-extended-spec@0.2.0` catalog and that no canonical fixture files remain in demo-common. Pass `--source <directory>` to audit another spec source. The demo and tests use the version locked in `pnpm-lock.yaml`.
+`pnpm audit:spec-examples` checks that the demo adapters match the installed `@chobantonov/jsonforms-extended-spec@1.0.0` catalog and that no canonical fixture files remain in demo-common. Pass `--source <directory>` to audit another spec source. The demo and tests use the version locked in `pnpm-lock.yaml`.
 
 ## Focused development checks
 
@@ -187,17 +187,62 @@ validates tarballs before Changesets publishes the fixed public-package group.
 trees, including the sketch host. `JSONFORMS_PACKED_ARTIFACTS` reuses a validated
 tarball directory for packed tests.
 
-`pnpm test:coverage` invokes each package's dedicated coverage command with V8
+`pnpm test:coverage` selects only non-private packages declaring a `test:coverage`
+script and invokes their dedicated coverage commands with V8
 coverage and per-test reporting,
 and a 90-second test budget for instrumented native-control renders.
 Shared test configuration limits workers to two; browser component files remain
-serial within each library project. Coverage excludes copied native UI trees,
+serial within each library project. Library and Web Component tests resolve public
+Svelte workspace imports to original source. Coverage includes each tested package
+and its transitive public workspace dependencies, including unexecuted source;
+consumer tests can therefore credit shared controllers and components. The package
+runs remain sequential to bound browser and Vite server memory. Coverage excludes copied native UI trees,
 matching the ownership boundary used for the React reports. `pnpm merge-report`
-merges package LCOV files into `coverage/lcov.info` with repository-relative
-source paths. CI uploads the reports and submits the merged result to Coveralls.
-The separate demo and integration suites run after package tests. Superseded
+merges public-package LCOV files into `coverage/lcov.info` with repository-relative
+source paths, combining shared-source hits into one record per file and ignoring
+private-package reports even if left over from an earlier run.
+
+The coverage command then runs the integration tests under root `tests/`.
+Use `VITE_JSONFORMS_BUILD_COVERAGE=true pnpm build:pages` first to build production
+bundles from original public workspace source with source maps. Integration
+browser helpers collect Chromium V8 execution ranges when
+`JSONFORMS_INTEGRATION_COVERAGE=true`; the integration reporter combines ranges
+for each bundle, maps them to original source, and retains only public package
+files. Root Node integration coverage uses the same public-source boundary.
+Copied UI trees, `apps/` and private `demo-common` source remain excluded.
+`pnpm merge-report` includes both integration reports from `tests/coverage/`.
+Packed tests still require validated release tarballs, as described above.
+
+CI runs `pnpm test:coverage --packages-only` and the root integration command in
+separate steps, collecting packed and standalone browser coverage too. This avoids
+running those suites twice. Private `demo-common` and demo app tests continue to
+run separately without coverage. CI uploads the reports and submits the merged
+result to Coveralls. Superseded
 Pages CI runs are cancelled; release runs retain their serialized queue.
 
 Packed and standalone browser tests stage one renderer family at a time and
 remove its extraction after its checks finish. All four families are still
 exercised; this bounds temporary extraction space to one bundle instead of four.
+
+## Canonical coverage maps
+
+Each public source file's owning package report defines the merged executable
+line, branch and function maps. Run every public-package coverage suite at the
+same source revision before merging; missing owner maps fail the merge. Consumer
+packages contribute line hits and contribute branch/function hits only when the
+full corresponding map matches the owner. Different Svelte compilation modes
+can produce incompatible maps even between package suites.
+
+Browser and Node integration reports supplement existing canonical executable
+lines only. They cannot invent new denominator entries from generated code or
+source-map offsets. Complete integration branch/function maps remain available
+separately in `tests/coverage/*.info`, JSON reports and CI artifacts. The merge
+logs unmapped generated lines and incompatible consumer maps. Existing uncovered
+package branches remain counted; no threshold is reduced. Compare Coveralls
+percentages only between reports using the same canonical-map policy.
+
+Use `pnpm build:coverage` for coverage checkpoints. It builds libraries and demos
+with source coverage maps and task caches disabled, then assembles the Pages
+shell. Replaying a regular-build cache can otherwise restore relative maps that
+the integration collector cannot attribute to public source. CI uses this same
+command. Normal development builds retain their cache behavior.

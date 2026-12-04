@@ -143,3 +143,21 @@ it('does not evaluate parameters when interpolation is disabled', async () => {
   await expect.poll(() => view.container.textContent?.trim()).toBe('{name}');
   expect(view.container.querySelector('[role="alert"]')).toBeNull();
 });
+
+it('updates explicit locale parameters with the data gate closed', async () => {
+  const view = await mount('{language} / {locale}', { language: '{locale}', locale: '{locale}' });
+  await expect.poll(() => view.container.textContent?.trim()).toBe('en / en');
+  expect(view.container.querySelector('[role="alert"]')).toBeNull();
+  await view.rerender({ i18n: { locale: 'bg' } });
+  await expect.poll(() => view.container.textContent?.trim()).toBe('bg / bg');
+  expect(view.container.querySelector('[role="alert"]')).toBeNull();
+});
+
+it('diagnoses undeclared locale instead of reading the host locale', async () => {
+  const view = await mount('Language: {locale}');
+  await view.rerender({ i18n: { locale: 'bg' } });
+  await expect
+    .poll(() => view.container.querySelector('[data-markup-diagnostic]')?.textContent)
+    .toContain('Unknown variable: locale');
+  expect(view.container.textContent).not.toContain('Language: bg');
+});

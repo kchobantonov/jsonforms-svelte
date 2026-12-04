@@ -16,5 +16,5 @@ export default defineConfig({
     'JsonFormsSvelteFlowbiteWebComponent',
     'jsonforms-svelte-flowbite.js',
   ),
-  test: workspaceTests('webcomponent'),
+  test: workspaceTests(import.meta.dirname, 'webcomponent'),
 });

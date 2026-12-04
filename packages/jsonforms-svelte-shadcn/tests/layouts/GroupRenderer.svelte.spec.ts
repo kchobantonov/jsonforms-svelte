@@ -1,3 +1,4 @@
+import { entry as layoutRendererEntry } from '../../src/lib/layouts/LayoutRenderer.entry';
 import '../test.css';
 import { clearAllIds, RuleEffect, type JsonSchema, type UISchemaElement } from '@jsonforms/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -42,6 +43,7 @@ describe('GroupRenderer', () => {
   it('keeps the complete card inside the collapsible panel', async () => {
     const { view } = await mountForm({
       renderers: [
+        layoutRendererEntry,
         groupRendererEntry,
         stringControlRendererEntry,
         imageViewRendererEntry,
@@ -51,12 +53,18 @@ describe('GroupRenderer', () => {
       uischema: {
         ...uischema,
         options: { collapsible: true, collapsed: true },
-        cover: { type: 'ImageView', src: '/supplier.jpg', alt: 'Supplier premises' },
-        header: [
-          { type: 'Label', text: 'Verified supplier' },
-          { type: 'Label', text: 'Member since 2018' },
+        elements: [
+          { type: 'ImageView', src: '/supplier.jpg', alt: 'Supplier premises', slot: 'cover' },
+          {
+            type: 'VerticalLayout',
+            slot: 'header',
+            elements: [
+              { type: 'Label', text: 'Verified supplier' },
+              { type: 'Label', text: 'Member since 2018' },
+            ],
+          },
+          { type: 'Label', text: 'Footer area', slot: 'footer' },
         ],
-        footer: [{ type: 'Label', text: 'Footer area' }],
       } as UISchemaElement,
     });
     const frame = getBySelector<HTMLElement>(view.container, '[data-group-frame]');
@@ -85,25 +93,26 @@ describe('GroupRenderer', () => {
     const dynamicGroup = {
       type: 'Group',
       label: 'Fallback',
-      cover: {
-        type: 'ImageView',
-        src: '/first.png',
-        alt: 'Cover',
-        $dynamic: { src: { bind: 'external.cover' } },
-      },
-      header: [
+      elements: [
+        { type: 'Control', scope: '#/properties/email' },
+        {
+          type: 'ImageView',
+          src: '/first.png',
+          alt: 'Cover',
+          $dynamic: { src: { bind: 'external.cover' } },
+          slot: 'cover',
+        },
         {
           type: 'Label',
           text: 'Initial',
           $dynamic: { text: { bind: 'external.title' } },
+          slot: 'header',
         },
-      ],
-      elements: [{ type: 'Control', scope: '#/properties/email' }],
-      footer: [
         {
           type: 'Label',
           text: 'Initial footer',
           $dynamic: { text: { bind: 'external.footer' } },
+          slot: 'footer',
         },
       ],
     } as UISchemaElement;
@@ -113,6 +122,7 @@ describe('GroupRenderer', () => {
         schema,
         uischema: dynamicGroup,
         renderers: [
+          layoutRendererEntry,
           groupRendererEntry,
           stringControlRendererEntry,
           imageViewRendererEntry,

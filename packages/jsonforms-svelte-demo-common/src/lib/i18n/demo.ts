@@ -1,4 +1,4 @@
-import { createTranslator } from './i18n';
+import { createCatalogTranslator as createTranslator } from '@chobantonov/jsonforms-svelte-renderer-common';
 import messages from './messages.js';
 
 /** Shared demo-shell messages, using the same locale fallback as form catalogs. */

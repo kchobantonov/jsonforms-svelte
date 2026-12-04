@@ -58,5 +58,17 @@
       "tests/demos/config-presentation-options.spec.ts"
     ],
     "status": "reviewed"
+  },
+  {
+    "role": "label",
+    "path": "options.textParamSpans",
+    "namespace": "Label parameter markup",
+    "type": "boolean",
+    "default": "inherits namespaced host span setting; otherwise false",
+    "effect": "wraps declared substitutions in named spans without promoting unsafe HTML",
+    "precedence": "an explicit local boolean overrides config.jsonformsExtended.markup.textParamSpans",
+    "consumer": "packages/jsonforms-svelte-extended/src/lib/presentation/textParamSpans.ts",
+    "tests": ["packages/jsonforms-svelte-extended/tests/presentation/textParamSpans.spec.ts"],
+    "status": "reviewed"
   }
 ]

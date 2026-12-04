@@ -2,7 +2,10 @@ import '../test.css';
 import { afterEach, expect, it, vi } from 'vite-plus/test';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vite-plus/test/browser';
-import { JsonForms } from '@chobantonov/jsonforms-svelte-renderer-common';
+import {
+  JsonForms,
+  createCatalogTranslator as createTranslator,
+} from '@chobantonov/jsonforms-svelte-renderer-common';
 import { skeletonRenderers } from '../../src/lib/renderers';
 import type { ControlElement, JsonSchema, JsonSchema7, UISchemaElement } from '@jsonforms/core';
 afterEach(cleanup);
@@ -350,7 +353,6 @@ import fixtureSchema from '@chobantonov/jsonforms-extended-spec/examples/choice-
 import fixtureUi from '@chobantonov/jsonforms-extended-spec/examples/choice-controls/uischema.json';
 import fixtureData from '@chobantonov/jsonforms-extended-spec/examples/choice-controls/data.json';
 import fixtureTranslations from '@chobantonov/jsonforms-extended-spec/examples/choice-controls/translations.json';
-import { createTranslator } from '../../../jsonforms-svelte-demo-common/src/lib/i18n/i18n';
 
 type ExampleNode = UISchemaElement & { label?: string; elements?: ExampleNode[] };
 function findDetails(node: ExampleNode): ExampleNode | undefined {

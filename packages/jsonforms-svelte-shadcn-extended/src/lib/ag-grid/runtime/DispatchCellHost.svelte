@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { GridCellContent } from '@chobantonov/jsonforms-svelte-extended';
+  import {
+    GridCellContent,
+    type AgGridCellHostProps,
+  } from '@chobantonov/jsonforms-svelte-extended';
   import {
     TooltipContent,
     DetailDialog,
@@ -7,7 +10,6 @@
     ValidationIcon,
   } from '@chobantonov/jsonforms-svelte-shadcn';
   import { untrack } from 'svelte';
-  import type { AgGridCellHostProps } from '../types.js';
 
   import { Button } from '@jsonforms-svelte-shadcn-ui/button';
   import * as Tooltip from '@jsonforms-svelte-shadcn-ui/tooltip';

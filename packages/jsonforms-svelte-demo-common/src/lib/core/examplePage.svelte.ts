@@ -7,10 +7,13 @@ import {
   type JsonFormsProps,
   type ActionEvent,
 } from '@chobantonov/jsonforms-svelte-extended';
-import type { JsonFormsValidityEvent } from '@chobantonov/jsonforms-svelte-renderer-common';
+import {
+  type JsonFormsValidityEvent,
+  createCatalogTranslator as createTranslator,
+} from '@chobantonov/jsonforms-svelte-renderer-common';
 import { useExampleEditors } from './exampleEditors.svelte';
 import { createDemoTranslator } from '../i18n/demo';
-import { createTranslator } from '../i18n/i18n';
+
 import { mergeDemoConfig } from '../demoConfig';
 import { useDemoServerErrors } from '../examples/server-errors.svelte';
 import { resolveDemoHostAction } from '../examples/hostActions';

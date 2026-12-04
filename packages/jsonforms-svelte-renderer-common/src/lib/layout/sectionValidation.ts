@@ -1,3 +1,4 @@
+import { isOmittedTemplateChild } from './layoutIdentity';
 import { dataPathToPointer } from '../core/dataPath.js';
 import { scopeDataSegments } from '../core/schemaScope.js';
 import {
@@ -19,7 +20,7 @@ export function sectionBoundPaths(element: UISchemaElement): string[][] {
   const result: string[][] = [];
   const seen = new Set<UISchemaElement>();
   const walk = (node: UISchemaElement) => {
-    if (seen.has(node)) return;
+    if (seen.has(node) || isOmittedTemplateChild(node)) return;
     seen.add(node);
     const current = node as UISchemaElement & { scope?: string; elements?: UISchemaElement[] };
     if (

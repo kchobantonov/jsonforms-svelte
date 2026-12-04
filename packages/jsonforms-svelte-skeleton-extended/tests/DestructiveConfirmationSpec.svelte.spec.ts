@@ -5,7 +5,7 @@ import { skeletonExtendedRenderers, skeletonExtendedCells } from '../src/lib';
 import { createSpecDestructiveConfirmationExample } from '../../jsonforms-svelte-demo-common/tests/fixtures/specAdapters/destructive-confirmation';
 import translations from '@chobantonov/jsonforms-extended-spec/examples/destructive-confirmation/translations.json';
 import type { GridApi, GridReadyEvent } from 'ag-grid-community';
-import type { AgGridWrappedRow } from '../src/lib/ag-grid/types';
+import type { AgGridWrappedRow } from '@chobantonov/jsonforms-svelte-extended';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { afterEach, expect, it, vi } from 'vite-plus/test';
 import { page } from 'vite-plus/test/browser';

@@ -3,7 +3,7 @@ import { JsonForms } from '@chobantonov/jsonforms-svelte-renderer-common';
 import { shadcnCells, shadcnRenderers } from '@chobantonov/jsonforms-svelte-shadcn';
 import { shadcnExtendedCells, shadcnExtendedRenderers } from '../../src/lib';
 import type { GridApi, GridReadyEvent } from 'ag-grid-community';
-import type { AgGridWrappedRow } from '../../src/lib/ag-grid/types';
+import type { AgGridWrappedRow } from '@chobantonov/jsonforms-svelte-extended';
 import isEqual from 'lodash/isEqual';
 import { afterEach, expect, it, vi } from 'vite-plus/test';
 import { cleanup, render } from 'vitest-browser-svelte';

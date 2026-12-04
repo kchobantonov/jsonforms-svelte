@@ -1,3 +1,4 @@
+import { checkCustomRegistration } from './helpers/custom-registration';
 import type { JsonFormsFlowbiteElement } from '../packages/jsonforms-svelte-flowbite-webcomponent/types/index';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -8,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { test } from 'vite-plus/test';
+import { startIntegrationCoverage, stopIntegrationCoverage } from './helpers/browser-coverage';
 import type { AddressInfo } from 'node:net';
 
 const styles = ['flowbite', 'skeleton', 'shadcn', 'shadcn-sketch'] as const;
@@ -89,7 +91,22 @@ test(`${standalone ? 'standalone' : 'packed'} Web Component imports and behavior
     browser = await chromium.launch();
     for (const style of styles) {
       stageBundle(style, staging, overrides);
+      const manualPage = await browser.newPage();
+      await manualPage.goto(base);
+      await checkCustomRegistration(manualPage, {
+        url: `${base}/${style}/package/dist/define.js`,
+        registerName: {
+          flowbite: 'registerJsonFormsFlowbite',
+          skeleton: 'registerJsonFormsSkeleton',
+          shadcn: 'registerJsonFormsShadcn',
+          'shadcn-sketch': 'registerJsonFormsShadcnSketch',
+        }[style],
+        tagName: `json-forms-${style}`,
+        defaultTag: `jsonforms-svelte-${style}`,
+      });
+      await manualPage.close();
       const page = await browser.newPage();
+      await startIntegrationCoverage(page);
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('response', (response) => {
@@ -319,6 +336,7 @@ test(`${standalone ? 'standalone' : 'packed'} Web Component imports and behavior
       console.log(
         `${style}: ${standalone ? 'standalone' : 'packed'} browser registration, rendering, data changes, readonly, root inference, locale fallback, OTP, file validity and assets passed`,
       );
+      await stopIntegrationCoverage(page);
       await page.close();
       rmSync(path.join(staging, style), { recursive: true, force: true });
     }

@@ -23,7 +23,7 @@ const render = (template: string, params: Record<string, unknown>, data: unknown
   const resolved = resolveTextParams(params, ns, 'en');
   const out = renderTemplate(
     splitTemplate(template),
-    buildTextScope(resolved.params, 'en'),
+    buildTextScope(resolved.params),
     undefined,
     'en',
   );

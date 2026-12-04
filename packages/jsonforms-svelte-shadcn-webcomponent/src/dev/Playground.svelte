@@ -6,7 +6,7 @@
   import { Label } from '@jsonforms-svelte-shadcn-ui/label';
   import * as NativeSelect from '@jsonforms-svelte-shadcn-ui/native-select';
   import { untrack, type Snippet } from 'svelte';
-  import type { ExampleDescription } from './examples/types';
+  import type { ExampleDescription } from '../../../jsonforms-svelte-demo-common/src/dev/examples';
   const {
     examples,
     form,

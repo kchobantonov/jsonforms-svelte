@@ -5,7 +5,7 @@ import {
   createMixedRenderInfos,
   findPropertySchema,
   getArrayItemSchema,
-} from '../../src/lib/complex/util/schemaUtils';
+} from '@chobantonov/jsonforms-svelte-renderer-common';
 
 const infos = (schema: JsonSchema) =>
   createMixedRenderInfos(schema, schema, schema, { type: 'Control', scope: '#' }, '', []);

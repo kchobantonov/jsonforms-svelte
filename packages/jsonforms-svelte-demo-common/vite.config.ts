@@ -5,5 +5,5 @@ import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
   plugins: lazyPlugins(() => [tailwindcss(), sveltekit()]),
-  test: workspaceTests('demo-common'),
+  test: workspaceTests(import.meta.dirname, 'demo-common'),
 });

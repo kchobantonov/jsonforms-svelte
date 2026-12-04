@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { createTranslator } from '../src/lib/i18n';
+import { createCatalogTranslator as createTranslator } from '@chobantonov/jsonforms-svelte-renderer-common';
 
 describe('i18n translator', () => {
   it('resolves exact locale translations', () => {

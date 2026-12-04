@@ -1,4 +1,9 @@
 <script lang="ts">
+  import {
+    textParamSpansEnabled,
+    type TextParamSubstitution,
+  } from '../presentation/textParamSpans';
+  import TextParamContent from '../presentation/TextParamContent.svelte';
   import type { Component, Snippet } from 'svelte';
   import { useJsonForms } from '@chobantonov/jsonforms-svelte';
   import {
@@ -18,7 +23,6 @@
     buildTextScope,
     dynamicValuesEnabled,
     hasExpressions,
-    reservedParamNames,
     splitTemplate,
   } from '../presentation/interpolate';
   import { escapeMarkdownSubstitution } from '../presentation/markdownEscape';
@@ -45,6 +49,9 @@
     return parsedSegments;
   };
   const request = $derived(resolveMarkup(props.uischema.options, form.config));
+  const markParameters = $derived(
+    request.interpolate && textParamSpansEnabled(props.uischema.options, form.config),
+  );
   const profile = $derived(markdownProfile(form.config));
   const policy = $derived(resolveUrlPolicy(form.config));
   const segments = $derived(request.interpolate ? stableSegments(binding.label.text) : undefined);
@@ -62,7 +69,6 @@
       (value) => typeof value === 'string' && hasExpressions(splitTemplate(value)),
     ),
   );
-  const reserved = $derived(reservedParamNames(textParams));
   const namespace = $derived(
     buildNamespaceScope({
       data: hasExpressionParams ? form.core?.data : undefined,
@@ -113,6 +119,7 @@
       locale,
       translate,
       request.markdown,
+      markParameters,
     ];
     if (interpolationCache?.keys.every((value, index) => value === keys[index])) {
       return interpolationCache.value;
@@ -120,10 +127,11 @@
     const resolved = loaded.resolveTextParams(textParams, namespace, locale, translate);
     const rendered = loaded.renderTemplate(
       expressions!,
-      buildTextScope(resolved.params, locale),
+      buildTextScope(resolved.params),
       request.markdown ? escapeMarkdownSubstitution : undefined,
       locale,
       translate,
+      markParameters,
     );
     const value = { resolved, rendered };
     interpolationCache = { keys, value };
@@ -152,7 +160,7 @@
   });
 </script>
 
-{#snippet content(text: string)}
+{#snippet content(text: string, substitutions?: readonly TextParamSubstitution[])}
   {#if request.markdown}
     {#await markdown}<span>{text}</span>
     {:then loaded}
@@ -160,6 +168,7 @@
         {@const Markdown = loaded.default}
         <Markdown
           {text}
+          {substitutions}
           {profile}
           urlPolicy={policy}
           typography={request.typography}
@@ -174,15 +183,22 @@
         path={props.path}
       />
     {/await}
-  {:else}<span>{text}</span>{/if}
+  {:else}
+    <span
+      >{#if substitutions?.length}<TextParamContent
+          {text}
+          {substitutions}
+        />{:else}{text}{/if}</span
+    >
+  {/if}
 {/snippet}
 
-{#snippet body(text: string)}
+{#snippet body(text: string, substitutions?: readonly TextParamSubstitution[])}
   {#if request.typography && props.typographyComponent}
     {@const Typography = props.typographyComponent}
-    <Typography block={request.markdown}>{@render content(text)}</Typography>
+    <Typography block={request.markdown}>{@render content(text, substitutions)}</Typography>
   {:else}
-    {@render content(text)}
+    {@render content(text, substitutions)}
   {/if}
 {/snippet}
 
@@ -190,8 +206,8 @@
   {#if expressions}
     {#if loadedEvaluator}
       {@const { resolved, rendered } = interpolated(loadedEvaluator)}
-      {@render body(rendered.text)}
-      {#if resolved.failures.length || rendered.failures.length || reserved.length}
+      {@render body(rendered.text, rendered.substitutions)}
+      {#if resolved.failures.length || rendered.failures.length}
         <AuthorFailureDiagnostic
           code="markup.interpolationFailed"
           message="Text interpolation could not resolve one or more author expressions."
@@ -199,11 +215,7 @@
         />
         <p role="alert" data-markup-diagnostic="interpolationFailed">
           {message('interpolationFailed', {
-            detail: [
-              ...resolved.failures,
-              ...rendered.failures,
-              ...reserved.map((name) => `textParams.${name} is reserved`),
-            ].join('; '),
+            detail: [...resolved.failures, ...rendered.failures].join('; '),
           })}
         </p>
       {/if}

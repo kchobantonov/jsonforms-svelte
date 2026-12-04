@@ -39,7 +39,7 @@ export const objectTester: RankedTester = (ui, schema, context) => {
       if (
         scoped &&
         (object || scoped.type === 'object') &&
-        hasConditionalFields(scoped, new Set(), context.rootSchema)
+        hasConditionalFields(scoped, undefined, context.rootSchema)
       )
         return 25;
     } catch {

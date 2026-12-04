@@ -41,7 +41,8 @@ it('tuple-fill-prefix', async () => {
   await tick();
   await vi.waitFor(() => expect(onchange).toHaveBeenCalled());
   const before = onchange.mock.calls.length;
-  const field = view.container.querySelectorAll<HTMLInputElement>('input')[input.edit!.index];
+  if (typeof input.edit?.index !== 'number') throw new Error('Missing tuple edit index');
+  const field = view.container.querySelectorAll<HTMLInputElement>('input')[input.edit.index];
   field.value = String(input.edit!.value);
   field.dispatchEvent(new Event('input', { bubbles: true }));
   expect((await waitForChange(onchange, before)).data.value).toEqual(expected.data);

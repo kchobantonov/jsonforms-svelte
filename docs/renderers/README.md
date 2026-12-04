@@ -1,10 +1,26 @@
 # Svelte renderer capabilities
 
 This page records the declared Svelte support for Flowbite, shadcn and Skeleton
-against `@chobantonov/jsonforms-extended-spec@0.2.0`. The
-[specification](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.2.0/docs/spec.md)
+against `@chobantonov/jsonforms-extended-spec@1.0.0`. The
+[specification](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.0.0/docs/spec.md)
 defines portable behavior. A registered renderer is not proof that every schema,
 option and host combination has been tested.
+
+## Conditional fields in spec 0.3.0
+
+Svelte supports object-Control and direct-layout conditional entry points in
+Flowbite, Skeleton and shadcn. Enable `options.conditionalFields: true` on the
+entry Control or layout, or use `config.jsonformsExtended.conditionalFields`.
+Descendant layouts share the object projection, so base fields remain visible
+while conditional required stars change. Nested objects use their own data and
+entry decision. Original document validation remains authoritative.
+
+See [conditional fields and Label parameter spans](spec-030.md) for examples,
+performance behavior and verification boundaries. Shared component acceptance
+tests exercise each native registry. The existing
+[conditional-fields browser journey](../../tests/demos/conditional-fields.spec.ts)
+still covers the Generated fields and Authored placement object-Control tabs;
+its coverage does not yet include the canonical Direct layout tab.
 
 ## Families and registration
 
@@ -77,3 +93,7 @@ run the relevant package tests and built-demo browser tests. Run
 a release. The [development checks](../linting-and-formatting.md) list commands
 and prerequisites. Historical run counts do not certify a new spec release or
 untested host combinations.
+
+See [conditional template slots](conditional-template-slots.md) for stable inactive-slot addressing, template ownership and executed native-family coverage.
+
+See [Group slots and migration](group-slots.md) for the spec 1.0.0 placement model.

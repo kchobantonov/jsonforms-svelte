@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { useJsonFormsLayout } from '../core/jsonFormsCompositions.svelte';
   type BoundLayout = ReturnType<typeof useJsonFormsLayout>['layout'];
+  import { groupRegions } from './groupRegions';
   import type { Component } from 'svelte';
   import type { Layout } from '@jsonforms/core';
   import type { RendererProps } from '@chobantonov/jsonforms-svelte';
@@ -14,7 +15,7 @@
   schema={layout.schema}
   uischema={{
     type: 'VerticalLayout',
-    elements: layout.uischema.elements,
+    elements: groupRegions(layout.uischema).body,
     options: layout.uischema.options,
   }}
   path={layout.path}

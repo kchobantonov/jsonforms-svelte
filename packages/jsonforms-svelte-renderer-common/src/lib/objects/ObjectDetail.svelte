@@ -140,7 +140,7 @@
 </script>
 
 {#snippet objectFields()}
-  {#each conditional.value.diagnostics as code (code)}
+  {#each conditional.diagnostics as code (code)}
     <div role="status">{messages(code)}</div>
   {/each}
   {#if detailUiSchema.type !== 'Group' && objectErrors.message}

@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { SvelteMap } from 'svelte/reactivity';
   import {
     DispatchRenderer,
+    dynamicTreeAuthor,
     useJsonFormsLayout,
     useRendererMessages,
     useUIDiagnosticReporter,
@@ -28,22 +30,31 @@
     TemplateRenderSlotContentsKey,
   );
 
-  const elementTemplates = $derived.by<TemplateSlotContents>(() => {
-    const elements = (layout.uischema as TemplateElement).elements ?? [];
-
-    return Object.fromEntries(
-      elements.flatMap((element) => {
-        const name = (element as { name?: unknown }).name;
-        return typeof name === 'string' ? [[name, element]] : [];
-      }),
-    );
+  const resolvedContents = $derived.by(() => {
+    const local = new SvelteMap<string, UISchemaElement>();
+    const duplicates: string[] = [];
+    for (const element of (layout.uischema as TemplateElement).elements ?? []) {
+      const name = (dynamicTreeAuthor(element) as { name?: unknown }).name;
+      if (typeof name !== 'string' || !name) continue;
+      if (local.has(name)) duplicates.push(name);
+      local.set(name, element);
+    }
+    return { elements: Object.fromEntries(local), duplicates };
   });
-
+  $effect(() => {
+    for (const name of resolvedContents.duplicates)
+      reportDiagnostic('template.duplicateChildName', {
+        severity: 'warning',
+        message: 'Several caller children have the same name; the later child is used.',
+        path: layout.path,
+        details: { name },
+      });
+  });
   const slotContents = $derived.by<TemplateSlotContents>(() => {
     const inherited = parentSlotContents?.value ?? {};
     return {
       ...inherited,
-      ...elementTemplates,
+      ...resolvedContents.elements,
     };
   });
 

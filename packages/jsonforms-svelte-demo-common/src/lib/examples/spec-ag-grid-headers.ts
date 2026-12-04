@@ -1,4 +1,4 @@
-import { createTranslator } from '../i18n/i18n.js';
+import { createCatalogTranslator as createTranslator } from '@chobantonov/jsonforms-svelte-renderer-common';
 
 /** Keep authored AG Grid header overrides native while translating their text. */
 export function localizeSpecAgGridHeaders(
