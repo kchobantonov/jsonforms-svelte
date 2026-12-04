@@ -167,15 +167,15 @@ File counts are checked against current source by `pnpm audit:renderer-inventory
 | `jsonforms-svelte-renderer-common`            | 92         | 17                      |
 | `jsonforms-svelte-demo-common`                | 30         | 4                       |
 | `jsonforms-svelte-extended`                   | 55         | 19                      |
-| `jsonforms-svelte-flowbite`                   | 165        | 151                     |
+| `jsonforms-svelte-flowbite`                   | 166        | 152                     |
 | `jsonforms-svelte-flowbite-extended`          | 65         | 58                      |
 | `jsonforms-svelte-flowbite-webcomponent`      | 7          | 0                       |
-| `jsonforms-svelte-shadcn`                     | 168        | 153                     |
+| `jsonforms-svelte-shadcn`                     | 169        | 154                     |
 | `jsonforms-svelte-shadcn-extended`            | 69         | 60                      |
 | `jsonforms-svelte-shadcn-sketch-ui`           | 0          | 0                       |
 | `jsonforms-svelte-shadcn-sketch-webcomponent` | 1          | 0                       |
 | `jsonforms-svelte-shadcn-webcomponent`        | 8          | 0                       |
-| `jsonforms-svelte-skeleton`                   | 168        | 155                     |
+| `jsonforms-svelte-skeleton`                   | 169        | 156                     |
 | `jsonforms-svelte-skeleton-extended`          | 65         | 58                      |
 | `jsonforms-svelte-skeleton-webcomponent`      | 7          | 0                       |
 
