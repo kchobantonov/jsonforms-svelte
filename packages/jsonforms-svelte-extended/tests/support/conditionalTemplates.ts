@@ -17,6 +17,7 @@ type TemplateUi = BaseUISchemaElement & {
   text?: string;
   label?: string;
   name?: string;
+  slot?: string;
   scope?: string;
   lang?: string;
   template?: string | Component<NativeTemplateProps>;
@@ -75,6 +76,49 @@ async function expectPersonalSlots(container: Element) {
 }
 export function conditionalTemplateTests(renderers: JsonFormsRendererRegistryEntry[]) {
   afterEach(cleanup);
+  it('keeps Template names independent of Group slots and excludes expansions from the accessible name', async () => {
+    const ui = {
+      type: 'Group',
+      label: 'Partner',
+      options: { conditionalFields: true },
+      elements: [
+        { type: 'Template', name: 'partner-summary', slot: 'header' },
+        { type: 'Template', name: 'header' },
+        { type: 'Control', scope: '#/properties/notes' },
+      ],
+    };
+    const registry = [
+      {
+        tester: () => -1,
+        uischema: {
+          type: 'VerticalLayout',
+          name: 'partner-summary',
+          elements: [{ type: 'Label', text: 'Expanded header' }],
+        },
+      },
+      {
+        tester: () => -1,
+        uischema: {
+          type: 'VerticalLayout',
+          name: 'header',
+          elements: [{ type: 'Label', text: 'Named body' }],
+        },
+      },
+    ];
+    const { view } = await mount(renderers, ui, { uischemas: registry });
+    await expect.poll(() => view.container.textContent).toContain('Expanded header');
+    expect(view.container.querySelector('[data-group-frame]')?.getAttribute('aria-label')).toBe(
+      'Partner',
+    );
+    expect(view.container.querySelector('[data-group-header]')?.textContent).toContain(
+      'Expanded header',
+    );
+    expect(view.container.querySelector('[data-group-header]')?.textContent).not.toContain(
+      'Named body',
+    );
+    expect(view.container.textContent).toContain('Named body');
+    expect(view.container.querySelectorAll('input')).toHaveLength(1);
+  });
   const cases = ['jsx', 'ractive', 'native', 'component'].flatMap((lang) =>
     (lang === 'component' ? [true] : [false, true]).flatMap((named) =>
       [false, true].map((detail) => ({ lang, named, detail })),

@@ -1,7 +1,7 @@
 # Conditional layouts and Label parameter spans
 
 These features were introduced in spec 0.3 and now follow
-`@chobantonov/jsonforms-extended-spec@0.4.0` and are shared
+`@chobantonov/jsonforms-extended-spec@1.0.0` and are shared
 by Flowbite, Skeleton and shadcn.
 
 ## Direct conditional layouts
@@ -105,4 +105,4 @@ layouts accept type arrays containing object, including ["object", "null"].
 Null/object/null transitions preserve null without automatically creating an
 object. The shared native acceptance suite executes referenced branches,
 unconditional allOf fields, nullable object layouts and local opt-out in each
-family. Framework-neutral vectors are included in the consumed spec 0.4.0 release.
+family. Framework-neutral vectors are included in the consumed spec 1.0.0 release.

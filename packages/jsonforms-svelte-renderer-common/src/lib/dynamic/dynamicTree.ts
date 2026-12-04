@@ -1,4 +1,8 @@
-import { retainLayoutPositions, isOmittedTemplateChild } from '../layout/layoutIdentity';
+import {
+  inheritLayoutAuthor,
+  retainLayoutPositions,
+  isOmittedTemplateChild,
+} from '../layout/layoutIdentity';
 import type { UISchemaElement } from '@jsonforms/core';
 import type { DynamicUiResult } from './dynamicUi';
 
@@ -83,6 +87,7 @@ export function createDynamicTreeResolver() {
       }
       active.delete(authored);
       if (effective !== authored) {
+        inheritLayoutAuthor(authored, effective);
         presentations.set(effective, { ...resolution, element: effective });
         authors.set(effective, dynamicTreeAuthor(authored));
       }

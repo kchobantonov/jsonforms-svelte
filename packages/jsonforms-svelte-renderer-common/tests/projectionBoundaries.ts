@@ -40,8 +40,7 @@ export function projectionBoundaries(
             type: 'Group',
             label: 'Customer',
             options: { conditionalFields: true, collapsible },
-            [region]: region === 'cover' ? vat : [vat],
-            elements: [name],
+            elements: [{ ...vat, slot: region } as typeof vat, name],
           },
         },
       });

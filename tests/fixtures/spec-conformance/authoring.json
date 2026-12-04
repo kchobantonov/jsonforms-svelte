@@ -2018,5 +2018,890 @@
       }
     },
     "valid": true
+  },
+  {
+    "id": "adornment-literal",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Control",
+      "scope": "#/properties/value",
+      "options": {
+        "startAdornment": "€"
+      }
+    },
+    "valid": true,
+    "section": "18.3a"
+  },
+  {
+    "id": "adornment-single-icon",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Control",
+      "scope": "#/properties/value",
+      "options": {
+        "endAdornment": {
+          "kind": "icon",
+          "icon": "information",
+          "label": "Help",
+          "tooltip": "Read the instructions.",
+          "i18n": "help.icon"
+        }
+      }
+    },
+    "valid": true,
+    "section": "18.3a"
+  },
+  {
+    "id": "adornment-ordered-array",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Control",
+      "scope": "#/properties/value",
+      "options": {
+        "endAdornment": [
+          {
+            "kind": "text",
+            "text": "kg"
+          },
+          {
+            "kind": "icon",
+            "icon": "information",
+            "label": "About weight"
+          }
+        ]
+      }
+    },
+    "valid": true,
+    "section": "18.3a"
+  },
+  {
+    "id": "adornment-array-string",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Control",
+      "scope": "#/properties/value",
+      "options": {
+        "endAdornment": ["kg"]
+      }
+    },
+    "valid": false,
+    "section": "18.3a"
+  },
+  {
+    "id": "adornment-missing-icon-label",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Control",
+      "scope": "#/properties/value",
+      "options": {
+        "endAdornment": {
+          "kind": "icon",
+          "icon": "information"
+        }
+      }
+    },
+    "valid": false,
+    "section": "18.3a"
+  },
+  {
+    "id": "adornment-decorative-tooltip",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Control",
+      "scope": "#/properties/value",
+      "options": {
+        "endAdornment": {
+          "kind": "icon",
+          "icon": "sparkle",
+          "decorative": true,
+          "tooltip": "Help"
+        }
+      }
+    },
+    "valid": false,
+    "section": "18.3a"
+  },
+  {
+    "id": "adornment-markup",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Control",
+      "scope": "#/properties/value",
+      "options": {
+        "endAdornment": {
+          "kind": "text",
+          "text": "kg",
+          "html": "<b>kg</b>"
+        }
+      }
+    },
+    "valid": false,
+    "section": "18.3a"
+  },
+  {
+    "id": "adornment-invalid-kind",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Control",
+      "scope": "#/properties/value",
+      "options": {
+        "startAdornment": {
+          "kind": "action",
+          "icon": "search"
+        }
+      }
+    },
+    "valid": false,
+    "section": "18.3a"
+  },
+  {
+    "id": "styling-part-jsonforms-uischema-list",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": "summary prominent summary"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-uischema-empty",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": ""
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-uischema-whitespace",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": " \t\n"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-uischema-separators",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": "summary\tprominent\naccount_holder"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-uischema-unicode-separator",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": "summary prominent"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-uischema-invalid-name",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": "summary 7notes"
+      }
+    },
+    "valid": false,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-uischema-punctuation",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": "summary bad.name"
+      }
+    },
+    "valid": false,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-uischema-array",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": ["summary"]
+      }
+    },
+    "valid": false,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-uischema-null",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": null
+      }
+    },
+    "valid": false,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-uischema-Control",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Control",
+      "scope": "#",
+      "options": {
+        "part": "summary"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-uischema-VerticalLayout",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "VerticalLayout",
+      "elements": [],
+      "options": {
+        "part": "summary"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-extended-uischema-list",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": "summary prominent summary"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-extended-uischema-empty",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": ""
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-extended-uischema-whitespace",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": " \t\n"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-extended-uischema-separators",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": "summary\tprominent\naccount_holder"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-extended-uischema-unicode-separator",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": "summary prominent"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-extended-uischema-invalid-name",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": "summary 7notes"
+      }
+    },
+    "valid": false,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-extended-uischema-punctuation",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": "summary bad.name"
+      }
+    },
+    "valid": false,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-extended-uischema-array",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": ["summary"]
+      }
+    },
+    "valid": false,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-extended-uischema-null",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership",
+      "options": {
+        "part": null
+      }
+    },
+    "valid": false,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-extended-uischema-Control",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Control",
+      "scope": "#",
+      "options": {
+        "part": "summary"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-jsonforms-extended-uischema-VerticalLayout",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "VerticalLayout",
+      "elements": [],
+      "options": {
+        "part": "summary"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-part-custom-element",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "MembershipBadge",
+      "options": {
+        "part": "summary"
+      }
+    },
+    "valid": true,
+    "section": "5.7"
+  },
+  {
+    "id": "styling-text-param-spans-on",
+    "schema": "jsonforms-extended-config.schema.json",
+    "value": {
+      "jsonformsExtended": {
+        "markup": {
+          "textParamSpans": true
+        }
+      }
+    },
+    "valid": true,
+    "section": "9.4a"
+  },
+  {
+    "id": "styling-text-param-spans-off",
+    "schema": "jsonforms-extended-config.schema.json",
+    "value": {
+      "jsonformsExtended": {
+        "markup": {
+          "textParamSpans": false
+        }
+      }
+    },
+    "valid": true,
+    "section": "9.4a"
+  },
+  {
+    "id": "styling-text-param-spans-wrong-type",
+    "schema": "jsonforms-extended-config.schema.json",
+    "value": {
+      "jsonformsExtended": {
+        "markup": {
+          "textParamSpans": "true"
+        }
+      }
+    },
+    "valid": false,
+    "section": "9.4a"
+  },
+  {
+    "id": "label-span-override-jsonforms-uischema-true",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership: {plan}",
+      "options": {
+        "interpolate": true,
+        "textParamSpans": true,
+        "textParams": {
+          "plan": "Studio"
+        }
+      }
+    },
+    "valid": true,
+    "section": "9.4a"
+  },
+  {
+    "id": "label-span-override-jsonforms-uischema-false",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership: {plan}",
+      "options": {
+        "interpolate": true,
+        "textParamSpans": false,
+        "textParams": {
+          "plan": "Studio"
+        }
+      }
+    },
+    "valid": true,
+    "section": "9.4a"
+  },
+  {
+    "id": "label-span-override-jsonforms-uischema-string",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership: {plan}",
+      "options": {
+        "interpolate": true,
+        "textParamSpans": "true",
+        "textParams": {
+          "plan": "Studio"
+        }
+      }
+    },
+    "valid": false,
+    "section": "9.4a"
+  },
+  {
+    "id": "label-span-override-jsonforms-uischema-number",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership: {plan}",
+      "options": {
+        "interpolate": true,
+        "textParamSpans": 1,
+        "textParams": {
+          "plan": "Studio"
+        }
+      }
+    },
+    "valid": false,
+    "section": "9.4a"
+  },
+  {
+    "id": "label-span-override-jsonforms-uischema-null",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership: {plan}",
+      "options": {
+        "interpolate": true,
+        "textParamSpans": null,
+        "textParams": {
+          "plan": "Studio"
+        }
+      }
+    },
+    "valid": false,
+    "section": "9.4a"
+  },
+  {
+    "id": "label-span-override-jsonforms-extended-uischema-true",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership: {plan}",
+      "options": {
+        "interpolate": true,
+        "textParamSpans": true,
+        "textParams": {
+          "plan": "Studio"
+        }
+      }
+    },
+    "valid": true,
+    "section": "9.4a"
+  },
+  {
+    "id": "label-span-override-jsonforms-extended-uischema-false",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership: {plan}",
+      "options": {
+        "interpolate": true,
+        "textParamSpans": false,
+        "textParams": {
+          "plan": "Studio"
+        }
+      }
+    },
+    "valid": true,
+    "section": "9.4a"
+  },
+  {
+    "id": "label-span-override-jsonforms-extended-uischema-string",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership: {plan}",
+      "options": {
+        "interpolate": true,
+        "textParamSpans": "true",
+        "textParams": {
+          "plan": "Studio"
+        }
+      }
+    },
+    "valid": false,
+    "section": "9.4a"
+  },
+  {
+    "id": "label-span-override-jsonforms-extended-uischema-number",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership: {plan}",
+      "options": {
+        "interpolate": true,
+        "textParamSpans": 1,
+        "textParams": {
+          "plan": "Studio"
+        }
+      }
+    },
+    "valid": false,
+    "section": "9.4a"
+  },
+  {
+    "id": "label-span-override-jsonforms-extended-uischema-null",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "text": "Membership: {plan}",
+      "options": {
+        "interpolate": true,
+        "textParamSpans": null,
+        "textParams": {
+          "plan": "Studio"
+        }
+      }
+    },
+    "valid": false,
+    "section": "9.4a"
+  },
+  {
+    "id": "group-slotted-layout-common",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "VerticalLayout",
+          "slot": "header",
+          "elements": [
+            {
+              "type": "Label",
+              "text": "Heading"
+            }
+          ]
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/name"
+        },
+        {
+          "type": "Label",
+          "slot": "footer",
+          "text": "Summary"
+        }
+      ]
+    },
+    "valid": true,
+    "section": "8.1"
+  },
+  {
+    "id": "group-unknown-slot-common",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Label",
+          "slot": "bottom",
+          "text": "Unknown"
+        }
+      ]
+    },
+    "valid": true,
+    "section": "8.1"
+  },
+  {
+    "id": "group-nonstring-slot-common",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Label",
+          "slot": false
+        }
+      ]
+    },
+    "valid": false,
+    "section": "8.1"
+  },
+  {
+    "id": "group-invalid-slot-content-common",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "VerticalLayout",
+          "slot": "header",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": 42
+            }
+          ]
+        }
+      ]
+    },
+    "valid": false,
+    "section": "8.1"
+  },
+  {
+    "id": "slot-empty-common",
+    "schema": "jsonforms-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "slot": ""
+    },
+    "valid": false,
+    "section": "8.1"
+  },
+  {
+    "id": "group-slotted-layout-extended",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "VerticalLayout",
+          "slot": "header",
+          "elements": [
+            {
+              "type": "Label",
+              "text": "Heading"
+            }
+          ]
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/name"
+        },
+        {
+          "type": "Label",
+          "slot": "footer",
+          "text": "Summary"
+        }
+      ]
+    },
+    "valid": true,
+    "section": "8.1"
+  },
+  {
+    "id": "group-unknown-slot-extended",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Label",
+          "slot": "bottom",
+          "text": "Unknown"
+        }
+      ]
+    },
+    "valid": true,
+    "section": "8.1"
+  },
+  {
+    "id": "group-nonstring-slot-extended",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Label",
+          "slot": false
+        }
+      ]
+    },
+    "valid": false,
+    "section": "8.1"
+  },
+  {
+    "id": "group-invalid-slot-content-extended",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "VerticalLayout",
+          "slot": "header",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": 42
+            }
+          ]
+        }
+      ]
+    },
+    "valid": false,
+    "section": "8.1"
+  },
+  {
+    "id": "slot-empty-extended",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Label",
+      "slot": ""
+    },
+    "valid": false,
+    "section": "8.1"
+  },
+  {
+    "id": "group-template-name-independent-of-slot",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "value": {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Template",
+          "name": "partner-summary",
+          "slot": "header",
+          "elements": []
+        }
+      ]
+    },
+    "valid": true,
+    "section": "8.1"
+  },
+  {
+    "id": "group-duplicate-slot-common",
+    "schema": "jsonforms-uischema.schema.json",
+    "section": "8.1",
+    "value": {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Label",
+          "slot": "header",
+          "text": "First"
+        },
+        {
+          "type": "Label",
+          "slot": "header",
+          "text": "Body fallback"
+        }
+      ]
+    },
+    "valid": true
+  },
+  {
+    "id": "group-duplicate-slot-extended",
+    "schema": "jsonforms-extended-uischema.schema.json",
+    "section": "8.1",
+    "value": {
+      "type": "Group",
+      "elements": [
+        {
+          "type": "Label",
+          "slot": "header",
+          "text": "First"
+        },
+        {
+          "type": "Label",
+          "slot": "header",
+          "text": "Body fallback"
+        }
+      ]
+    },
+    "valid": true
   }
 ]

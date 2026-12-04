@@ -1,3 +1,9 @@
+import {
+  createRuleReferenceReporter,
+  ruleValidationAjv,
+  ruleValidationElement,
+} from '../validation/ruleValidation';
+import { groupRegions, groupHeaderLabel, visibleGroupContent } from './groupRegions';
 import { isOmittedTemplateChild } from './layoutIdentity';
 import { useDynamicTreeResolver } from '../dynamic/dynamicTree.svelte';
 import { scopeDataSegments } from '../core/schemaScope.js';
@@ -5,7 +11,7 @@ import { useRendererMessages } from '../locale/rendererMessages.svelte.js';
 import { dataPathSegments } from '../core/dataPath.js';
 import { useJsonForms } from '@chobantonov/jsonforms-svelte';
 import { useUIDiagnosticReporter } from '../validation/authorDiagnostic.svelte.js';
-import { type Layout, type UISchemaElement } from '@jsonforms/core';
+import { getAjv, isVisible, type UISchemaElement } from '@jsonforms/core';
 import { untrack } from 'svelte';
 
 import { useObjectErrors } from '../validation/objectErrors.svelte';
@@ -160,21 +166,43 @@ export function useGroupState(
     'group',
   );
   const showBorder = $derived(layout().uischema.options?.showBorder !== false);
-  const regions = $derived(
-    layout().uischema as Layout & {
-      cover?: UISchemaElement;
-      header?: UISchemaElement[];
-      i18n?: string;
-      footer?: UISchemaElement[];
-    },
-  );
-  const footer = $derived(regions.footer);
   const resolveHeader = useDynamicTreeResolver();
-  const headerLabel = $derived(
-    regions.header
-      ?.map((element) => resolveHeader(element, layout().path, layout().pathSegments))
-      .find((element) => element.type === 'Label') as { text?: string; i18n?: string } | undefined,
+  const effective = $derived(
+    resolveHeader(layout().uischema, layout().path, layout().pathSegments),
   );
+  const assigned = $derived(groupRegions(effective));
+  const reportRuleReference = createRuleReferenceReporter(
+    useUIDiagnosticReporter(),
+    () => layout().path,
+    () => layout().uischema,
+  );
+  const visible = (element: UISchemaElement) => {
+    const ajv = getAjv({ jsonforms });
+    return isVisible(
+      ruleValidationElement(
+        element,
+        ajv,
+        layout().pathSegments ?? dataPathSegments(layout().path),
+        reportRuleReference,
+      ),
+      jsonforms.core?.data,
+      layout().path,
+      ruleValidationAjv(ajv),
+      jsonforms.config,
+    );
+  };
+  const header = $derived(
+    assigned.header.filter((element) => visibleGroupContent(element, visible)),
+  );
+  const regions = $derived({
+    ...assigned,
+    header,
+    cover:
+      assigned.cover && visibleGroupContent(assigned.cover, visible) ? assigned.cover : undefined,
+    footer: assigned.footer.filter((element) => visibleGroupContent(element, visible)),
+  });
+  const footer = $derived(regions.footer);
+  const headerLabel = $derived(header.length ? groupHeaderLabel(header[0], visible) : undefined);
   const headerTitle = $derived(
     headerLabel?.i18n
       ? (jsonforms.i18n?.translate?.(`${headerLabel.i18n}.text`, headerLabel.text) ??

@@ -1,8 +1,8 @@
 # Documentation guide
 
-This workspace consumes `@chobantonov/jsonforms-extended-spec@0.4.0`. The
-[release specification](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.4.0/docs/spec.md)
-and its [implementation guide](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.4.0/docs/implementation-guide.md)
+This workspace consumes `@chobantonov/jsonforms-extended-spec@1.0.0`. The
+[release specification](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.0.0/docs/spec.md)
+and its [implementation guide](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.0.0/docs/implementation-guide.md)
 define portable behavior. The manifests and lockfile record the consumed version.
 
 ## Use and maintain the Svelte renderers

@@ -69,6 +69,15 @@
             },
             "readonly": {
               "type": "boolean"
+            },
+            "part": {
+              "type": "string",
+              "pattern": "^\\s*([A-Za-z][A-Za-z0-9_-]*(\\s+|$))*$",
+              "description": "Optional host styling names separated by whitespace. HTML implementations expose normalized names as data-part on the layout slot; non-HTML renderers may use a documented no-op. No built-in styling or behavior."
+            },
+            "conditionalFields": {
+              "type": "boolean",
+              "description": "Opt in to conditional object presentation on an object Control or owning VerticalLayout, HorizontalLayout, Group, Categorization, TemplateLayout, Template or Slot entry. Entry-local false overrides config. Descendant layout and Category options are ignored in both directions; this option is also ignored on other element kinds. Nested object/item and independent host form boundaries resolve independently. Filter inactive branch-only field bindings in bodies and Group regions without adding controls, pruning empty containers or deleting data. Whole-value editors retain the authored schema. Template child addresses remain reserved when inactive; known inactive slots render nothing without fallback or unknown-slot warnings."
             }
           }
         },
@@ -83,6 +92,11 @@
         "textParams": {
           "type": "object",
           "additionalProperties": true
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Placement in the immediate parent’s named destination, independent of name. Group assigns the first authored child for each of cover, header and footer; later matches and unrecognized names use ordinary body placement. Omission uses ordinary placement."
         }
       },
       "allOf": [
@@ -884,7 +898,7 @@
         },
         "conditionalFields": {
           "type": "boolean",
-          "description": "Opt in to active conditional object field discovery (if/then/else and Draft-07 dependencies). Local false overrides config. Explicit detail layouts retain placement; inactive branch-only controls are omitted without deleting data."
+          "description": "Opt in to conditional object presentation on an object Control or owning VerticalLayout, HorizontalLayout, Group, Categorization, TemplateLayout, Template or Slot entry. Entry-local false overrides config. Descendant layout and Category options are ignored in both directions; this option is also ignored on other element kinds. Nested object/item and independent host form boundaries resolve independently. Filter inactive branch-only field bindings in bodies and Group regions without adding controls, pruning empty containers or deleting data. Whole-value editors retain the authored schema. Template child addresses remain reserved when inactive; known inactive slots render nothing without fallback or unknown-slot warnings."
         },
         "pagination": {
           "$ref": "#/$defs/pagination"
@@ -1000,6 +1014,10 @@
           "properties": {
             "format": {
               "type": "string"
+            },
+            "textParamSpans": {
+              "type": "boolean",
+              "description": "Overrides jsonformsExtended.markup.textParamSpans for this Label, including explicit false. Omit to inherit; otherwise defaults to false. Unchecked non-boolean local values are ignored as omitted. Optional HTML styling markers for declared parameters only; documented native or canvas no-op is permitted."
             }
           }
         }

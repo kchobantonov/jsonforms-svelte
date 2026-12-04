@@ -263,10 +263,21 @@ export function spec030Acceptance(renderers: JsonFormsRendererRegistryEntry[]) {
             elements: [
               {
                 type: 'Group',
-                header: [control('nickname'), control('name')],
-                cover: control('nickname'),
-                footer: [control('nickname'), control('name')],
-                elements: [control('vat'), control('nickname')],
+                elements: [
+                  { ...control('nickname'), slot: 'cover' },
+                  control('vat'),
+                  control('nickname'),
+                  {
+                    type: 'VerticalLayout',
+                    slot: 'header',
+                    elements: [control('nickname'), control('name')],
+                  },
+                  {
+                    type: 'HorizontalLayout',
+                    slot: 'footer',
+                    elements: [control('nickname'), control('name')],
+                  },
+                ],
               },
             ],
           },

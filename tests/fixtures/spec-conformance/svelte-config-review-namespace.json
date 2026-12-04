@@ -9,5 +9,49 @@
     "consumer": "packages/jsonforms-svelte-renderer-common/src/lib and packages/jsonforms-svelte-{flowbite,shadcn,skeleton}{,-extended}/src/lib via individually reviewed child consumers",
     "tests": ["tests/config-consumption.spec.ts", "tests/demos/config-removed-locations.spec.ts"],
     "status": "reviewed container"
+  },
+  {
+    "path": "config.jsonformsExtended.dynamic",
+    "namespace": "jsonformsExtended",
+    "type": "boolean or configuration bag",
+    "default": "disabled or absent",
+    "effect": "Enables dynamic UI resolution with an in-process trust capability",
+    "precedence": "Host activation and trust remain authoritative; local Label span settings override the host span default",
+    "consumer": "packages/jsonforms-svelte-renderer-common/src/lib/dynamic/dynamicConfig.ts",
+    "tests": ["packages/jsonforms-svelte-renderer-common/tests/dynamic/dynamicConfig.spec.ts"],
+    "status": "reviewed"
+  },
+  {
+    "path": "config.jsonformsExtended.dynamic.enabled",
+    "namespace": "jsonformsExtended",
+    "type": "boolean or configuration bag",
+    "default": "disabled or absent",
+    "effect": "Enables dynamic UI resolution with an in-process trust capability",
+    "precedence": "Host activation and trust remain authoritative; local Label span settings override the host span default",
+    "consumer": "packages/jsonforms-svelte-renderer-common/src/lib/dynamic/dynamicConfig.ts",
+    "tests": ["packages/jsonforms-svelte-renderer-common/tests/dynamic/dynamicConfig.spec.ts"],
+    "status": "reviewed"
+  },
+  {
+    "path": "config.jsonformsExtended.dynamic.trusted",
+    "namespace": "jsonformsExtended",
+    "type": "capability symbol",
+    "default": "disabled or absent",
+    "effect": "Enables dynamic UI resolution with an in-process trust capability",
+    "precedence": "Host activation and trust remain authoritative; local Label span settings override the host span default",
+    "consumer": "packages/jsonforms-svelte-renderer-common/src/lib/dynamic/dynamicConfig.ts",
+    "tests": ["packages/jsonforms-svelte-renderer-common/tests/dynamic/dynamicConfig.spec.ts"],
+    "status": "reviewed"
+  },
+  {
+    "path": "config.jsonformsExtended.markup.textParamSpans",
+    "namespace": "jsonformsExtended",
+    "type": "boolean or configuration bag",
+    "default": "disabled or absent",
+    "effect": "Enables styling of declared Label parameter substitutions",
+    "precedence": "Host activation and trust remain authoritative; local Label span settings override the host span default",
+    "consumer": "packages/jsonforms-svelte-extended/src/lib/presentation/textParamSpans.ts",
+    "tests": ["packages/jsonforms-svelte-extended/tests/presentation/textParamSpans.spec.ts"],
+    "status": "reviewed"
   }
 ]

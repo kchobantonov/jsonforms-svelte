@@ -156,7 +156,7 @@ catalog. The gate checks explicit caret minimums before compiling. This compiler
 compatibility. Packed native consumers exercise package exports and runtime edits
 with the selected Svelte version. [Compiler gate](../scripts/check-svelte-minimums.mjs)
 
-`pnpm audit:spec-examples` checks that the demo adapters match the installed `@chobantonov/jsonforms-extended-spec@0.4.0` catalog and that no canonical fixture files remain in demo-common. Pass `--source <directory>` to audit another spec source. The demo and tests use the version locked in `pnpm-lock.yaml`.
+`pnpm audit:spec-examples` checks that the demo adapters match the installed `@chobantonov/jsonforms-extended-spec@1.0.0` catalog and that no canonical fixture files remain in demo-common. Pass `--source <directory>` to audit another spec source. The demo and tests use the version locked in `pnpm-lock.yaml`.
 
 ## Focused development checks
 

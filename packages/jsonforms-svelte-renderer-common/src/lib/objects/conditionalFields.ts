@@ -1,4 +1,8 @@
-import { retainLayoutPositions, omitTemplateChild } from '../layout/layoutIdentity';
+import {
+  retainLayoutAuthor,
+  retainLayoutPositions,
+  omitTemplateChild,
+} from '../layout/layoutIdentity';
 import { retainDynamicPresentation } from '../dynamic/dynamicTree.js';
 import { literalPropertySchema } from './literalPropertySchema.js';
 import { ruleValidationAjv } from '../validation/ruleValidation.js';
@@ -282,11 +286,8 @@ export function projectConditionalFields(
 type LayoutNode = UISchemaElement & {
   scope?: string;
   elements?: UISchemaElement[];
-  header?: UISchemaElement[];
-  footer?: UISchemaElement[];
-  cover?: UISchemaElement;
 };
-function filterLayoutRegion(
+function filterLayoutChildren(
   children: UISchemaElement[],
   visit: (element: LayoutNode) => LayoutNode | undefined,
   preserveSlots: boolean,
@@ -309,28 +310,23 @@ function conditionalFieldName(element: LayoutNode): string | undefined {
   const match = /^#\/properties\/([^/]*)(?:\/|$)/.exec(element.scope ?? '');
   return match ? match[1].replaceAll('~1', '/').replaceAll('~0', '~') : undefined;
 }
-function mapLayoutRegions(
+function mapLayoutChildren(
   element: LayoutNode,
   visit: (element: LayoutNode) => LayoutNode | undefined,
 ): LayoutNode {
-  const patch: Partial<LayoutNode> = {};
-  for (const region of ['elements', 'header', 'footer'] as const) {
-    const children = element[region];
-    if (!children) continue;
-    const next = filterLayoutRegion(
-      children,
-      visit,
-      region === 'elements' && ['TemplateLayout', 'Template', 'Slot'].includes(element.type),
-    );
-    if (next !== children) patch[region] = next;
-  }
-  if (element.cover) {
-    const cover = visit(element.cover);
-    if (cover !== element.cover) patch.cover = cover;
-  }
-  return Object.keys(patch).length
-    ? retainDynamicPresentation(element, { ...element, ...patch })
-    : element;
+  const children = element.elements;
+  if (!Array.isArray(children)) return element;
+  const next = filterLayoutChildren(
+    children,
+    visit,
+    ['TemplateLayout', 'Template', 'Slot'].includes(element.type),
+  );
+  return next === children
+    ? element
+    : retainLayoutAuthor(
+        element,
+        retainDynamicPresentation(element, { ...element, elements: next }),
+      );
 }
 const filteredLayouts = new WeakMap<
   UISchemaElement,
@@ -352,7 +348,7 @@ export function conditionalLayout(
   const visit = (element: LayoutNode): LayoutNode | undefined => {
     const name = conditionalFieldName(element);
     if (name !== undefined && omitted.has(name)) return undefined;
-    return mapLayoutRegions(element, visit);
+    return mapLayoutChildren(element, visit);
   };
   const result = visit(ui) ?? { type: 'VerticalLayout', elements: [] };
   filteredLayouts.set(ui, { inactive: signature, result });

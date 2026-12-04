@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "JSON Forms configuration \u2014 common profile",
+  "title": "JSON Forms configuration — common profile",
   "description": "Form-wide defaults for controls, layouts, validation messages and shared extensions. Individual elements can override applicable defaults in their options.",
   "type": "object",
   "additionalProperties": true,
@@ -341,7 +341,7 @@
         "conditionalFields": {
           "type": "boolean",
           "default": false,
-          "description": "Default opt-in for conditional field presentation in object controls. Local options.conditionalFields overrides."
+          "description": "Default opt-in for conditional object presentation on object Controls and object-context layout entries. Entry-local options.conditionalFields overrides; descendant layouts inherit the entry decision."
         }
       }
     },

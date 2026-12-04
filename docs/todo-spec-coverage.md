@@ -158,3 +158,37 @@ version statements in this audit describe their original review dates.
 - Required lint, formatting, dead-code and duplication checks passed. Existing
   Svelte warnings and inherited health-report findings remain; the change audit
   introduces no findings. These checks do not certify every demo journey.
+
+## Group migration to spec 1.0.0 — 2026-12-04
+
+The workspace now consumes published spec 1.0.0. Group regions are selected from
+direct `elements` children by `slot`; former Group-level region fields are ignored.
+See [Group slots and migration](renderers/group-slots.md) for examples and migration steps.
+
+All three native families execute first-slot ownership, indicators across all regions,
+region visibility, localized nested headings and editor-continuity checks. All
+three extended families execute registered Template name/slot independence.
+Conditional projection and dynamic traversal use the ordinary `elements` tree;
+generic filtering provenance preserves placement without overriding replacement
+children supplied by a dynamic overlay.
+
+The canonical conformance snapshot and its hashes now match the published 1.0.0
+release (80 behavior vectors). Snapshot retention does not execute all vectors;
+the native suites execute their selected canonical cases and the Group contracts
+above. The config inventory includes the already implemented dynamic and Label
+span settings. The example audit uses all 51 published examples without copying
+them into the demos.
+
+Relevant suites, library builds, workspace type/component checks and packed/
+standalone consumers passed. Repository lint, formatting and Fallow dead-code/
+duplication checks passed. The change audit introduces no findings. Inherited
+Svelte warnings and the full health-report findings remain.
+
+The all-region indicator follow-up supersedes published 1.0.0's body-only rule.
+Fields in the cover, header and footer now participate alongside body fields;
+presentation-only Labels and images do not. Tests cover empty, invalid, valid
+and cleared values in all six placement cases, including an unknown `body` slot.
+The retained conformance snapshot still records published 1.0.0; local executable
+cases cover this newer clarification. The spec source contains the clarified
+rule, acceptance vector and footer-field example. The dependency remains 1.0.0
+pending publication of the clarification.

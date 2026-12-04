@@ -57,6 +57,7 @@
       "options.elementLabelProp",
       "options.emptyLabel",
       "options.enableFilterErrorsBeforeTouch",
+      "options.endAdornment",
       "options.filterErrorKeywordsBeforeTouch",
       "options.focus",
       "options.format",
@@ -129,6 +130,7 @@
       "options.showValidationIndicator",
       "options.showValidationIndicatorCount",
       "options.slider",
+      "options.startAdornment",
       "options.step",
       "options.string-detail",
       "options.structuredLayout",
@@ -171,7 +173,7 @@
       "options.wrap"
     ],
     "imageView": ["options.height", "options.width"],
-    "label": ["options.format"],
+    "label": ["options.format", "options.textParamSpans"],
     "layout": [
       "options.align",
       "options.gap",

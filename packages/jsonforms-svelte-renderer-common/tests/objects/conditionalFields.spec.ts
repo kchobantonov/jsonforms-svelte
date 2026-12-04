@@ -252,21 +252,36 @@ it('shares untouched regions and keeps distinct authored occurrence positions', 
   const untouched = { type: 'Group', elements: [repeated] };
   const ui = {
     type: 'Group',
-    elements: [inactive, repeated, repeated, untouched],
-    header: [inactive, repeated],
-    footer: [repeated],
     options: { detail: { type: 'VerticalLayout', elements: [inactive] } },
+    elements: [
+      inactive,
+      repeated,
+      repeated,
+      untouched,
+      {
+        type: 'VerticalLayout',
+        slot: 'header',
+        elements: [inactive, repeated],
+      },
+      {
+        type: 'HorizontalLayout',
+        slot: 'footer',
+        elements: [repeated],
+      },
+    ],
   };
   const projected = { properties: { name: {} } };
   const known = new Set(['name', 'vat']);
   const result = conditionalLayout(ui, projected, known) as typeof ui;
   expect(result.elements[2]).toBe(untouched);
-  expect(result.footer).toBe(ui.footer);
+  expect(result.elements[4]).toBe(ui.elements[5]);
   expect(result.options.detail).toBe(ui.options.detail);
   expect(result.elements.map((_, index) => layoutChildKey(result.elements, index))).toEqual([
-    1, 2, 3,
+    1, 2, 3, 4, 5,
   ]);
-  expect(layoutChildKey(result.header, 0)).toBe(1);
+  expect(layoutChildKey((result.elements[3] as { elements: typeof ui.elements }).elements, 0)).toBe(
+    1,
+  );
   expect(conditionalLayout(ui, { properties: { name: {} } }, new Set(['vat', 'name']))).toBe(
     result,
   );
