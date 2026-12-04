@@ -1,3 +1,4 @@
+import { expectNoOpTextEdit } from '../../../jsonforms-svelte-renderer-common/tests/noOpTextEdits';
 import '../test.css';
 import { page } from 'vite-plus/test/browser';
 import { JsonForms } from '@chobantonov/jsonforms-svelte-renderer-common';
@@ -39,6 +40,15 @@ for (const variant of ['text', 'multiline', 'password']) {
     input.value = value;
     input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing }));
   }
+  it(`settles ${variant} type-and-revert edits without a changed model`, async () => {
+    const view = await mount('x', false);
+    await expectNoOpTextEdit({
+      input: view.input,
+      edit: (text) => edit(view.input, text),
+      data: () => view.onchange.mock.lastCall?.[0].data,
+      validity: () => view.onvaliditychange.mock.lastCall?.[0],
+    });
+  });
   it(`shows the populated ${variant} clear button only on hover or focus`, async () => {
     const { view, input } = await mount('a');
     view.container.style.padding = '40px';

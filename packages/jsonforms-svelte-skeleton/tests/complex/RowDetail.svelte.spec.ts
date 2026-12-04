@@ -1,5 +1,8 @@
 import '../test.css';
-import { JsonForms } from '@chobantonov/jsonforms-svelte-renderer-common';
+import {
+  JsonForms,
+  createCatalogTranslator as createTranslator,
+} from '@chobantonov/jsonforms-svelte-renderer-common';
 import { afterEach, expect, it, vi } from 'vite-plus/test';
 import { page } from 'vite-plus/test/browser';
 import { cleanup, render } from 'vitest-browser-svelte';
@@ -7,7 +10,7 @@ import type { JsonSchema, UISchemaElement } from '@jsonforms/core';
 import { skeletonRenderers } from '../../src/lib/renderers';
 import { skeletonCells } from '../../src/lib/cells';
 import messages from '../../../jsonforms-svelte-renderer-common/src/lib/locale/messages.js';
-import { createTranslator } from '../../../jsonforms-svelte-demo-common/src/lib/i18n/i18n';
+
 afterEach(cleanup);
 
 it('lets row-detail dialog options disable global geometry actions', async () => {

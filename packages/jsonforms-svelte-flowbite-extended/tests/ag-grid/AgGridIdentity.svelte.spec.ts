@@ -2,7 +2,7 @@ import { JsonForms } from '@chobantonov/jsonforms-svelte-renderer-common';
 import { flowbiteCells, flowbiteRenderers } from '@chobantonov/jsonforms-svelte-flowbite';
 import { flowbiteExtendedCells, flowbiteExtendedRenderers } from '../../src/lib';
 import type { GridApi, GridReadyEvent, RowDragEndEvent } from 'ag-grid-community';
-import type { AgGridWrappedRow } from '../../src/lib/ag-grid/types';
+import type { AgGridWrappedRow } from '@chobantonov/jsonforms-svelte-extended';
 import { afterEach, expect, it, vi } from 'vite-plus/test';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { page } from 'vite-plus/test/browser';

@@ -7,7 +7,7 @@
     "default": "absent; general Control detail, then registered/generated detail policy applies",
     "effect": "selects the delegated array editor UI schema without changing stored data or document validation",
     "precedence": "selected Control array-detail overrides generic detail for the array alternative; other types keep their own detail selection",
-    "consumer": "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/src/lib/complex/util/schemaUtils.ts through shared findDetailUISchema",
+    "consumer": "packages/jsonforms-svelte-renderer-common/src/lib/mixed/schemaUtils.ts through shared findDetailUISchema",
     "tests": [
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/schemaUtils.spec.ts",
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/MixedFrame.svelte.spec.ts",
@@ -23,7 +23,7 @@
     "default": "absent; general Control detail, then registered/generated detail policy applies",
     "effect": "selects the delegated boolean editor UI schema without changing stored data or document validation",
     "precedence": "selected Control boolean-detail overrides generic detail for the boolean alternative; other types keep their own detail selection",
-    "consumer": "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/src/lib/complex/util/schemaUtils.ts through shared findDetailUISchema",
+    "consumer": "packages/jsonforms-svelte-renderer-common/src/lib/mixed/schemaUtils.ts through shared findDetailUISchema",
     "tests": [
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/schemaUtils.spec.ts",
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/MixedFrame.svelte.spec.ts",
@@ -39,7 +39,7 @@
     "default": "absent; general Control detail, then registered/generated detail policy applies",
     "effect": "selects the delegated integer editor UI schema without changing stored data or document validation",
     "precedence": "selected Control integer-detail overrides generic detail for the integer alternative; other types keep their own detail selection",
-    "consumer": "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/src/lib/complex/util/schemaUtils.ts through shared findDetailUISchema",
+    "consumer": "packages/jsonforms-svelte-renderer-common/src/lib/mixed/schemaUtils.ts through shared findDetailUISchema",
     "tests": [
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/schemaUtils.spec.ts",
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/MixedFrame.svelte.spec.ts",
@@ -55,7 +55,7 @@
     "default": "absent; general Control detail, then registered/generated detail policy applies",
     "effect": "resolves the null alternative detail policy; the mixed selector remains the visible null presentation without a value input",
     "precedence": "selected Control null-detail overrides generic detail for the null alternative; other types keep their own detail selection",
-    "consumer": "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/src/lib/complex/util/schemaUtils.ts through shared findDetailUISchema",
+    "consumer": "packages/jsonforms-svelte-renderer-common/src/lib/mixed/schemaUtils.ts through shared findDetailUISchema",
     "tests": [
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/schemaUtils.spec.ts",
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/MixedFrame.svelte.spec.ts",
@@ -71,7 +71,7 @@
     "default": "absent; general Control detail, then registered/generated detail policy applies",
     "effect": "selects the delegated number editor UI schema without changing stored data or document validation",
     "precedence": "selected Control number-detail overrides generic detail for the number alternative; other types keep their own detail selection",
-    "consumer": "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/src/lib/complex/util/schemaUtils.ts through shared findDetailUISchema",
+    "consumer": "packages/jsonforms-svelte-renderer-common/src/lib/mixed/schemaUtils.ts through shared findDetailUISchema",
     "tests": [
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/schemaUtils.spec.ts",
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/MixedFrame.svelte.spec.ts",
@@ -87,7 +87,7 @@
     "default": "absent; general Control detail, then registered/generated detail policy applies",
     "effect": "selects the delegated object editor UI schema without changing stored data or document validation",
     "precedence": "selected Control object-detail overrides generic detail for the object alternative; other types keep their own detail selection",
-    "consumer": "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/src/lib/complex/util/schemaUtils.ts through shared findDetailUISchema",
+    "consumer": "packages/jsonforms-svelte-renderer-common/src/lib/mixed/schemaUtils.ts through shared findDetailUISchema",
     "tests": [
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/schemaUtils.spec.ts",
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/MixedFrame.svelte.spec.ts",
@@ -103,7 +103,7 @@
     "default": "absent; general Control detail, then registered/generated detail policy applies",
     "effect": "selects the delegated string editor UI schema without changing stored data or document validation",
     "precedence": "selected Control string-detail overrides generic detail for the string alternative; other types keep their own detail selection",
-    "consumer": "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/src/lib/complex/util/schemaUtils.ts through shared findDetailUISchema",
+    "consumer": "packages/jsonforms-svelte-renderer-common/src/lib/mixed/schemaUtils.ts through shared findDetailUISchema",
     "tests": [
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/schemaUtils.spec.ts",
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/complex/MixedFrame.svelte.spec.ts",

@@ -1,6 +1,6 @@
 import type { JsonFormsI18nState, JsonSchema, UISchemaElement } from '@jsonforms/core';
 import type { ExampleDescription } from '@jsonforms/examples';
-import { createTranslator } from '../i18n/i18n.js';
+import { createCatalogTranslator as createTranslator } from '@chobantonov/jsonforms-svelte-renderer-common';
 import type { DemoActionEvent } from './actions.js';
 
 export type DemoExamplesVariant = 'skeleton' | 'flowbite' | 'shadcn';

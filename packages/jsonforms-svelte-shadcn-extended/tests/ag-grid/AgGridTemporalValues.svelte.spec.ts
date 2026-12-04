@@ -5,7 +5,7 @@ import type { GridApi, GridReadyEvent } from 'ag-grid-community';
 import { afterEach, expect, it, vi } from 'vite-plus/test';
 import { cleanup, render } from 'vitest-browser-svelte';
 import { shadcnExtendedCells, shadcnExtendedRenderers } from '../../src/lib';
-import type { AgGridWrappedRow } from '../../src/lib/ag-grid/types';
+import type { AgGridWrappedRow } from '@chobantonov/jsonforms-svelte-extended';
 
 afterEach(cleanup);
 

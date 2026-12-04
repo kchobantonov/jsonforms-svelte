@@ -1,5 +1,5 @@
 import type { GridApi, GridReadyEvent, RowDragEndEvent } from 'ag-grid-community';
-import type { AgGridWrappedRow } from '../../src/lib/ag-grid/types';
+import type { AgGridWrappedRow } from '@chobantonov/jsonforms-svelte-extended';
 import { page } from 'vite-plus/test/browser';
 import type { UISchemaElement } from '@jsonforms/core';
 import {

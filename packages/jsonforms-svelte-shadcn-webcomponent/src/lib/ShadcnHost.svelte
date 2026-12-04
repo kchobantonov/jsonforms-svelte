@@ -1,6 +1,14 @@
 <script module lang="ts">
-  import type { HostFormProps } from '@chobantonov/jsonforms-svelte-extended';
-  import type { JsonInput } from './common.js';
+  import { type HostFormProps, HostForm } from '@chobantonov/jsonforms-svelte-extended';
+  import {
+    type JsonInput,
+    createHostEventHandlers,
+    syncShadowStyles,
+    hostThemeSelectors,
+    hostThemeName,
+    parseJson,
+    parseMode,
+  } from '@chobantonov/jsonforms-svelte-renderer-common';
   export interface ShadcnHostProps extends HostFormProps {
     mode?: boolean | string;
     theme?: string;
@@ -10,13 +18,6 @@
 </script>
 
 <script lang="ts">
-  import {
-    createHostEventHandlers,
-    syncShadowStyles,
-    hostThemeSelectors,
-    hostThemeName,
-  } from '@chobantonov/jsonforms-svelte-renderer-common';
-  import { HostForm } from '@chobantonov/jsonforms-svelte-extended';
   import {
     buildShadcnDesignSystemCss,
     normalizeShadcnDesignSystem,
@@ -28,10 +29,9 @@
     shadcnExtendedCells,
     shadcnExtendedRenderers,
   } from '@chobantonov/jsonforms-svelte-shadcn-extended';
-  import { setContext } from 'svelte';
-  import { parseJson, parseMode } from './common.js';
+  import { setContext, untrack } from 'svelte';
+
   import type { Attachment } from 'svelte/attachments';
-  import { untrack } from 'svelte';
 
   const renderers = [...shadcnRenderers, ...shadcnExtendedRenderers];
   const cells = [...shadcnCells, ...shadcnExtendedCells];

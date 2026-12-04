@@ -1,4 +1,7 @@
-import { JsonForms } from '@chobantonov/jsonforms-svelte-renderer-common';
+import {
+  JsonForms,
+  createCatalogTranslator as createTranslator,
+} from '@chobantonov/jsonforms-svelte-renderer-common';
 import type { JsonSchema7, UISchemaElement } from '@jsonforms/core';
 import { skeletonRenderers } from '@chobantonov/jsonforms-svelte-skeleton';
 import { afterEach, expect, it, vi } from 'vite-plus/test';
@@ -10,7 +13,7 @@ import fixtureUi from '@chobantonov/jsonforms-extended-spec/examples/choice-cont
 import fixtureData from '@chobantonov/jsonforms-extended-spec/examples/choice-controls/data.json';
 import fixtureConfig from '@chobantonov/jsonforms-extended-spec/examples/choice-controls/config.json';
 import fixtureTranslations from '@chobantonov/jsonforms-extended-spec/examples/choice-controls/translations.json';
-import { createTranslator } from '../../jsonforms-svelte-demo-common/src/lib/i18n/i18n';
+
 import './test.css';
 
 afterEach(cleanup);

@@ -21,6 +21,16 @@ import { JsonForms, expandLocaleFormat } from '@chobantonov/jsonforms-svelte-ren
 
 Date and mask helpers are named exports from the package root. The base package continues to export the standard host, dispatchers, bindings and `UnknownRenderer`. See the [shared renderer guide](../packages/jsonforms-svelte-renderer-common/README.md) for dynamic UI and trusted host inputs.
 
+## Importing shared utilities
+
+Renderer-local forwarding modules for date helpers, schema utilities, styles,
+translations and host input parsing have been removed. Import shared helpers
+from `@chobantonov/jsonforms-svelte-renderer-common` directly. Import shared grid
+types such as `AgGridRendererProps` from
+`@chobantonov/jsonforms-svelte-extended`. Family package roots no longer forward
+these helpers or grid types. The former `createTranslator` alias is now imported
+as `createCatalogTranslator` from renderer-common.
+
 ## Configuration and local options
 
 Per-element options remain flat: `options.restrict`, `options.collapsed`,
