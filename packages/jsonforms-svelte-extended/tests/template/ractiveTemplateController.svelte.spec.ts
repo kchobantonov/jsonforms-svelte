@@ -298,3 +298,70 @@ it('tracks local template toggles and excludes nested delegated slots and URLs',
     container.remove();
   }
 });
+
+it.each(['{{> __proto__}}', '{{> (data.selected)}}', '{{#each elements}}{{> (name)}}{{/each}}'])(
+  'keeps prototype-like partial names literal: %s',
+  async (source) => {
+    const container = document.createElement('div');
+    const names = ['__proto__', 'constructor', 'toString', 'hasOwnProperty'];
+    let slots: string[] = [];
+    const controller = new RactiveTemplateController(
+      (found) => {
+        slots = found.map((slot) => slot.name);
+      },
+      () => true,
+    );
+    const Engine = (await import('ractive')).default;
+    const originalRegistry = Engine.partials;
+    const originalPrototype = Object.getPrototypeOf(originalRegistry);
+    try {
+      await controller.setup(
+        container,
+        source,
+        {
+          data: { selected: '__proto__' },
+          elements: names.map((name) => ({ name })),
+        },
+        true,
+      );
+      expect(slots).toEqual(source.includes('#each') ? names : ['__proto__']);
+      if (source.includes('data.selected')) {
+        for (const name of names) {
+          await controller.updateData('data', { selected: name });
+          expect(slots).toEqual([name]);
+        }
+      }
+      expect(Engine.partials).toBe(originalRegistry);
+      expect(Object.getPrototypeOf(Engine.partials)).toBe(originalPrototype);
+      expect(Object.hasOwn(Engine.partials, '__proto__')).toBe(false);
+    } finally {
+      await controller.destroy();
+    }
+  },
+);
+
+it('does not interpolate form data from child names into the DOM', async () => {
+  const container = document.createElement('div');
+  const names = ['a{{data.secret}}b', 'a[[data.secret]]b', 'a[[[data.secret]]]b', 'p[0]'];
+  const controller = new RactiveTemplateController(
+    () => {},
+    () => true,
+  );
+  try {
+    await controller.setup(
+      container,
+      '{{#each elements}}{{> (name)}}{{/each}}',
+      {
+        data: { secret: 'sensitive-form-value' },
+        elements: names.map((name) => ({ name })),
+      },
+      true,
+    );
+    expect(
+      Array.from(container.querySelectorAll('[data-slot]'), (el) => el.getAttribute('data-slot')),
+    ).toEqual(names);
+    expect(container.innerHTML).not.toContain('sensitive-form-value');
+  } finally {
+    await controller.destroy();
+  }
+});
