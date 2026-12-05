@@ -53,7 +53,10 @@ demoTest('label-interpolation', async ({ page, family, locale, webcomponent, bas
     .toBe(true);
   await expect
     .poll(() =>
-      page.getByText(locale === 'bg' ? '1.10.2026' : 'Oct 1, 2026', { exact: false }).isVisible(),
+      page
+        .locator('[data-text-param="renewal"]')
+        .filter({ hasText: locale === 'bg' ? '1.10.2026' : 'Oct 1, 2026' })
+        .isVisible(),
     )
     .toBe(true);
   await expect

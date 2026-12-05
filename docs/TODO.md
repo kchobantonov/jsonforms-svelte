@@ -17,7 +17,7 @@ record supported boundaries and implementation limitations.
 - [ ] Settle explicit Use default / Use example actions and writeOnly summary policy.
 
 These entries are not missing mandatory runtime behavior in spec 1.0.0. See the
-[spec backlog](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.0.0/docs/todo.md)
+[spec backlog](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.1.0/docs/todo.md)
 for promotion criteria. Dedicated contains matching-item highlighting, not
 explanations and boolean-false visual treatments remain the visual roadmap;
 validation feedback and preservation of invalid data remain runtime requirements.

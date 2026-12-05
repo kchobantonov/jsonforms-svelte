@@ -10,7 +10,8 @@
     default as DispatchRenderer,
     type DispatchRendererProps,
   } from '../core/DispatchRenderer.svelte';
-  import { setContext } from 'svelte';
+  import { setContext, untrack } from 'svelte';
+  import isEqual from 'lodash/isEqual';
   import { branchValidator, mergeBranchErrors, shouldValidateActiveBranch } from './branchErrors';
 
   const {
@@ -49,7 +50,21 @@
       instancePath: prefix + error.instancePath,
     }));
   });
-  const errors = $derived(mergeBranchErrors(parent.core?.errors ?? [], localErrors));
+  const nextErrors = $derived(mergeBranchErrors(parent.core?.errors ?? [], localErrors));
+  // Publish an error snapshot at each branch boundary. Chaining derived error
+  // arrays through every ancestor creates many paths through the same reactive
+  // graph when Svelte checks an effect's untracked writes after a host update.
+  let errors = $state.raw(untrack(() => nextErrors));
+  $effect(() => {
+    const next = nextErrors;
+    if (
+      !isEqual(
+        next,
+        untrack(() => errors),
+      )
+    )
+      errors = next;
+  });
   // Only errors depend on branch validation. Keep schema, data and registries
   // independent so recursive children do not traverse all ancestor validators.
   const core = withReactivePropsFrom(() => parent.core!, {

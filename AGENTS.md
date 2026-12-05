@@ -1,7 +1,7 @@
 # Renderer parity and implementation guidance
 
 For renderer behavior changes, use the installed
-`@chobantonov/jsonforms-extended-spec@0.3.0` as the contract. Consult its
+`@chobantonov/jsonforms-extended-spec@1.1.0` as the contract. Consult its
 [implementation guide](node_modules/@chobantonov/jsonforms-extended-spec/docs/implementation-guide.md)
 and [implementation pitfalls](node_modules/@chobantonov/jsonforms-extended-spec/docs/implementation-pitfalls.md).
 The package manifests and lockfile record the consumed release. Use a sibling

@@ -1,8 +1,8 @@
 # Svelte renderer capabilities
 
 This page records the declared Svelte support for Flowbite, shadcn and Skeleton
-against `@chobantonov/jsonforms-extended-spec@1.0.0`. The
-[specification](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.0.0/docs/spec.md)
+against `@chobantonov/jsonforms-extended-spec@1.1.0`. The
+[specification](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.1.0/docs/spec.md)
 defines portable behavior. A registered renderer is not proof that every schema,
 option and host combination has been tested.
 

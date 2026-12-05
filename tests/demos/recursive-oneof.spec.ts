@@ -355,7 +355,6 @@ demoTest(
 demoTest(
   'recursive-oneof-clear-slot',
   async ({ page, family, locale, webcomponent, base }) => {
-    page.setDefaultTimeout(3_000);
     await page.addInitScript(
       ({ family, locale }) =>
         localStorage.setItem(

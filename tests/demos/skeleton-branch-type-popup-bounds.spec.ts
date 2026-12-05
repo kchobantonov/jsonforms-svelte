@@ -142,9 +142,23 @@ demoTest(
     expect(
       await mixedPopup.evaluate((element) => element.getRootNode() instanceof ShadowRoot),
     ).toBe(webcomponent);
-    expect(
-      await mixedPopup.evaluate((element) => element.scrollHeight > element.clientHeight),
-    ).toBe(true);
+    // Six types can fit without overflow after the native popup has positioned.
+    // In either layout the final choice must remain reachable inside the popup.
+    await mixedPopup.hover();
+    await page.mouse.wheel(0, 10000);
+    const finalType = mixedPopup.getByRole('option').last();
+    await expect
+      .poll(async () => {
+        const item = await finalType.boundingBox();
+        const bounds = await mixedPopup.boundingBox();
+        return (
+          !!item &&
+          !!bounds &&
+          item.y >= bounds.y &&
+          item.y + item.height <= bounds.y + bounds.height
+        );
+      })
+      .toBe(true);
     expect(errors).toEqual([]);
   },
   { families: ['skeleton'], hasTouch: true, timeout: 60_000 },
