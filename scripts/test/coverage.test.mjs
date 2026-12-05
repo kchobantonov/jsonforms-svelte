@@ -101,13 +101,18 @@ test('integration browser reporting maps executed bundles to public source only'
         },
       ]),
     );
+    // Separate browser sessions must add their hits to the same bundle.
+    await writeFile(
+      path.join(directory, 'second.coverage.json'),
+      await readFile(path.join(directory, 'fixture.coverage.json')),
+    );
     execFileSync(process.execPath, [
       fileURLToPath(new URL('../report-integration-coverage.mjs', import.meta.url)),
       output,
     ]);
     const coverage = JSON.parse(await readFile(path.join(output, 'coverage-final.json'), 'utf8'));
     assert.deepEqual(Object.keys(coverage), [publicSource]);
-    assert.ok(Object.values(coverage[publicSource].s).some((count) => count > 0));
+    assert.ok(Object.values(coverage[publicSource].s).some((count) => count === 2));
   } finally {
     await rm(output, { recursive: true, force: true });
   }

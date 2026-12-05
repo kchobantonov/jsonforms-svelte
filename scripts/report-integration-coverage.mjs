@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir, mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { Worker } from 'node:worker_threads';
 import { mergeScriptCovs } from '@bcoe/v8-coverage';
 import { createCoverageMap } from '@vitest/istanbul-lib-coverage';
 import { create, createContext } from '@vitest/istanbul-lib-report';
-import convert from 'ast-v8-to-istanbul';
-import { parseAstAsync } from 'vite-plus/test/node';
-import { isPublicWorkspaceSource } from '../tests/helpers/workspace-coverage.ts';
 
 const output = process.argv[2] ?? fileURLToPath(new URL('../tests/coverage/', import.meta.url));
 const directory = path.join(output, 'browser');
@@ -17,28 +15,33 @@ for (const name of await readdir(directory)) {
   for (const { hash, functions } of JSON.parse(
     await readFile(path.join(directory, name), 'utf8'),
   )) {
-    const entries = scripts.get(hash) ?? [];
-    entries.push({ scriptId: hash, url: hash, functions });
-    scripts.set(hash, entries);
+    // Retain one merged snapshot per bundle, rather than every test's ranges.
+    const previous = scripts.get(hash);
+    const current = { scriptId: hash, url: hash, functions };
+    scripts.set(hash, previous ? mergeScriptCovs([previous, current]) : current);
   }
 }
 const coverage = createCoverageMap();
-for (const [hash, entries] of scripts) {
-  const { source, map } = JSON.parse(
-    await readFile(path.join(directory, `${hash}.source.json`), 'utf8'),
-  );
-  const converted = await convert({
-    code: source,
-    sourceMap: map,
-    coverage: {
-      url: pathToFileURL(path.join(output, `${hash}.js`)).href,
-      functions: mergeScriptCovs(entries).functions,
-    },
-    ast: await parseAstAsync(source),
+for (const [hash, entry] of scripts) {
+  // A worker releases the bundle's AST, source map and conversion caches on exit.
+  // Run sequentially so peak conversion memory does not scale with bundle count.
+  const converted = await new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./convert-integration-coverage.mjs', import.meta.url), {
+      workerData: { directory, output, hash, coverage: entry },
+    });
+    let result;
+    worker.once('message', (data) => {
+      result = data;
+    });
+    worker.once('error', reject);
+    worker.once('exit', (code) => {
+      if (code !== 0) reject(new Error(`Coverage conversion failed for ${hash} (exit ${code})`));
+      else if (!result) reject(new Error(`Coverage conversion returned no result for ${hash}`));
+      else resolve(result);
+    });
   });
-  for (const [filename, data] of Object.entries(converted)) {
-    if (isPublicWorkspaceSource(filename)) coverage.addFileCoverage(data);
-  }
+  scripts.delete(hash);
+  coverage.merge(converted);
 }
 assert.ok(
   coverage.files().length,

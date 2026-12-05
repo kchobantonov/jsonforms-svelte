@@ -10,7 +10,7 @@ provide the Svelte integration and extended behavior.
 
 The [JSON Forms Extended Specification](https://github.com/kchobantonov/jsonforms-extended-spec)
 defines portable behavior and UI Schema options. This workspace consumes
-`@chobantonov/jsonforms-extended-spec@1.1.0`; the manifests and lockfile record
+`@chobantonov/jsonforms-extended-spec@1.1.1`; the manifests and lockfile record
 the version used by the demos and conformance checks.
 
 ## Packages
@@ -71,7 +71,7 @@ It registers `<jsonforms-svelte-shadcn-sketch>` and bundles the sketch styles.
 - [Development checks](docs/linting-and-formatting.md): build, test, lint, format, and type checks.
 - [Maintaining shadcn components](docs/shadcn-maintenance.md): upstream source audit and update procedure.
 - [Release guide](.changeset/README.md): Changesets and package validation.
-- [Renderer and demo contract](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.1.0/docs/renderer-and-demo.md): acceptance requirements in the installed spec release.
+- [Renderer and demo contract](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.1.1/docs/renderer-and-demo.md): acceptance requirements in the installed spec release.
 
 ## Development and releases
 
