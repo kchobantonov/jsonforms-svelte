@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getContext } from 'svelte';
+  import { getContext, untrack } from 'svelte';
   import {
     nativeTemplateMountSlotContext,
     type NativeTemplateMountSlot,
@@ -9,12 +9,19 @@
   const mountSlot = getContext<NativeTemplateMountSlot>(nativeTemplateMountSlotContext);
   let target = $state<HTMLElement | null>(null);
   let missing = $state(false);
+  const slotName = $derived(name);
   $effect(() => {
     if (!target) return;
     let active = true;
-    const destroy = mountSlot(target, name, (value) => {
-      if (active) missing = value;
-    });
+    // Track the slot address, not reactive reads made while mounting the
+    // delegated renderer. Otherwise a data update remounts the editor.
+    const slotTarget = target;
+    const currentName = slotName;
+    const destroy = untrack(() =>
+      mountSlot(slotTarget, currentName, (value) => {
+        if (active) missing = value;
+      }),
+    );
     return () => {
       active = false;
       void destroy();

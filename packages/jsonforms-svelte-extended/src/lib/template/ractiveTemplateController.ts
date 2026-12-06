@@ -3,22 +3,28 @@ import cloneDeep from 'lodash/cloneDeep';
 import { defaultUrlPolicy, type UrlPolicy } from '@chobantonov/jsonforms-svelte-renderer-common';
 import { sanitizeTemplateUrls } from './templateUrls';
 import type Ractive from 'ractive';
-import type { Data, DataFn, ParsedTemplate, Partial, Registry } from 'ractive';
+import type { Constructor, Data, DataFn, ParsedTemplate, Partial, Registry } from 'ractive';
 
 export class TemplateEngineLoadError extends Error {
   constructor(cause: unknown) {
     super('Unable to load the Ractive template engine.', { cause });
   }
 }
-type LoadedEngine = { Engine: typeof Ractive };
+type LoadedEngine = { Engine: Constructor<Ractive> & Pick<typeof Ractive, 'parse'> };
 let enginePromise: Promise<LoadedEngine> | undefined;
 const loadRactive = (): Promise<LoadedEngine> =>
   (enginePromise ??= (import('ractive') as Promise<unknown>)
     .then((module): LoadedEngine => {
       // Limit inference at the loader boundary: Ractive's recursive generic constructor
       // otherwise exhausts TypeScript while comparing promise callbacks.
-      const Engine = (module as { default: typeof Ractive }).default;
-      Engine.DEBUG = false;
+      const BaseRactive = (module as { default: typeof Ractive }).default;
+      // Ractive copies partials by assignment into a registry inheriting from
+      // its constructor. A private null-prototype registry keeps __proto__ an
+      // own partial, including parsed-partial caching, without changing the
+      // host application's Ractive registry or rewriting dynamic references.
+      BaseRactive.DEBUG = false;
+      const Engine = Object.assign(BaseRactive.extend(), { parse: BaseRactive.parse });
+      Engine.partials = Object.create(null);
       return { Engine };
     })
     .catch((error) => {
@@ -35,7 +41,7 @@ export class RactiveTemplateController {
   private readonly slotOwnership = templateSlotOwnership(() => this.container);
   private refusedUrls = new Map<Element, Map<string, string>>();
   private ractive: Ractive | null = null;
-  private engine: typeof Ractive | null = null;
+  private engine: LoadedEngine['Engine'] | null = null;
   private onMountSlots: (slots: SlotPlaceholder[]) => void;
   private container: HTMLElement | null = null;
   private template: ParsedTemplate | null = null;
@@ -157,7 +163,7 @@ export class RactiveTemplateController {
     if (!this.allowed() || !this.container || !this.source || !this.visible) return;
     if (!this.template) {
       const source = this.source;
-      let Engine: typeof Ractive;
+      let Engine: LoadedEngine['Engine'];
       try {
         Engine = (await this.loadEngine()).Engine;
       } catch (error) {
@@ -192,7 +198,11 @@ export class RactiveTemplateController {
     data.elements?.forEach((element) => {
       const placeholder = document.createElement('div');
       placeholder.setAttribute('data-slot', element.name);
-      partials[element.name] = placeholder.outerHTML;
+      partials[element.name] = placeholder.outerHTML
+        .replaceAll('{', '&#123;')
+        .replaceAll('}', '&#125;')
+        .replaceAll('[', '&#91;')
+        .replaceAll(']', '&#93;');
     });
 
     const Engine = this.engine;

@@ -1,3 +1,4 @@
+import { isOmittedTemplateChild } from '../layout/layoutIdentity';
 import { scopeDataSegments } from '../core/schemaScope.js';
 import { dataPathSegments } from '../core/dataPath.js';
 import { errorTargetSegments } from './errorSummary.js';
@@ -19,7 +20,8 @@ function labelDetailErrorSegments(
   const paths = new Map<string, string[]>();
   const visited = new Set<object>();
   const visit = (value: unknown) => {
-    if (!value || typeof value !== 'object' || visited.has(value)) return;
+    if (!value || typeof value !== 'object' || visited.has(value) || isOmittedTemplateChild(value))
+      return;
     visited.add(value);
     const element = value as Record<string, unknown>;
     if (element.type === 'Control' && typeof element.scope === 'string') {

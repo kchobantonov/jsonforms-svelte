@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
-import { dispatchHostEvent, parseBoolean, parseJson, parseMode } from '../src/lib/common';
+import {
+  dispatchHostEvent,
+  parseBoolean,
+  parseJson,
+  parseMode,
+} from '@chobantonov/jsonforms-svelte-renderer-common';
 
 describe('common helpers', () => {
   describe('parseJson', () => {

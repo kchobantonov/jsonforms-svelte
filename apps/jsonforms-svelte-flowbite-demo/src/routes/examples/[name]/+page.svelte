@@ -1,31 +1,33 @@
 <script lang="ts">
-  import { DemoPageHead } from '@chobantonov/jsonforms-svelte-demo-common';
   import {
+    DemoPageHead,
     ExternalEditor,
     PlaygroundConfiguration,
     DemoValidationStatus,
-  } from '@chobantonov/jsonforms-svelte-demo-common';
-  import { createDemoTranslator } from '@chobantonov/jsonforms-svelte-demo-common';
-  import { SplitPane, Pane } from '@chobantonov/jsonforms-svelte-flowbite';
-  import { page } from '$app/state';
-  import JsonFormsWebComponentWrapper from '$lib/components/JsonFormsWebComponentWrapper.svelte';
-  import MonacoEditor from '$lib/components/MonacoEditor.svelte';
-  import { getWebComponentThemeStyle, useAppStore } from '$lib/store/index.svelte';
-  import { DemoDataSplit } from '@chobantonov/jsonforms-svelte-demo-common';
-  import {
+    createDemoTranslator,
+    DemoDataSplit,
     useExamplePage,
     SpecSourceLink,
     createFlowbiteDemoExamples,
   } from '@chobantonov/jsonforms-svelte-demo-common';
-  import { JsonForms } from '@chobantonov/jsonforms-svelte-extended';
+
   import {
+    SplitPane,
+    Pane,
     defaultStyles,
     flowbiteCells,
     flowbiteRenderers,
-    mergeStyles,
     StylesContextSymbol,
     ValidationIcon,
   } from '@chobantonov/jsonforms-svelte-flowbite';
+  import { page } from '$app/state';
+  import JsonFormsWebComponentWrapper from '$lib/components/JsonFormsWebComponentWrapper.svelte';
+  import MonacoEditor from '$lib/components/MonacoEditor.svelte';
+  import { getWebComponentThemeStyle, useAppStore } from '$lib/store/index.svelte';
+
+  import { JsonForms } from '@chobantonov/jsonforms-svelte-extended';
+
+  import { mergeStyles } from '@chobantonov/jsonforms-svelte-renderer-common';
   import {
     flowbiteExtendedCells,
     flowbiteExtendedRenderers,

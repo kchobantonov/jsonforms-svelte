@@ -191,7 +191,7 @@ function declaredPaths(
 }
 
 it('pins distinct canonical config-consumption entries', () => {
-  expect(inventory.properties).toHaveLength(144);
+  expect(inventory.properties).toHaveLength(148);
   const paths = inventory.properties.map(({ path }) => path);
   expect(new Set(paths).size).toBe(paths.length);
   expect(paths.every((path) => path.startsWith('config.'))).toBe(true);
@@ -290,7 +290,7 @@ const reviewed = [
 it('keeps reviewed Svelte rows distinct and tied to canonical paths', () => {
   const canonical = new Set(inventory.properties.map(({ path }) => path));
   expect(new Set(reviewed.map(({ path }) => path)).size).toBe(reviewed.length);
-  expect(reviewed.filter(({ path }) => canonical.has(path))).toHaveLength(144);
+  expect(reviewed.filter(({ path }) => canonical.has(path))).toHaveLength(148);
   expect(reviewed.filter(({ path }) => !canonical.has(path)).map(({ path }) => path)).toEqual([
     'config.jsonformsSvelte.layoutDefaults.minItemWidth',
   ]);
@@ -410,7 +410,7 @@ it('ties reviewed local options to declared role paths and complete evidence', (
     ...controlRemainingPresentationsLocalReview,
     ...controlGridAndInapplicableLocalReview,
   ];
-  expect(reviewed).toHaveLength(177);
+  expect(reviewed).toHaveLength(178);
   const keys = reviewed.map(({ role, path }) => `${role}:${path}`);
   expect(new Set(keys).size).toBe(keys.length);
   for (const item of reviewed) {

@@ -4,7 +4,7 @@ import {
   additionalPropertiesDefaultTranslations,
   AdditionalPropertiesTranslationEnum,
 } from '../../src/lib/i18n/additionalPropertiesTranslations';
-import { getAdditionalPropertiesTranslations } from '../../src/lib/i18n/i18nUtil';
+import { getAdditionalPropertiesTranslations } from '@chobantonov/jsonforms-svelte-renderer-common';
 
 describe('i18n/i18nUtil', () => {
   it('uses propertyName for name-specific translations and label for generic ones', () => {

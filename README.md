@@ -10,7 +10,7 @@ provide the Svelte integration and extended behavior.
 
 The [JSON Forms Extended Specification](https://github.com/kchobantonov/jsonforms-extended-spec)
 defines portable behavior and UI Schema options. This workspace consumes
-`@chobantonov/jsonforms-extended-spec@0.2.0`; the manifests and lockfile record
+`@chobantonov/jsonforms-extended-spec@1.1.1`; the manifests and lockfile record
 the version used by the demos and conformance checks.
 
 ## Packages
@@ -71,7 +71,7 @@ It registers `<jsonforms-svelte-shadcn-sketch>` and bundles the sketch styles.
 - [Development checks](docs/linting-and-formatting.md): build, test, lint, format, and type checks.
 - [Maintaining shadcn components](docs/shadcn-maintenance.md): upstream source audit and update procedure.
 - [Release guide](.changeset/README.md): Changesets and package validation.
-- [Renderer and demo contract](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v0.2.0/docs/renderer-and-demo.md): acceptance requirements in the installed spec release.
+- [Renderer and demo contract](https://github.com/kchobantonov/jsonforms-extended-spec/blob/v1.1.1/docs/renderer-and-demo.md): acceptance requirements in the installed spec release.
 
 ## Development and releases
 
@@ -88,8 +88,16 @@ explains the version policy and validation commands.
 
 ## Coverage
 
-Run `pnpm test:coverage` to collect package coverage and `pnpm merge-report` to
+Build with `VITE_JSONFORMS_BUILD_COVERAGE=true pnpm build:pages` and validate
+release tarballs with `node scripts/pack-release.mjs`, then run
+`pnpm test:coverage` to collect public-package and root integration coverage and `pnpm merge-report` to
 produce `coverage/lcov.info`. CI uploads package reports and sends the merged
 LCOV report to Coveralls, which supplies the coverage percentage badge above.
-The badge reflects the latest uploaded report for `master`. Demo and production
-integration tests run separately from package coverage.
+The badge reflects the latest uploaded report for `master`. Coverage includes
+public library and Web Component packages, matching the React project's scope.
+Consumer test runs also collect coverage for their public workspace dependencies,
+so shared source exercised by a renderer contributes to the merged report.
+Root `tests/` integration tests also contribute executions of public source,
+including code loaded in Chromium from production bundles. Private demo support
+(including `demo-common`) and demo app test suites run separately; their source
+does not contribute to the coverage report.

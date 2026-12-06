@@ -4,7 +4,7 @@ import { clearAllIds, type JsonSchema, type UISchemaElement } from '@jsonforms/c
 import { cleanup } from 'vitest-browser-svelte';
 import { flowbiteRenderers } from '../../src/lib/renderers';
 import { mountForm, waitForFormChange } from '../testUtils';
-import { createTranslator } from '../../../jsonforms-svelte-demo-common/src/lib/i18n/i18n';
+import { createCatalogTranslator as createTranslator } from '@chobantonov/jsonforms-svelte-renderer-common';
 import '../test.css';
 
 describe('ListWithDetailRenderer', () => {

@@ -76,3 +76,5 @@ export { default as ColorError } from './color/ColorError.svelte';
 
 export { ensureMonacoWorkers } from './monaco/monacoWorkers';
 export { default as LazyGrid } from './ag-grid/LazyGrid.svelte';
+
+export { buildEnvironment } from './presentation/celEnvironment';

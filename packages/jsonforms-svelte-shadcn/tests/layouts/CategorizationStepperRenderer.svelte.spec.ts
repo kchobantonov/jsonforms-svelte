@@ -19,6 +19,7 @@ describe('CategorizationStepperRenderer', () => {
   });
 
   afterEach(async () => {
+    vi.useRealTimers();
     await cleanup();
   });
 
@@ -249,17 +250,24 @@ describe('CategorizationStepperRenderer', () => {
         uischema: authored,
         data: { firstName: 'Ada', lastName: 'Lovelace' },
       });
+      // Keep the draft pending across the async trace mark, even on a slow CI browser.
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       const initialCalls = onchange.mock.calls.length;
       const firstName = getInputByLabel(view.container, 'First Name');
       firstName.value = 'Grace';
       firstName.dispatchEvent(new Event('input', { bubbles: true }));
       expect(onchange.mock.calls).toHaveLength(initialCalls);
 
+      await vi.advanceTimersByTimeAsync(299);
+      expect(onchange.mock.calls).toHaveLength(initialCalls);
       await view.rerender({
         uischema: { ...authored, elements: [secondCategory, firstCategory] } as UISchemaElement,
       });
       expect(getButtonByText(view.container, 'Next').disabled).toBe(true);
-      expect(getInputByLabel(view.container, 'First Name').value).toBe('Grace');
+      expect(getInputByLabel(view.container, 'First Name')).toBe(firstName);
+      expect(firstName.value).toBe('Grace');
+      expect(onchange.mock.calls).toHaveLength(initialCalls);
+      await vi.advanceTimersByTimeAsync(1);
       const change = await waitForFormChange(onchange, initialCalls);
       expect(change.data.firstName).toBe('Grace');
     },

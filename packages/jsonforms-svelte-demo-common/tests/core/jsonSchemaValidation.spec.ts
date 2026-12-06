@@ -71,7 +71,7 @@ it('accepts presentation elements and split variants of standard layouts', () =>
   expect(validate({ type: 'Spacer', size: false })).toBe(false);
 });
 
-it('accepts Group cover, header and footer in the demo editor schema', () => {
+it('accepts Group child slots in the demo editor schema', () => {
   const validator = new Ajv({ strict: false });
   validator.addSchema(ruleSchema.schema);
   const validate = validator.compile(uiSchema.schema);
@@ -79,9 +79,17 @@ it('accepts Group cover, header and footer in the demo editor schema', () => {
   expect(
     validate({
       type: 'Group',
+      elements: [{ type: 'Control', scope: '#/properties/value', slot: 'body' }],
+    }),
+  ).toBe(true);
+  expect(validate({ type: 'Group', elements: [], cover: { type: 'Label', text: 'Retired' } })).toBe(
+    false,
+  );
+  expect(
+    validate({
+      type: 'Group',
       label: 'Card',
-      elements: [],
-      cover: { type: 'Control', scope: 42 },
+      elements: [{ type: 'Control', scope: 42, slot: 'cover' }],
     }),
   ).toBe(false);
 });

@@ -284,7 +284,7 @@ export const convertDayjsToMaskaFormat = (
         result.push({ pattern: /[0-9]/ });
         index += 2;
       } else if (part === 'M') {
-        result.push({ pattern: /1/ });
+        result.push({ pattern: /[1-9]/ });
         if (value.charAt(index) === '1') appendOptionalDigit(/[0-2]/);
         index += 1;
       } else if (part === 'MM' || part == 'hh') {

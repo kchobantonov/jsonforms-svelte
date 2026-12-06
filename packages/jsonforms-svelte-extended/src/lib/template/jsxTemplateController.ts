@@ -1,3 +1,4 @@
+import { retainTemplateFocus } from './templateFocus';
 import { templateSlotOwnership } from './templateSlotOwnership';
 import cloneDeep from 'lodash/cloneDeep';
 import {
@@ -15,14 +16,14 @@ type TemplateValues = {
   elements?: { name: string }[];
   translate?: (key: string, fallback?: string) => string;
 };
-type JsxNode = { tag: string | symbol; props: Record<string, unknown>; children: unknown[] };
+type JsxNode = { tag: string | symbol | Slot; props: Record<string, unknown>; children: unknown[] };
 const slotIdentity = Symbol('template slot');
 type Slot = { readonly [slotIdentity]: string };
 type Render = (h: typeof createElement, ...values: unknown[]) => unknown;
 
 const Fragment = Symbol('jsx-fragment');
 const createElement = (
-  tag: string | symbol,
+  tag: string | symbol | Slot,
   props: Record<string, unknown> | null,
   ...children: unknown[]
 ): JsxNode => ({
@@ -44,69 +45,79 @@ export class JsxTemplateEngineLoadError extends Error {
   }
 }
 
-function appendValue(
-  parent: Node,
-  value: unknown,
-  slots: SlotPlaceholder[],
-  reusable: Map<string, HTMLElement[]>,
-) {
-  if (value == null || typeof value === 'boolean') return;
-  if (Array.isArray(value)) {
-    for (const child of value) appendValue(parent, child, slots, reusable);
+function isTemplateSlot(value: unknown): value is Slot {
+  return value !== null && typeof value === 'object' && slotIdentity in value;
+}
+type JsxDomContext = {
+  slots: SlotPlaceholder[];
+  reusable: Map<string, HTMLElement[]>;
+};
+const ignoredJsxProps = new Set(['key', 'ref', '__self', '__source']);
+const rawHtmlProps = new Set(['dangerouslySetInnerHTML', 'innerHTML']);
+const jsxAttributeNames = new Map([
+  ['className', 'class'],
+  ['htmlFor', 'for'],
+]);
+
+function applyJsxStyle(element: HTMLElement, style: object) {
+  for (const [property, value] of Object.entries(style))
+    element.style.setProperty(
+      property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
+      String(value),
+    );
+}
+function setJsxAttribute(element: HTMLElement, key: string, value: unknown) {
+  const attribute = jsxAttributeNames.get(key) ?? key;
+  element.setAttribute(attribute, value === true ? '' : String(value));
+}
+function applyJsxProperty(element: HTMLElement, key: string, value: unknown) {
+  if (ignoredJsxProps.has(key) || value == null || value === false) return;
+  if (rawHtmlProps.has(key)) throw new Error('Raw HTML is not supported in JSX templates.');
+  if (/^on[A-Z]/.test(key) && typeof value === 'function') {
+    element.addEventListener(key.slice(2).toLowerCase(), value as EventListener);
     return;
   }
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'bigint') {
+  if (key === 'style' && typeof value === 'object') {
+    applyJsxStyle(element, value);
+    return;
+  }
+  setJsxAttribute(element, key, value);
+}
+function appendSlot(parent: Node, slot: Slot, context: JsxDomContext) {
+  const name = slot[slotIdentity];
+  const placeholder = context.reusable.get(name)?.shift() ?? document.createElement('span');
+  placeholder.setAttribute('data-jsonforms-template-slot', name);
+  placeholder.style.display = 'contents';
+  parent.appendChild(placeholder);
+  context.slots.push({ name, el: placeholder });
+}
+function appendChildren(parent: Node, children: unknown[], context: JsxDomContext) {
+  for (const child of children) appendValue(parent, child, context);
+}
+function appendJsxNode(parent: Node, node: JsxNode, context: JsxDomContext) {
+  // Component-style references delegate the same slots as expression children.
+  if (isTemplateSlot(node.tag)) return appendValue(parent, node.tag, context);
+  if (node.tag === Fragment) return appendChildren(parent, node.children, context);
+  if (typeof node.tag !== 'string')
+    throw new Error('JSX templates can render HTML tags and JSON Forms elements.');
+  const element = document.createElement(node.tag);
+  for (const [key, value] of Object.entries(node.props)) applyJsxProperty(element, key, value);
+  appendChildren(element, node.children, context);
+  parent.appendChild(element);
+}
+function isJsxText(value: unknown): value is string | number | bigint {
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'bigint';
+}
+function appendValue(parent: Node, value: unknown, context: JsxDomContext) {
+  if (value == null || typeof value === 'boolean') return;
+  if (Array.isArray(value)) return appendChildren(parent, value, context);
+  if (isJsxText(value)) {
     parent.appendChild(document.createTextNode(String(value)));
     return;
   }
   if (typeof value !== 'object') throw new Error(`Unsupported JSX child: ${typeof value}`);
-  if (slotIdentity in value) {
-    const name = (value as Slot)[slotIdentity];
-    const placeholder = reusable.get(name)?.shift() ?? document.createElement('span');
-    placeholder.setAttribute('data-jsonforms-template-slot', name);
-    placeholder.style.display = 'contents';
-    parent.appendChild(placeholder);
-    slots.push({ name, el: placeholder });
-    return;
-  }
-  const node = value as JsxNode;
-  if (node.tag === Fragment) {
-    for (const child of node.children) appendValue(parent, child, slots, reusable);
-    return;
-  }
-  if (typeof node.tag !== 'string')
-    throw new Error('JSX templates can render HTML tags and JSON Forms elements.');
-  const element = document.createElement(node.tag);
-  for (const [key, raw] of Object.entries(node.props)) {
-    if (
-      key === 'key' ||
-      key === 'ref' ||
-      key === '__self' ||
-      key === '__source' ||
-      raw == null ||
-      raw === false
-    )
-      continue;
-    if (key === 'dangerouslySetInnerHTML' || key === 'innerHTML')
-      throw new Error('Raw HTML is not supported in JSX templates.');
-    if (/^on[A-Z]/.test(key) && typeof raw === 'function') {
-      element.addEventListener(key.slice(2).toLowerCase(), raw as EventListener);
-      continue;
-    }
-    if (key === 'style' && typeof raw === 'object') {
-      for (const [property, value] of Object.entries(raw))
-        element.style.setProperty(
-          property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
-          String(value),
-        );
-      continue;
-    }
-    const attribute = key === 'className' ? 'class' : key === 'htmlFor' ? 'for' : key;
-    if (raw === true) element.setAttribute(attribute, '');
-    else element.setAttribute(attribute, String(raw));
-  }
-  for (const child of node.children) appendValue(element, child, slots, reusable);
-  parent.appendChild(element);
+  if (isTemplateSlot(value)) return appendSlot(parent, value, context);
+  appendJsxNode(parent, value as JsxNode, context);
 }
 
 /** A small JSX DOM runtime. The compiler is fetched only for a visible, permitted JSX template. */
@@ -220,9 +231,10 @@ export class JsxTemplateController {
       this.values.translate,
       Fragment,
     );
+    const restoreFocus = retainTemplateFocus(this.container);
     const stage = document.createElement('div');
     const slots: SlotPlaceholder[] = [];
-    appendValue(stage, output, slots, reusable);
+    appendValue(stage, output, { slots, reusable });
     sanitizeTemplateUrls(
       stage,
       this.urlPolicy(),
@@ -232,6 +244,7 @@ export class JsxTemplateController {
     );
     this.container.replaceChildren(...Array.from(stage.childNodes));
     this.slots = slots;
+    restoreFocus();
     this.onMountSlots(slots);
   }
 }

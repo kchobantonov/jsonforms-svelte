@@ -1,3 +1,4 @@
+import { authoredConditionalSchema } from '../objects/conditionalFields';
 import { rendererSnippets } from '@chobantonov/jsonforms-svelte';
 import { untrack } from 'svelte';
 import { dynamicPresentation } from '../dynamic/dynamicTree';
@@ -42,7 +43,16 @@ export function useDispatchInput<P extends RendererProps>(
   // Resolve structural children before testers or visual renderers inspect them.
   const effectiveProps = new Proxy(props, {
     get(target, key) {
-      return key === 'uischema' ? resolution.element : Reflect.get(target, key);
+      if (key === 'uischema') return resolution.element;
+      const element = resolution.element as { type: string; scope?: string };
+      if (
+        key === 'schema' &&
+        target.schema &&
+        element.type === 'Control' &&
+        ['#', ''].includes(element.scope ?? 'missing')
+      )
+        return authoredConditionalSchema(target.schema);
+      return Reflect.get(target, key);
     },
   });
   const reportDiagnostic = useUIDiagnosticReporter();

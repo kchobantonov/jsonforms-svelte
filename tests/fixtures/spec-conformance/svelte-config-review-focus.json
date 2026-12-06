@@ -5,7 +5,7 @@
     "type": "boolean",
     "default": "false",
     "effect": "requests focus on the visible, focusable primary input when a control mounts, without opening a picker or reclaiming focus after data, validation, or option updates",
-    "precedence": "same-key local Control option overrides flat form config, including explicit false; the generic $dynamic overlay is a future proposal outside current runtime conformance",
+    "precedence": "same-key local Control option overrides flat form config, including explicit false; effective $dynamic options follow the generic overlay contract",
     "consumer": "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/src/lib/util/composition.svelte.ts and standard/extended Control renderers, including Monaco",
     "tests": [
       "packages/jsonforms-svelte-{flowbite,shadcn,skeleton}/tests/controls/{ChoiceInitialFocus,SliderInitialFocus,ConfigTextBasics}.svelte.spec.ts",

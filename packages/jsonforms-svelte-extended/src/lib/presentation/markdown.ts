@@ -1,3 +1,5 @@
+import { markdownTextParams } from './markdownTextParams';
+import { splitTextParamSpans, type TextParamSubstitution } from './textParamSpans';
 import MarkdownIt, { type MarkdownIt as MarkdownItInstance } from 'markdown-it';
 import { isAllowedUrl, type UrlPolicy } from '@chobantonov/jsonforms-svelte-renderer-common';
 
@@ -98,8 +100,23 @@ export function parseMarkdown(
   source: string,
   profile: MarkdownProfile = 'basic',
   policy?: UrlPolicy,
+  substitutions?: readonly TextParamSubstitution[],
 ) {
   const refusedUrls: string[] = [];
+  const parser = markdownParser(profile);
+  const tokens = parser.parse(source, {});
+  const annotations = substitutions?.length
+    ? markdownTextParams(source, tokens, parser, substitutions)
+    : undefined;
+  const namedText = (text: string, token: (typeof tokens)[number]): MarkdownNode[] => {
+    const spans = annotations?.get(token);
+    if (!spans?.length) return [textNode(text)];
+    return splitTextParamSpans(text, spans).map((part) =>
+      part.name
+        ? element('span', [textNode(part.text)], { 'data-text-param': part.name })
+        : textNode(part.text),
+    );
+  };
   function walk(tokens: ReturnType<MarkdownItInstance['parse']>): MarkdownNode[] {
     const root: MarkdownNode[] = [];
     const stack: Frame[] = [];
@@ -137,17 +154,17 @@ export function parseMarkdown(
         }
         stack.push({ tag, attributes, children: [] });
       } else if (token.nesting === -1) close();
-      else if (token.type === 'text') push(textNode(token.content));
-      else if (token.type === 'softbreak') push(textNode(' '));
+      else if (token.type === 'text') namedText(token.content, token).forEach(push);
+      else if (token.type === 'softbreak') namedText(' ', token).forEach(push);
       else if (token.type === 'hardbreak') push(element('br'));
-      else if (token.type === 'code_inline') push(element('code', [textNode(token.content)]));
+      else if (token.type === 'code_inline') push(element('code', namedText(token.content, token)));
       else if (token.type === 'fence' || token.type === 'code_block')
-        push(element('pre', [element('code', [textNode(token.content)])]));
+        push(element('pre', [element('code', namedText(token.content, token))]));
     }
     while (stack.length) close();
     return root;
   }
-  return { nodes: walk(markdownParser(profile).parse(source, {})), refusedUrls };
+  return { nodes: walk(tokens), refusedUrls };
 }
 
 export function markdownPlainText(source: string, profile: MarkdownProfile = 'basic'): string {

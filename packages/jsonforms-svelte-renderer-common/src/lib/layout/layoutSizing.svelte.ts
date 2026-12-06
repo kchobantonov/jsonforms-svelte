@@ -1,3 +1,4 @@
+import { layoutChildKey } from './layoutIdentity';
 import {
   createRuleReferenceReporter,
   ruleValidationAjv,
@@ -49,8 +50,9 @@ export function useLayoutSizing(
     const all = current.uischema.elements ?? [];
     const options = current.uischema.options as LayoutContainerOptions | undefined;
     const coreState = { jsonforms: form };
+    const positions = new Set(all.map((_, index) => layoutChildKey(all, index)));
     for (const index of childResolvers.keys())
-      if (index >= all.length) childResolvers.delete(index);
+      if (!positions.has(index)) childResolvers.delete(index);
     const resolveChild = (index: number) => {
       if (!childResolvers.has(index))
         childResolvers.set(index, createDynamicUiResolver(dynamicContext?.cache));
@@ -58,12 +60,12 @@ export function useLayoutSizing(
     };
     const candidates = all.map((element, index) => ({
       element,
-      index,
+      index: layoutChildKey(all, index),
       // Parent-owned visibility and sizing must use the same effective child.
       // Dispatch still receives the authored child and resolves its occurrence.
       effective:
         dynamicContext?.value && Object.hasOwn(element, '$dynamic')
-          ? resolveChild(index)(element, {
+          ? resolveChild(layoutChildKey(all, index))(element, {
               get data() {
                 return form.core?.data;
               },

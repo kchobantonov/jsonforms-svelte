@@ -34,7 +34,7 @@
 {/snippet}
 
 <InitialFocusView active={!group.collapsed}>
-  {#if layout.uischema.elements?.length}
+  {#if group.regions.body.length}
     {#snippet fields()}<GroupLayoutFields {layout} {LayoutRenderer} />{/snippet}
     {#if Content}
       <Content

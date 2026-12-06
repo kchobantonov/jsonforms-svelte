@@ -1,5 +1,5 @@
 import { registerExamples } from '../register.js';
-import { ExampleInputDescription } from '../types.js';
+import { ExampleInputDescription } from '../../../../../jsonforms-svelte-demo-common/src/dev/examples';
 import data from './data.json';
 import i18n from './i18n.json';
 import schema from './schema.json';

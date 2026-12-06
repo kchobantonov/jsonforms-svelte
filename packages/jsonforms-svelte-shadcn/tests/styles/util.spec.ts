@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import type { Styles } from '../../src/lib/styles/styles';
-import { classes, mergeStyles } from '../../src/lib/styles/util';
+import { classes, mergeStyles } from '@chobantonov/jsonforms-svelte-renderer-common';
 
 describe('styles/util', () => {
   it('builds class strings and trims the final result', () => {

@@ -1,5 +1,5 @@
 import { expect, it } from 'vite-plus/test';
-import { createTranslator } from '../../src/lib/i18n/i18n';
+import { createCatalogTranslator as createTranslator } from '@chobantonov/jsonforms-svelte-renderer-common';
 
 it('falls back for each message through exact locale, language, English and default', () => {
   const t = createTranslator('bg-BG', {

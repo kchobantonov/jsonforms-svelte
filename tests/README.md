@@ -26,6 +26,11 @@ For a native-component regression specific to one family, pass an explicit
 Do not silently return from unsupported family cases.
 Failed demo cases save screenshots under `tests/test-results/`.
 
+Functional demo journeys should use the shared action and test timeouts. The test
+budget includes browser coverage collection and source-map writes in CI. Shorter
+per-journey limits can time out a correct interaction or its coverage teardown;
+reserve explicit timing limits for tests that assert a performance requirement.
+
 Use `demoEditorLabel(locale, name)` from `helpers/demo-labels.ts` for demo editor
 tabs and headings. It resolves their accessible names from the shared JSON catalog.
 Authored form labels use their example's own catalog. After changing the locale

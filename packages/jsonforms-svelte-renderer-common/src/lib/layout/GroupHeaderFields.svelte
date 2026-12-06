@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { layoutChildKey } from './layoutIdentity';
   import type { useJsonFormsLayout } from '../core/jsonFormsCompositions.svelte';
   type BoundLayout = ReturnType<typeof useJsonFormsLayout>['layout'];
   import type { UISchemaElement } from '@jsonforms/core';
@@ -7,7 +8,7 @@
 </script>
 
 <div data-group-header class="grid min-w-0 gap-1">
-  {#each elements as element, index (index)}
+  {#each elements as element, index (layoutChildKey(elements, index))}
     <div class={index === 0 ? 'group-header-title' : 'group-header-detail'}>
       <LayoutChild {layout} uischema={element} />
     </div>

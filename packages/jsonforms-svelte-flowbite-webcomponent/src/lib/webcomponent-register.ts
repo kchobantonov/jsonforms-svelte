@@ -1,3 +1,3 @@
-import './JsonFormsWebComponent.svelte';
+import { registerJsonFormsFlowbite } from './define';
 
-export {};
+registerJsonFormsFlowbite();

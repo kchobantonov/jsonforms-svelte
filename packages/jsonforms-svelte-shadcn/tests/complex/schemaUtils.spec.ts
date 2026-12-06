@@ -1,6 +1,6 @@
 import type { ControlElement, JsonSchema } from '@jsonforms/core';
 import { expect, it } from 'vite-plus/test';
-import { createMixedRenderInfos } from '../../src/lib/complex/util/schemaUtils';
+import { createMixedRenderInfos } from '@chobantonov/jsonforms-svelte-renderer-common';
 
 it('selects each type-specific detail before the general mixed detail', () => {
   const types = ['string', 'number', 'integer', 'boolean', 'null', 'object', 'array'] as const;

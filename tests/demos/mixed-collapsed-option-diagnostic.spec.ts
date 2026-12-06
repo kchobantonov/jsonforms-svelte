@@ -101,5 +101,4 @@ demoTest(
     await expect.poll(() => nested.getAttribute('aria-expanded')).toBe('false');
     expect(errors).toEqual([]);
   },
-  { timeout: 15_000 },
 );

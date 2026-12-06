@@ -1194,8 +1194,8 @@
     {
       "path": "config.jsonformsExtended.conditionalFields",
       "status": "consumed",
-      "evidence": ["packages/jsonforms-react-renderer-common/src/conditionalFields.ts"],
-      "finding": "Object controls in React Antd and shadcn resolve local conditionalFields before the namespaced default. Defaults off.",
+      "evidence": ["packages/jsonforms-react-renderer-common/src/objects/conditionalFields.ts"],
+      "finding": "Object controls and object-context layout entries in React Antd and shadcn resolve local conditionalFields before the namespaced default. Layout descendants inherit their entry decision. Defaults off; other renderer platforms are unverified for direct layout entries.",
       "declaredBefore": false,
       "declaredAfter": true
     },
@@ -1338,6 +1338,41 @@
       "status": "consumed",
       "evidence": ["packages/jsonforms-react-renderer-common/src/detailDialog.ts"],
       "finding": "Detail dialogs read the scoped resizable default through the shared dialog resolver; a local dialog member takes precedence.",
+      "declaredBefore": false,
+      "declaredAfter": true
+    },
+    {
+      "path": "config.jsonformsExtended.dynamic",
+      "status": "consumed",
+      "evidence": ["packages/jsonforms-react-renderer-common/src/dynamicConfig.ts"],
+      "finding": "Config-only overlay activation and exact in-process trusted function capability; external input remains independent.",
+      "declaredBefore": false,
+      "declaredAfter": true
+    },
+    {
+      "path": "config.jsonformsExtended.dynamic.enabled",
+      "status": "consumed",
+      "evidence": ["packages/jsonforms-react-renderer-common/src/dynamicConfig.ts"],
+      "finding": "Config-only overlay activation and exact in-process trusted function capability; external input remains independent.",
+      "declaredBefore": false,
+      "declaredAfter": true
+    },
+    {
+      "path": "config.jsonformsExtended.dynamic.trusted",
+      "status": "consumed",
+      "evidence": ["packages/jsonforms-react-renderer-common/src/dynamicConfig.ts"],
+      "finding": "Config-only overlay activation and exact in-process trusted function capability; external input remains independent.",
+      "declaredBefore": false,
+      "declaredAfter": true
+    },
+    {
+      "path": "config.jsonformsExtended.markup.textParamSpans",
+      "status": "pending-implementation",
+      "evidence": [
+        "docs/spec.md#94a-styling-named-substitutions",
+        "schemas/jsonforms-extended-config.schema.json#/$defs/markup/properties/textParamSpans"
+      ],
+      "finding": "Accepted host default, overridden by a Label's options.textParamSpans in either direction; renderer consumption and per-platform support have not been verified in this repository. Non-HTML renderers may document a no-op.",
       "declaredBefore": false,
       "declaredAfter": true
     }

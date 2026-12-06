@@ -1,7 +1,7 @@
 # Renderer parity and implementation guidance
 
 For renderer behavior changes, use the installed
-`@chobantonov/jsonforms-extended-spec@0.2.0` as the contract. Consult its
+`@chobantonov/jsonforms-extended-spec@1.1.1` as the contract. Consult its
 [implementation guide](node_modules/@chobantonov/jsonforms-extended-spec/docs/implementation-guide.md)
 and [implementation pitfalls](node_modules/@chobantonov/jsonforms-extended-spec/docs/implementation-pitfalls.md).
 The package manifests and lockfile record the consumed release. Use a sibling
@@ -26,6 +26,10 @@ After every implementation, before reporting the work complete:
   validate release tarballs, and exercise packed and standalone Web Components.
 - Run repository lint and formatting checks: `pnpm run lint` and
   `pnpm run check-format`.
+- Run `pnpm audit:renderer-inventory` to verify renderer entry links and package
+  test-file counts. When adding, removing, or renaming tests, refresh counts with
+  `pnpm audit:renderer-inventory --write`, review the inventory diff, and rerun
+  the audit without `--write`. Fix missing or stale renderer entry links manually.
 - Run both Fallow checks: `pnpm exec fallow dead-code` for unused files,
   exports, types, and dependencies, and `pnpm exec fallow dupes` for duplicate
   code.

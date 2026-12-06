@@ -1,25 +1,29 @@
 <svelte:options
   customElement={{
-    tag: 'jsonforms-svelte-flowbite',
     shadow: 'open',
   }}
 />
 
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity';
-  import { createFlowbiteHostTheme } from '@chobantonov/jsonforms-svelte-flowbite';
+  import {
+    createFlowbiteHostTheme,
+    flowbiteCells,
+    flowbiteRenderers,
+  } from '@chobantonov/jsonforms-svelte-flowbite';
   import {
     createHostEventHandlers,
     syncShadowStyles,
+    parseMode,
   } from '@chobantonov/jsonforms-svelte-renderer-common';
   import { HostForm, type HostFormProps } from '@chobantonov/jsonforms-svelte-extended';
-  import { flowbiteCells, flowbiteRenderers } from '@chobantonov/jsonforms-svelte-flowbite';
+
   import {
     flowbiteExtendedCells,
     flowbiteExtendedRenderers,
   } from '@chobantonov/jsonforms-svelte-flowbite-extended';
   import { Card, ThemeProvider } from 'flowbite-svelte';
-  import { parseMode } from './common.js';
+
   import baseStyles from './webcomponent.css?inline';
 
   interface JsonFormsWebComponentProps extends HostFormProps {

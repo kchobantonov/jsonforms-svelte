@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { startIntegrationCoverage, stopIntegrationCoverage } from './helpers/browser-coverage';
 import { test } from 'vite-plus/test';
 import type { AddressInfo } from 'node:net';
 
@@ -130,6 +131,7 @@ test('Pages navigation and unchanged demo artifacts', async () => {
       const page = await browser.newPage({
         viewport: { width: 1440, height: 1000 },
       });
+      await startIntegrationCoverage(page);
       if (scenario.url) {
         page.setDefaultTimeout(120000);
         page.setDefaultNavigationTimeout(120000);
@@ -176,6 +178,7 @@ test('Pages navigation and unchanged demo artifacts', async () => {
       await items.first().waitFor();
       assert.deepEqual(failures, [], `${demo}: browser errors`);
       console.log(`${demo} (${label}): SPA navigation, deep links, and reload passed`);
+      await stopIntegrationCoverage(page);
       await page.close();
     }
   } finally {

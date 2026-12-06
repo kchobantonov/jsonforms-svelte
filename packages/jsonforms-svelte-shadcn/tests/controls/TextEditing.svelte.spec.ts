@@ -1,3 +1,4 @@
+import { expectNoOpTextEdit } from '../../../jsonforms-svelte-renderer-common/tests/noOpTextEdits';
 import '../test.css';
 import { JsonForms } from '@chobantonov/jsonforms-svelte-renderer-common';
 import { afterEach, expect, it, vi } from 'vite-plus/test';
@@ -38,6 +39,15 @@ for (const variant of ['text', 'multiline', 'password']) {
     input.value = value;
     input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing }));
   }
+  it(`settles ${variant} type-and-revert edits without a changed model`, async () => {
+    const view = await mount('x', false);
+    await expectNoOpTextEdit({
+      input: view.input,
+      edit: (text) => edit(view.input, text),
+      data: () => view.onchange.mock.lastCall?.[0].data,
+      validity: () => view.onvaliditychange.mock.lastCall?.[0],
+    });
+  });
   it(`uses code-point limits for ${variant} completed edits`, async () => {
     const { input, onchange } = await mount();
     expect(input.hasAttribute('maxlength')).toBe(false);

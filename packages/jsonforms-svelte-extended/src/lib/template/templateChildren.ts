@@ -1,4 +1,7 @@
-import { dynamicTreeAuthor } from '@chobantonov/jsonforms-svelte-renderer-common';
+import {
+  dynamicTreeAuthor,
+  retainTemplateOmission,
+} from '@chobantonov/jsonforms-svelte-renderer-common';
 import type { UISchemaElement } from '@jsonforms/core';
 import type { NamedUISchemaElement } from '../core/types';
 
@@ -34,7 +37,7 @@ export function templateChildren(children: UISchemaElement[]) {
       name = String(candidate);
     }
     used.add(name);
-    elements.push({ ...element, name });
+    elements.push(retainTemplateOmission(element, { ...element, name }));
   });
   const result = { elements, duplicateNames };
   cache.set(children, result);

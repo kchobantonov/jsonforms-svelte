@@ -311,3 +311,43 @@ pnpm run wc:flowbite:preview
 Listen for `validity-change` to gate submission on all validation channels. Its `CustomEvent` detail contains `{ errors, additionalErrors, current, pending, valid }`. This event also fires when additional errors change without a data edit. The existing `change` event retains its schema-error contract. Attach the listener before inserting the element to observe its initial validation result.
 
 `current` is false when automatic schema validation is disabled (`NoValidation`). An empty error array then does not prove validity: `valid` remains false. In validating modes, `valid` requires current schema results, no pending validation and no schema or additional errors. Validation-mode changes notify this channel without a data edit.
+
+## Custom tag names and defaults
+
+Use the manual entry in your own loader when you want to define only a custom tag:
+
+```html
+<json-forms id="form"></json-forms>
+<script type="module">
+  import { registerJsonFormsFlowbite } from './dist/define.js';
+  registerJsonFormsFlowbite('json-forms', { defaults: { locale: 'bg' } });
+  const form = document.getElementById('form');
+  form.schema = { type: 'object', properties: { name: { type: 'string' } } };
+  form.data = { name: 'Ada' };
+  form.addEventListener('change', (event) => console.log(event.detail));
+</script>
+```
+
+Bundlers can import the same function from
+`@chobantonov/jsonforms-svelte-flowbite-webcomponent/define`. Self-host the complete
+`dist` directory together so the manual entry can load its supporting chunks.
+
+Importing `define.js` registers no tags. This example defines only `<json-forms>`;
+the standard `<jsonforms-svelte-flowbite>` remains undefined unless its automatic
+entry is also loaded or you explicitly register it. The existing default browser
+module still registers the standard tag automatically.
+
+Use the existing JavaScript property names in `defaults`, including `locale`,
+`validationMode`, `readonly`, `schema`, `data`, `config`, and `translations`.
+Instance properties and attributes override these defaults. Removing an attribute
+or assigning `undefined` restores the registered default. Explicit `false`, `null`,
+and empty strings keep their normal host meaning. Values replace whole
+properties: an instance `config` replaces the default `config` rather than
+merging with it.
+
+Mutable records and arrays are snapshotted at registration and copied per
+instance. Callbacks, capability symbols, and opaque services such as an Ajv
+instance keep their identities. Multiple tags can use different defaults; the
+first registration of a tag wins and later calls return its constructor without
+changing the defaults. Custom tags retain the standard properties, attributes,
+events and renderer skin.

@@ -155,15 +155,6 @@ export const buildNamespaceScope = (input: NamespaceScopeInput): Record<string, 
 };
 
 /**
- * Names the text scope keeps for itself.
- *
- * `locale` lets a message choose a word by language without a parameter for
- * it. A `textParams` entry of the same name would silently do nothing, so it
- * is reported rather than dropped - see {@link reservedParamNames}.
- */
-const RESERVED_TEXT_NAMES = ['locale'];
-
-/**
  * What the **text** may reference: the declared parameters, and nothing else.
  *
  * Deliberately **not** the namespaces. A translated string that reads
@@ -178,15 +169,6 @@ const RESERVED_TEXT_NAMES = ['locale'];
  * (`{seats == 1 ? "seat" : "seats"}`) rather than in the UI schema where only
  * the authoring language can.
  */
-export const buildTextScope = (
-  params: Record<string, unknown>,
-  locale: string | undefined,
-): Record<string, unknown> => ({
+export const buildTextScope = (params: Record<string, unknown>): Record<string, unknown> => ({
   ...params,
-  // Assigned last: a reserved name is not shadowed by a parameter.
-  locale: locale ?? 'en',
 });
-
-/** `textParams` entries that collide with a reserved name, so they can be reported. */
-export const reservedParamNames = (textParams: Record<string, unknown> | undefined): string[] =>
-  Object.keys(textParams ?? {}).filter((name) => RESERVED_TEXT_NAMES.includes(name));

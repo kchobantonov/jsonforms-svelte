@@ -1,16 +1,19 @@
 <script lang="ts">
-  import { TooltipContent } from '@chobantonov/jsonforms-svelte-skeleton';
-  import { GridCellContent } from '@chobantonov/jsonforms-svelte-extended';
   import {
+    TooltipContent,
     DetailDialog,
     ValidationIcon,
     getPortalRootNodeGetter,
     getPortalTargetResolver,
   } from '@chobantonov/jsonforms-svelte-skeleton';
+  import {
+    GridCellContent,
+    type AgGridCellHostProps,
+  } from '@chobantonov/jsonforms-svelte-extended';
+
   import { Tooltip } from '@skeletonlabs/skeleton-svelte';
   import { PencilIcon } from '@lucide/svelte';
   import { untrack, onMount } from 'svelte';
-  import type { AgGridCellHostProps } from '../types.js';
 
   let { initialProps }: { initialProps: AgGridCellHostProps } = $props();
   const getRootNode = getPortalRootNodeGetter();

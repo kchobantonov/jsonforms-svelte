@@ -81,7 +81,9 @@ jobs:
         run: pnpm run test:release
 
       - name: Build
-        run: pnpm run build:pages
+        run: pnpm run build:coverage
+        env:
+          VITE_JSONFORMS_BUILD_COVERAGE: 'true'
 
       # Workspace packages expose declarations from dist; build dependencies first.
       - name: Check workspace types
@@ -97,20 +99,27 @@ jobs:
         run: pnpm run test:packed
         env:
           JSONFORMS_PACKED_ARTIFACTS: /tmp/jsonforms-release-packs
+          JSONFORMS_INTEGRATION_COVERAGE: 'true'
 
       - name: Test standalone Web Components
         run: pnpm run test:standalone
+        env:
+          JSONFORMS_INTEGRATION_COVERAGE: 'true'
 
       - name: Run package tests with coverage
-        run: pnpm run test:coverage
+        run: pnpm run test:coverage --packages-only
 
       - name: Run demo tests
-        run: pnpm --workspace-concurrency=1 -r --filter './apps/**' --if-present run test
+        run: pnpm --workspace-concurrency=1 -r --filter './apps/**' --filter @chobantonov/jsonforms-svelte-demo-common --if-present run test
 
-      - name: Run integration tests
-        run: pnpm --dir tests exec vp test run --exclude packed-webcomponents.spec.ts
+      - name: Run integration tests with coverage
+        run: pnpm --dir tests exec vp test run --coverage --exclude packed-webcomponents.spec.ts
         env:
           JSONFORMS_PACKED_ARTIFACTS: /tmp/jsonforms-release-packs
+          JSONFORMS_INTEGRATION_COVERAGE: 'true'
+
+      - name: Report integration browser coverage
+        run: node scripts/report-integration-coverage.mjs
 
       - name: Merge coverage reports
         run: pnpm run merge-report
@@ -122,6 +131,8 @@ jobs:
           path: |
             coverage/lcov.info
             packages/*/coverage/
+            tests/coverage/*.info
+            tests/coverage/coverage-final.json
           if-no-files-found: error
           retention-days: 14
 

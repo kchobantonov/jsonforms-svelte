@@ -50,9 +50,11 @@ describe('GroupRenderer', () => {
       uischema: {
         ...uischema,
         options: { collapsible: true, collapsed: true },
-        cover: { type: 'ImageView', src: '/supplier.jpg', alt: 'Supplier premises' },
-        header: [{ type: 'Label', text: 'Verified' }],
-        footer: [{ type: 'Label', text: 'Footer area' }],
+        elements: [
+          { type: 'ImageView', src: '/supplier.jpg', alt: 'Supplier premises', slot: 'cover' },
+          { type: 'Label', text: 'Verified', slot: 'header' },
+          { type: 'Label', text: 'Footer area', slot: 'footer' },
+        ],
       } as UISchemaElement,
     });
     const frame = getBySelector<HTMLElement>(view.container, '[data-group-frame]');
@@ -78,25 +80,26 @@ describe('GroupRenderer', () => {
     const dynamicGroup = {
       type: 'Group',
       label: 'Fallback',
-      cover: {
-        type: 'ImageView',
-        src: '/first.png',
-        alt: 'Cover',
-        $dynamic: { src: { bind: 'external.cover' } },
-      },
-      header: [
+      elements: [
+        { type: 'Control', scope: '#/properties/email' },
+        {
+          type: 'ImageView',
+          src: '/first.png',
+          alt: 'Cover',
+          $dynamic: { src: { bind: 'external.cover' } },
+          slot: 'cover',
+        },
         {
           type: 'Label',
           text: 'Initial',
           $dynamic: { text: { bind: 'external.title' } },
+          slot: 'header',
         },
-      ],
-      elements: [{ type: 'Control', scope: '#/properties/email' }],
-      footer: [
         {
           type: 'Label',
           text: 'Initial footer',
           $dynamic: { text: { bind: 'external.footer' } },
+          slot: 'footer',
         },
       ],
     } as UISchemaElement;

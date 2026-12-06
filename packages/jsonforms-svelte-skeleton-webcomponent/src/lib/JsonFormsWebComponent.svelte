@@ -1,6 +1,5 @@
 <svelte:options
   customElement={{
-    tag: 'jsonforms-svelte-skeleton',
     shadow: 'open',
   }}
 />
@@ -11,6 +10,7 @@
     syncShadowStyles,
     hostThemeSelectors,
     hostThemeName,
+    parseMode,
   } from '@chobantonov/jsonforms-svelte-renderer-common';
   import { HostForm, type HostFormProps } from '@chobantonov/jsonforms-svelte-extended';
   import {
@@ -23,7 +23,7 @@
     skeletonExtendedRenderers,
   } from '@chobantonov/jsonforms-svelte-skeleton-extended';
   import { setContext } from 'svelte';
-  import { parseMode } from './common.js';
+
   import baseStyles from './webcomponent.css?inline';
 
   interface JsonFormsWebComponentProps extends HostFormProps {

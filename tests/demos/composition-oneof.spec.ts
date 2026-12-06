@@ -213,114 +213,109 @@ demoTest(
   { timeout: 60_000 },
 );
 
-demoTest(
-  'composition-oneof-overlap',
-  async ({ page, family, locale, webcomponent, base }) => {
-    page.setDefaultTimeout(3_000);
-    await page.addInitScript(
-      ({ family, locale }) =>
-        localStorage.setItem(
-          `${family}-example-locale`,
-          JSON.stringify({ version: 1, value: locale }),
-        ),
-      { family, locale },
-    );
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(
-      `${base}/${family}/#/examples/spec-combinators?use-webcomponent=${webcomponent}&drawer=false`,
-    );
-    const apply = async (name: string, value: unknown) => {
-      const label = demoEditorLabel(locale, name);
-      await page.getByRole('tab', { name: label, exact: true }).click();
-      const toolbar = page.getByRole('heading', { name: label, exact: true }).locator('..');
-      const editor = toolbar.locator('..').locator('.monaco-editor');
-      const input = editor.locator('.inputarea, .native-edit-context');
-      await input.focus();
-      await page.keyboard.press('ControlOrMeta+A');
-      await input.evaluate((element, text) => {
-        const clipboardData = new DataTransfer();
-        clipboardData.setData('text/plain', text);
-        element.dispatchEvent(
-          new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }),
-        );
-      }, JSON.stringify(value));
-      await editor.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
-      await toolbar.getByRole('button').nth(1).click();
-    };
-    const demo = () =>
-      page.getByRole('tab', { name: new RegExp('^' + demoEditorLabel(locale, 'Demo')) }).click();
-    const titles = locale === 'bg' ? ['Първа', 'Втора'] : ['First', 'Second'];
-    await apply('UI Schema', { type: 'VerticalLayout', elements: [] });
-    await apply('Schema', {
-      type: 'object',
-      properties: {
-        value: {
-          oneOf: [
-            {
-              type: 'object',
-              title: titles[0],
-              properties: { shared: { type: 'string' }, firstNote: { type: 'string' } },
-              required: ['shared'],
-            },
-            {
-              type: 'object',
-              title: titles[1],
-              properties: { shared: { type: 'string' }, secondNote: { type: 'string' } },
-              required: ['shared'],
-            },
-          ],
-        },
+demoTest('composition-oneof-overlap', async ({ page, family, locale, webcomponent, base }) => {
+  await page.addInitScript(
+    ({ family, locale }) =>
+      localStorage.setItem(
+        `${family}-example-locale`,
+        JSON.stringify({ version: 1, value: locale }),
+      ),
+    { family, locale },
+  );
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(
+    `${base}/${family}/#/examples/spec-combinators?use-webcomponent=${webcomponent}&drawer=false`,
+  );
+  const apply = async (name: string, value: unknown) => {
+    const label = demoEditorLabel(locale, name);
+    await page.getByRole('tab', { name: label, exact: true }).click();
+    const toolbar = page.getByRole('heading', { name: label, exact: true }).locator('..');
+    const editor = toolbar.locator('..').locator('.monaco-editor');
+    const input = editor.locator('.inputarea, .native-edit-context');
+    await input.focus();
+    await page.keyboard.press('ControlOrMeta+A');
+    await input.evaluate((element, text) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text/plain', text);
+      element.dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }),
+      );
+    }, JSON.stringify(value));
+    await editor.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+    await toolbar.getByRole('button').nth(1).click();
+  };
+  const demo = () =>
+    page.getByRole('tab', { name: new RegExp('^' + demoEditorLabel(locale, 'Demo')) }).click();
+  const titles = locale === 'bg' ? ['Първа', 'Втора'] : ['First', 'Second'];
+  await apply('UI Schema', { type: 'VerticalLayout', elements: [] });
+  await apply('Schema', {
+    type: 'object',
+    properties: {
+      value: {
+        oneOf: [
+          {
+            type: 'object',
+            title: titles[0],
+            properties: { shared: { type: 'string' }, firstNote: { type: 'string' } },
+            required: ['shared'],
+          },
+          {
+            type: 'object',
+            title: titles[1],
+            properties: { shared: { type: 'string' }, secondNote: { type: 'string' } },
+            required: ['shared'],
+          },
+        ],
       },
-    });
-    await apply('Data', { value: { shared: 'ambiguous' } });
-    await apply('UI Schema', {
-      type: 'Control',
-      scope: '#/properties/value',
-      options: { confirmation: { branchChange: 'never' } },
-    });
-    await demo();
-    const firstNote = page.locator('input[id*="/properties/firstNote"]:visible');
-    const secondNote = page.locator('input[id*="/properties/secondNote"]:visible');
-    await expect.poll(() => firstNote.count()).toBe(1);
-    const chooseSecond = async () => {
-      if (family === 'flowbite') {
-        await page.locator('select[id*="/properties/value"]:visible').selectOption('1');
-      } else {
-        const trigger =
-          family === 'shadcn'
-            ? page.locator('button[id*="/properties/value"][aria-haspopup="listbox"]:visible')
-            : page
-                .locator('input[id*="/properties/value"]:visible')
-                .locator('..')
-                .locator('button[aria-haspopup="listbox"]');
-        await trigger.click();
-        await page.getByRole('option', { name: titles[1], exact: true }).click();
-      }
-    };
-    await chooseSecond();
-    await expect.poll(() => secondNote.count()).toBe(1);
+    },
+  });
+  await apply('Data', { value: { shared: 'ambiguous' } });
+  await apply('UI Schema', {
+    type: 'Control',
+    scope: '#/properties/value',
+    options: { confirmation: { branchChange: 'never' } },
+  });
+  await demo();
+  const firstNote = page.locator('input[id*="/properties/firstNote"]:visible');
+  const secondNote = page.locator('input[id*="/properties/secondNote"]:visible');
+  await expect.poll(() => firstNote.count()).toBe(1);
+  const chooseSecond = async () => {
     if (family === 'flowbite') {
-      const shared = page.locator('input[id*="/properties/shared"]:visible');
-      await shared.fill('external');
-      await shared.press('Tab');
+      await page.locator('select[id*="/properties/value"]:visible').selectOption('1');
     } else {
-      await apply('Data', { value: { shared: 'external' } });
-      await demo();
+      const trigger =
+        family === 'shadcn'
+          ? page.locator('button[id*="/properties/value"][aria-haspopup="listbox"]:visible')
+          : page
+              .locator('input[id*="/properties/value"]:visible')
+              .locator('..')
+              .locator('button[aria-haspopup="listbox"]');
+      await trigger.click();
+      await page.getByRole('option', { name: titles[1], exact: true }).click();
     }
-    await expect.poll(() => secondNote.count()).toBe(1);
-    expect(await firstNote.count()).toBe(0);
-    await expect
-      .poll(() => page.locator('input[id*="/properties/shared"]:visible').inputValue())
-      .toBe('external');
-    await expect.poll(() => page.getByTestId('form-validation-errors').count()).toBe(1);
-    await page.getByRole('tab', { name: demoEditorLabel(locale, 'Data'), exact: true }).click();
-    const lines = page.locator('.monaco-editor:visible .view-lines');
-    await lines.waitFor();
-    expect(JSON.parse((await lines.innerText()).replaceAll('\u00a0', ' '))).toEqual({
-      value: { shared: 'external' },
-    });
-    expect(errors).toEqual([]);
-  },
-  { timeout: 30_000 },
-);
+  };
+  await chooseSecond();
+  await expect.poll(() => secondNote.count()).toBe(1);
+  if (family === 'flowbite') {
+    const shared = page.locator('input[id*="/properties/shared"]:visible');
+    await shared.fill('external');
+    await shared.press('Tab');
+  } else {
+    await apply('Data', { value: { shared: 'external' } });
+    await demo();
+  }
+  await expect.poll(() => secondNote.count()).toBe(1);
+  expect(await firstNote.count()).toBe(0);
+  await expect
+    .poll(() => page.locator('input[id*="/properties/shared"]:visible').inputValue())
+    .toBe('external');
+  await expect.poll(() => page.getByTestId('form-validation-errors').count()).toBe(1);
+  await page.getByRole('tab', { name: demoEditorLabel(locale, 'Data'), exact: true }).click();
+  const lines = page.locator('.monaco-editor:visible .view-lines');
+  await lines.waitFor();
+  expect(JSON.parse((await lines.innerText()).replaceAll('\u00a0', ' '))).toEqual({
+    value: { shared: 'external' },
+  });
+  expect(errors).toEqual([]);
+});

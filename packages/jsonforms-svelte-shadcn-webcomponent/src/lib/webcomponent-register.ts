@@ -1,4 +1,3 @@
-import { registerShadcnElement } from './registerShadcnElement';
-import styles from './webcomponent.css?inline';
+import { registerJsonFormsShadcn } from './define';
 
-registerShadcnElement('jsonforms-svelte-shadcn', { styles });
+registerJsonFormsShadcn();
