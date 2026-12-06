@@ -26,6 +26,10 @@ After every implementation, before reporting the work complete:
   validate release tarballs, and exercise packed and standalone Web Components.
 - Run repository lint and formatting checks: `pnpm run lint` and
   `pnpm run check-format`.
+- Run `pnpm audit:renderer-inventory` to verify renderer entry links and package
+  test-file counts. When adding, removing, or renaming tests, refresh counts with
+  `pnpm audit:renderer-inventory --write`, review the inventory diff, and rerun
+  the audit without `--write`. Fix missing or stale renderer entry links manually.
 - Run both Fallow checks: `pnpm exec fallow dead-code` for unused files,
   exports, types, and dependencies, and `pnpm exec fallow dupes` for duplicate
   code.

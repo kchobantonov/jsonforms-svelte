@@ -166,7 +166,7 @@ File counts are checked against current source by `pnpm audit:renderer-inventory
 | `jsonforms-svelte`                            | 2          | 1                       |
 | `jsonforms-svelte-renderer-common`            | 95         | 18                      |
 | `jsonforms-svelte-demo-common`                | 30         | 4                       |
-| `jsonforms-svelte-extended`                   | 57         | 19                      |
+| `jsonforms-svelte-extended`                   | 58         | 20                      |
 | `jsonforms-svelte-flowbite`                   | 167        | 153                     |
 | `jsonforms-svelte-flowbite-extended`          | 65         | 58                      |
 | `jsonforms-svelte-flowbite-webcomponent`      | 7          | 0                       |
