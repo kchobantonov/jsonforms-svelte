@@ -31,8 +31,14 @@ export async function touchScrollToEnd(cdp: CDPSession, list: Locator): Promise<
   });
   // On short viewports the first gesture can stop at the popup edge. Continue
   // with swipes that stay inside it until Chromium reports the scroll end.
+  // A short popup exposes far less travel per swipe than a desktop list.
+  // Budget from its full scroll range, including touch slop and dropped input,
+  // rather than stopping after a fixed number of gestures near the last option.
+  const distance = await list.evaluate((element) => element.scrollHeight - element.clientHeight);
+  const attempts = Math.max(60, Math.ceil(distance / Math.max(1, initial.height * 0.3)) * 3);
   let previousTop = -1;
-  for (let attempt = 0; attempt < 60; attempt++) {
+  let stalled = 0;
+  for (let attempt = 0; attempt < attempts; attempt++) {
     await list.evaluate(
       () =>
         new Promise<void>((resolve) =>
@@ -44,6 +50,9 @@ export async function touchScrollToEnd(cdp: CDPSession, list: Locator): Promise<
       max: element.scrollHeight - element.clientHeight,
     }));
     if (top >= max - 0.5) return;
+    stalled = top <= previousTop + 1 ? stalled + 1 : 0;
+    // Extra travel allowance must not hide a popup that cannot scroll at all.
+    if (stalled >= 10) break;
     if (attempt >= 1 && top <= previousTop + 1) {
       // Some headless Linux compositors drop synthesized scroll gestures.
       // Dispatch a real touch sequence inside the scroll surface in that case.

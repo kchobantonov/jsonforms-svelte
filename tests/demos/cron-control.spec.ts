@@ -285,21 +285,12 @@ demoTest(
     expect(await list.evaluate((element) => element.getRootNode() instanceof ShadowRoot)).toBe(
       webcomponent,
     );
-    if (family === 'shadcn') await list.hover();
-    else {
-      const wheelBounds = (await list.boundingBox())!;
-      await page.mouse.move(
-        wheelBounds.x + wheelBounds.width / 2,
-        wheelBounds.y + wheelBounds.height / 2,
-      );
-    }
     if (family === 'flowbite') {
       expect(await list.evaluate((element) => getComputedStyle(element).overscrollBehaviorY)).toBe(
         'contain',
       );
       expect(await list.evaluate((element) => getComputedStyle(element).touchAction)).toBe('pan-y');
     }
-    await page.mouse.wheel(0, 5000);
     const last =
       family === 'flowbite'
         ? list.getByText('59', { exact: true })
@@ -308,7 +299,17 @@ demoTest(
       .poll(async () => {
         const item = await last.boundingBox();
         const box = await list.boundingBox();
-        return !!item && !!box && item.y >= box.y && item.y + item.height <= box.y + box.height;
+        const visible =
+          !!item && !!box && item.y >= box.y && item.y + item.height <= box.y + box.height;
+        if (!visible) {
+          // Wheel input is asynchronous and may arrive during popup positioning.
+          // Keep using real input over the scroll viewport until the last option
+          // is visible, rather than relying on a single large wheel event.
+          const surface = family === 'shadcn' ? list.locator('[data-select-viewport]') : list;
+          await surface.hover();
+          await page.mouse.wheel(0, 500);
+        }
+        return visible;
       })
       .toBe(true);
     await expect
