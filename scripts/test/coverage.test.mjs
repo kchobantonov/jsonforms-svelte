@@ -237,11 +237,11 @@ test('coverage builds bypass task caches before assembling the Pages shell', asy
   const script = manifest.scripts['build:coverage'];
   assert.match(
     script,
-    /VITE_JSONFORMS_BUILD_COVERAGE=true vp run --no-cache --filter '\.\/packages\/\*\*'/,
+    /cross-env VITE_JSONFORMS_BUILD_COVERAGE=true vp run --no-cache --filter "\.\/packages\/\*\*"/,
   );
   assert.match(
     script,
-    /VITE_JSONFORMS_BUILD_COVERAGE=true vp run --no-cache --filter '\.\/apps\/\*-demo'/,
+    /cross-env VITE_JSONFORMS_BUILD_COVERAGE=true vp run --no-cache --filter "\.\/apps\/\*-demo"/,
   );
   assert.match(script, /&& vp run --no-cache --filter jsonforms-svelte-pages-shell build$/);
 });

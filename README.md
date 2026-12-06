@@ -88,7 +88,7 @@ explains the version policy and validation commands.
 
 ## Coverage
 
-Build with `VITE_JSONFORMS_BUILD_COVERAGE=true pnpm build:pages` and validate
+Build with `pnpm build:coverage` and validate
 release tarballs with `node scripts/pack-release.mjs`, then run
 `pnpm test:coverage` to collect public-package and root integration coverage and `pnpm merge-report` to
 produce `coverage/lcov.info`. CI uploads package reports and sends the merged

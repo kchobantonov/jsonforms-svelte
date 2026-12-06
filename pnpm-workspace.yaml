@@ -39,6 +39,7 @@ catalog:
   ast-v8-to-istanbul: 1.0.7
   bits-ui: ^2.20.0
   clsx: ^2.1.1
+  cross-env: 10.1.0
   culori: ^4.0.2
   dayjs: ^1.11.23
   flowbite: ^4.0.1

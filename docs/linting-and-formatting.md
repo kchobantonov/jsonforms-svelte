@@ -203,7 +203,7 @@ source paths, combining shared-source hits into one record per file and ignoring
 private-package reports even if left over from an earlier run.
 
 The coverage command then runs the integration tests under root `tests/`.
-Use `VITE_JSONFORMS_BUILD_COVERAGE=true pnpm build:pages` first to build production
+Use `pnpm build:coverage` first to build production
 bundles from original public workspace source with source maps. Integration
 browser helpers collect Chromium V8 execution ranges when
 `JSONFORMS_INTEGRATION_COVERAGE=true`; the integration reporter combines ranges
