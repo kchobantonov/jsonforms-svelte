@@ -1,3 +1,4 @@
+import { wheelScrollToEnd } from '../helpers/wheel-scroll';
 import { expect } from 'vite-plus/test';
 import type { Locator } from 'playwright';
 import { demoTest } from '../helpers/demo';
@@ -110,8 +111,7 @@ demoTest(
         });
         await expect.poll(() => visibleInside(last, list)).toBe(false);
         if (method === 'wheel') {
-          await list.hover();
-          await page.mouse.wheel(0, 10000);
+          await wheelScrollToEnd(page, list);
         } else if (method === 'keyboard') {
           await search.focus();
           await page.keyboard.press('End');

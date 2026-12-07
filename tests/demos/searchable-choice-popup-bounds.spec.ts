@@ -1,3 +1,4 @@
+import { wheelScrollToEnd } from '../helpers/wheel-scroll';
 import { expect } from 'vite-plus/test';
 import { demoTest } from '../helpers/demo';
 import { touchScrollToEnd } from '../helpers/touch-scroll';
@@ -90,8 +91,7 @@ demoTest(
       expect(await popup.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
         true,
       );
-      await popup.hover();
-      await page.mouse.wheel(0, 10000);
+      await wheelScrollToEnd(page, popup);
       await expect
         .poll(async () => {
           const item = await last.boundingBox();
@@ -147,8 +147,7 @@ demoTest(
       expect(
         await multiplePopup.evaluate((element) => element.getRootNode() instanceof ShadowRoot),
       ).toBe(webcomponent);
-      await multiplePopup.hover();
-      await page.mouse.wheel(0, 10000);
+      await wheelScrollToEnd(page, multiplePopup);
       await expect
         .poll(async () => {
           const item = await multipleLast.boundingBox();
@@ -191,8 +190,7 @@ demoTest(
     expect(await list.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
       true,
     );
-    await list.hover();
-    await page.mouse.wheel(0, 10000);
+    await wheelScrollToEnd(page, list);
     await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
     await expect
       .poll(async () => {

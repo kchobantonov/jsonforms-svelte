@@ -1,5 +1,6 @@
 import { expect } from 'vite-plus/test';
 import { demoTest } from '../helpers/demo';
+import { wheelScrollToEnd } from '../helpers/wheel-scroll';
 import { touchScrollToEnd } from '../helpers/touch-scroll';
 import { applyDemoEditor } from '../helpers/demo-editor';
 import { demoEditorLabel } from '../helpers/demo-labels';
@@ -49,8 +50,7 @@ demoTest(
       expect(await popup.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(
         true,
       );
-      await popup.hover();
-      await page.mouse.wheel(0, 10000);
+      await wheelScrollToEnd(page, popup);
       await expect
         .poll(async () => {
           const item = await last.boundingBox();
@@ -144,8 +144,7 @@ demoTest(
     ).toBe(webcomponent);
     // Six types can fit without overflow after the native popup has positioned.
     // In either layout the final choice must remain reachable inside the popup.
-    await mixedPopup.hover();
-    await page.mouse.wheel(0, 10000);
+    await wheelScrollToEnd(page, mixedPopup);
     const finalType = mixedPopup.getByRole('option').last();
     await expect
       .poll(async () => {
