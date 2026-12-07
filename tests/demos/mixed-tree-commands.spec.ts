@@ -155,11 +155,14 @@ demoTest(
     });
     const name = tree.locator('[data-tree-rename]');
     // The example's second editor validates this same data asynchronously.
-    // A fresh attempt is allowed once its pending work has settled.
+    // A fresh attempt is allowed once its pending work has settled. Activate the
+    // same command directly as above: a forced pointer click skips hit testing
+    // and can hit an overlapping tree row instead of this action button.
     await expect
       .poll(
         async () => {
-          if (!(await name.count())) await rename().click({ force: true });
+          if (!(await name.count()))
+            await rename().evaluate((node) => (node as HTMLButtonElement).click());
           return name.count();
         },
         { timeout: 20000 },
