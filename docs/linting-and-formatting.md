@@ -182,6 +182,15 @@ manifest rewriting and Changesets versioning in temporary fixtures. Private demo
 and support packages are excluded from releases. Publishing runs these tests and
 validates tarballs before Changesets publishes the fixed public-package group.
 
+The release workflow pairs Changesets CLI 3 with `changesets/action@v2` and its
+hyphenated inputs. The action passes `CHANGESETS_OUTPUT` through the custom
+publish script to detect published packages and creates their tags and GitHub
+releases itself. Action v1's stdout detection is incompatible with CLI 3: npm
+publishing can succeed while GitHub releases are skipped. If this happens,
+backfill the missing package tags and releases at the original publishing commit
+using each package's versioned changelog entry. Do not bump or republish the npm
+packages to recover GitHub metadata.
+
 `pnpm test:packed` exercises Web Components extracted from release tarballs.
 `pnpm test:standalone` runs the same browser acceptance against the built `dist`
 trees, including the sketch host. `JSONFORMS_PACKED_ARTIFACTS` reuses a validated
