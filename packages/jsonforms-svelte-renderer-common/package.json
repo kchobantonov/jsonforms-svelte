@@ -1,6 +1,6 @@
 {
   "name": "@chobantonov/jsonforms-svelte-renderer-common",
-  "version": "1.0.2",
+  "version": "2.0.0",
   "description": "Shared Svelte components and helpers for JSON Forms renderer sets",
   "author": "Krasimir Chobantonov",
   "license": "MIT",
