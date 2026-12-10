@@ -45,7 +45,11 @@ export function useFileControl(
   const jsonforms = useJsonForms();
   const authoredConfig = useAuthoredConfig();
   const itemSchema = $derived.by(() =>
-    fileItemSchema(binding.control.schema, jsonforms.core?.schema ?? binding.control.schema),
+    fileItemSchema(
+      binding.control.schema,
+      jsonforms.core?.schema ?? binding.control.schema,
+      props.uischema.options,
+    ),
   );
   const multiple = $derived(itemSchema !== undefined);
   const fileSchema = $derived.by(

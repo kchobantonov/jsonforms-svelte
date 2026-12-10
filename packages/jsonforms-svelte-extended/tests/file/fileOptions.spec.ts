@@ -102,3 +102,35 @@ it('localizes byte-limit messages and forwards current parameters to host transl
     ),
   ).toBe('Limit 3 KB');
 });
+
+it.each([
+  [{ type: 'string', format: 'uri' }, { format: 'file' }, 4],
+  [{ type: 'string', format: 'uri' }, {}, -1],
+  [{ type: 'number' }, { format: 'file' }, -1],
+  [{ type: 'array', items: { type: 'string', format: 'uri' } }, { format: 'file' }, 7],
+])('selects an explicit file picker without changing schema %j', (schema, options, rank) => {
+  const before = structuredClone(schema);
+  expect(
+    fileControlTester({ type: 'Control', scope: '#', options }, schema as JsonSchema, {
+      rootSchema: schema as JsonSchema,
+      config: {},
+    }),
+  ).toBe(rank);
+  expect(schema).toEqual(before);
+});
+
+it('resolves referenced URI array items with the file option but rejects unsupported items', () => {
+  const schema = {
+    type: 'array',
+    items: { $ref: '#/definitions/image' },
+    definitions: {
+      image: { type: 'string', format: 'uri' },
+    },
+  } as JsonSchema;
+  const ui = { type: 'Control', scope: '#', options: { format: 'file' } };
+  expect(fileControlTester(ui, schema, { rootSchema: schema, config: {} })).toBe(7);
+  for (const items of [false, true, { type: 'number' }, [{ type: 'string', format: 'uri' }]]) {
+    const unsupported = { type: 'array', items } as JsonSchema;
+    expect(fileControlTester(ui, unsupported, { rootSchema: unsupported, config: {} })).toBe(-1);
+  }
+});

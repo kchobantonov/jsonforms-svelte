@@ -9,61 +9,65 @@ import { cleanup, render } from 'vitest-browser-svelte';
 
 afterEach(cleanup);
 
-it('uses filenames for grid filtering and sorting while file cells retain encoded values', async () => {
-  const zeta = 'data:text/plain;filename=zeta.txt;base64,c2VjcmV0';
-  const alpha = 'data:text/plain;filename=alpha.txt;base64,YQ==';
-  let api: GridApi<AgGridWrappedRow> | undefined;
-  const view = await render(JsonForms, {
-    props: {
-      schema: {
-        type: 'array',
-        items: {
-          type: 'object',
-          properties: {
-            file: { type: 'string', format: 'binary' },
-            files: { type: 'array', items: { type: 'string', format: 'binary' } },
-          },
-        },
-      },
-      data: [
-        { file: zeta, files: [zeta] },
-        { file: alpha, files: [alpha] },
-      ],
-      uischema: {
-        type: 'Control',
-        scope: '#',
-        options: {
-          variant: 'ag-grid',
-          agGridOptions: {
-            onGridReady: (event: GridReadyEvent<AgGridWrappedRow>) => {
-              api = event.api;
+it.each(['binary', 'uri'])(
+  'uses filenames for %s file columns without exposing encoded values',
+  async (format) => {
+    const zeta = 'data:text/plain;filename=zeta.txt;base64,c2VjcmV0';
+    const alpha = 'data:text/plain;filename=alpha.txt;base64,YQ==';
+    let api: GridApi<AgGridWrappedRow> | undefined;
+    const view = await render(JsonForms, {
+      props: {
+        schema: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              file: { type: 'string', format },
+              files: { type: 'array', items: { type: 'string', format } },
             },
           },
         },
+        data: [
+          { file: zeta, files: [zeta] },
+          { file: alpha, files: [alpha] },
+        ],
+        uischema: {
+          type: 'Control',
+          scope: '#',
+          options: {
+            variant: 'ag-grid',
+            cells: { file: { format: 'file' }, files: { format: 'file' } },
+            agGridOptions: {
+              onGridReady: (event: GridReadyEvent<AgGridWrappedRow>) => {
+                api = event.api;
+              },
+            },
+          },
+        },
+        renderers: [...shadcnRenderers, ...shadcnExtendedRenderers],
+        cells: [...shadcnCells, ...shadcnExtendedCells],
       },
-      renderers: [...shadcnRenderers, ...shadcnExtendedRenderers],
-      cells: [...shadcnCells, ...shadcnExtendedCells],
-    },
-  });
-  await vi.waitFor(() => expect(api?.getDisplayedRowCount()).toBe(2));
-  const first = api!.getDisplayedRowAtIndex(0)!;
-  expect(api!.getCellValue({ rowNode: first, colKey: 'file' })).toBe('zeta.txt');
-  expect(api!.getCellValue({ rowNode: first, colKey: 'files' })).toBe('zeta.txt');
-  expect(first.data!.value).toEqual({ file: zeta, files: [zeta] });
-  await vi.waitFor(() =>
-    expect(view.container.querySelectorAll('input[type="file"][multiple]')).toHaveLength(2),
-  );
-  expect(view.container.querySelectorAll('.ag-root')).toHaveLength(1);
-  api!.setGridOption('quickFilterText', 'c2VjcmV0');
-  await vi.waitFor(() => expect(api!.getDisplayedRowCount()).toBe(0));
-  api!.setGridOption('quickFilterText', 'zeta');
-  await vi.waitFor(() => expect(api!.getDisplayedRowCount()).toBe(1));
-  api!.setGridOption('quickFilterText', '');
-  api!.applyColumnState({ state: [{ colId: 'file', sort: 'asc' }] });
-  await vi.waitFor(() =>
-    expect(api!.getDisplayedRowAtIndex(0)?.data?.value).toEqual({ file: alpha, files: [alpha] }),
-  );
-});
+    });
+    await vi.waitFor(() => expect(api?.getDisplayedRowCount()).toBe(2));
+    const first = api!.getDisplayedRowAtIndex(0)!;
+    expect(api!.getCellValue({ rowNode: first, colKey: 'file' })).toBe('zeta.txt');
+    expect(api!.getCellValue({ rowNode: first, colKey: 'files' })).toBe('zeta.txt');
+    expect(first.data!.value).toEqual({ file: zeta, files: [zeta] });
+    await vi.waitFor(() =>
+      expect(view.container.querySelectorAll('input[type="file"][multiple]')).toHaveLength(2),
+    );
+    expect(view.container.querySelectorAll('.ag-root')).toHaveLength(1);
+    api!.setGridOption('quickFilterText', 'c2VjcmV0');
+    await vi.waitFor(() => expect(api!.getDisplayedRowCount()).toBe(0));
+    api!.setGridOption('quickFilterText', 'zeta');
+    await vi.waitFor(() => expect(api!.getDisplayedRowCount()).toBe(1));
+    api!.setGridOption('quickFilterText', '');
+    api!.applyColumnState({ state: [{ colId: 'file', sort: 'asc' }] });
+    await vi.waitFor(() =>
+      expect(api!.getDisplayedRowAtIndex(0)?.data?.value).toEqual({ file: alpha, files: [alpha] }),
+    );
+  },
+);
 
 it('updates translated column labels without changing file data or explicit native headings', async () => {
   const fileSchema = {

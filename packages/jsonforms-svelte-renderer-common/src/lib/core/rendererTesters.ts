@@ -63,7 +63,8 @@ export const stringMaskTester: RankedTester = rankWith(
           'contentEncoding' in candidate &&
           candidate.contentEncoding === 'base64',
       )(uischema, schema, context) ||
-      uischema.options?.format === 'password'
+      uischema.options?.format === 'password' ||
+      uischema.options?.format === 'file'
     ) {
       return false;
     }

@@ -195,6 +195,7 @@ export function useGridColumns(
                   value,
                   resolveCellSchema(propertyName),
                   binding.control.rootSchema,
+                  cellOptions?.[propertyName],
                 ) ?? value
               );
             },

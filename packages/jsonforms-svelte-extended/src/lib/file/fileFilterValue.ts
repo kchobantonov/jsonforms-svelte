@@ -9,6 +9,7 @@ export function fileFilterValue(
   value: unknown,
   schema: JsonSchema,
   rootSchema: JsonSchema,
+  options?: unknown,
 ): string | undefined {
   let resolved: JsonSchema | undefined;
   try {
@@ -17,8 +18,8 @@ export function fileFilterValue(
     return undefined;
   }
   if (!resolved) return undefined;
-  if (isFileStringSchema(resolved)) return fileNameFromValue(value) ?? '';
-  if (fileItemSchema(resolved, rootSchema)) {
+  if (isFileStringSchema(resolved, options)) return fileNameFromValue(value) ?? '';
+  if (fileItemSchema(resolved, rootSchema, options)) {
     return Array.isArray(value)
       ? value
           .map(fileNameFromValue)

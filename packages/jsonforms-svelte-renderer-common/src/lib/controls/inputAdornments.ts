@@ -48,6 +48,7 @@ export function supportsInputAdornments(
     options.slider === true ||
     options.variant === 'otp' ||
     options.format === 'code' ||
+    options.format === 'file' ||
     options.format === 'radio' ||
     options.showRadio === true
   )

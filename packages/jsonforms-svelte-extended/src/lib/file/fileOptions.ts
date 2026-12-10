@@ -1,6 +1,8 @@
 import {
   Resolve,
   and,
+  isStringControl,
+  optionIs,
   rankWith,
   schemaMatches,
   uiTypeIs,
@@ -36,19 +38,26 @@ export function fileNameFromValue(value: unknown): string | undefined {
   }
 }
 
-export function isFileStringSchema(schema: unknown): schema is JsonSchema {
+export function isFileStringSchema(schema: unknown, options?: unknown): schema is JsonSchema {
   if (!schema || typeof schema !== 'object') return false;
   const value = schema as JsonSchema & { contentEncoding?: unknown };
   return (
     value.type === 'string' &&
-    (value.contentEncoding === 'base64' || value.format === 'byte' || value.format === 'binary')
+    (value.contentEncoding === 'base64' ||
+      value.format === 'byte' ||
+      value.format === 'binary' ||
+      (options as { format?: unknown } | undefined)?.format === 'file')
   );
 }
 
 /** Homogeneous file arrays only; tuple and boolean items keep their normal
  * collection renderer. Resolve item references against the document root.
  */
-export function fileItemSchema(schema: JsonSchema, rootSchema: JsonSchema): JsonSchema | undefined {
+export function fileItemSchema(
+  schema: JsonSchema,
+  rootSchema: JsonSchema,
+  options?: unknown,
+): JsonSchema | undefined {
   if (
     schema.type !== 'array' ||
     !schema.items ||
@@ -60,18 +69,32 @@ export function fileItemSchema(schema: JsonSchema, rootSchema: JsonSchema): Json
     const item = schema.items.$ref
       ? Resolve.schema(rootSchema, schema.items.$ref, rootSchema)
       : schema.items;
-    return isFileStringSchema(item) ? item : undefined;
+    return isFileStringSchema(item, options) ? item : undefined;
   } catch {
     return undefined;
   }
 }
-const scalarFileTester = rankWith(2, and(uiTypeIs('Control'), schemaMatches(isFileStringSchema)));
-const arrayFileTester = rankWith(
-  7,
+const explicitFileTester = rankWith(4, and(isStringControl, optionIs('format', 'file')));
+const scalarFileTester = rankWith(
+  2,
   and(
     uiTypeIs('Control'),
-    schemaMatches((schema, rootSchema) => fileItemSchema(schema, rootSchema) !== undefined),
+    schemaMatches((schema) => isFileStringSchema(schema)),
+  ),
+);
+const arrayFileTester = rankWith(
+  7,
+  and(uiTypeIs('Control'), (ui, schema, context) =>
+    schemaMatches((resolved, root) => fileItemSchema(resolved, root, ui.options) !== undefined)(
+      ui,
+      schema,
+      context,
+    ),
   ),
 );
 export const fileControlTester: RankedTester = (ui, schema, context) =>
-  Math.max(scalarFileTester(ui, schema, context), arrayFileTester(ui, schema, context));
+  Math.max(
+    explicitFileTester(ui, schema, context),
+    scalarFileTester(ui, schema, context),
+    arrayFileTester(ui, schema, context),
+  );

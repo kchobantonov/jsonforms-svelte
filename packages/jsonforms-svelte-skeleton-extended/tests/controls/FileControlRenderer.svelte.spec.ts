@@ -1,4 +1,5 @@
 import { createCatalogTranslator } from '@chobantonov/jsonforms-svelte-renderer-common';
+import { skeletonRenderers } from '@chobantonov/jsonforms-svelte-skeleton';
 import { tick } from 'svelte';
 import { clearAllIds, RuleEffect, type JsonSchema } from '@jsonforms/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -197,12 +198,12 @@ describe('FileControlRenderer', () => {
     expect(value).toBe('aGVsbG8=');
   });
 
-  it('keeps the data URL for a base64 file with uri format', async () => {
+  it('selects a URI upload using UI format file and keeps the full data URL', async () => {
     const { view, onchange } = await mountControl({
       renderers,
+      options: { format: 'file' },
       propertySchema: {
         type: 'string',
-        contentEncoding: 'base64',
         format: 'uri',
       } as FileJsonSchema,
     });
@@ -1179,4 +1180,21 @@ describe('FileControlRenderer', () => {
     });
     expect(view.container.querySelector('li')?.textContent).toContain('Документ 1');
   });
+});
+
+it('uploads URI arrays selected with UI format file', async () => {
+  const { view, onchange } = await mountControl({
+    renderers: [skeletonRenderers, fileControlRendererEntry].flat(),
+    propertySchema: { type: 'array', items: { type: 'string', format: 'uri' } },
+    options: { format: 'file' },
+    value: [],
+  });
+  const input = view.container.querySelector<HTMLInputElement>('input[type="file"]')!;
+  expect(input.multiple).toBe(true);
+  assignFiles(input, [new File(['logo'], 'logo.png', { type: 'image/png' })]);
+  const before = onchange.mock.calls.length;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  expect((await waitForChange(onchange, before)).data.value).toEqual([
+    'data:image/png;base64,bG9nbw==',
+  ]);
 });

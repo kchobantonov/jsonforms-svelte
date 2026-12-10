@@ -1,7 +1,7 @@
 # Conditional layouts and Label parameter spans
 
 These features were introduced in spec 0.3 and now follow
-`@chobantonov/jsonforms-extended-spec@1.1.1` and are shared
+`@chobantonov/jsonforms-extended-spec@1.2.0` and are shared
 by Flowbite, Skeleton and shadcn.
 
 ## Direct conditional layouts

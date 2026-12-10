@@ -9,7 +9,7 @@ allowBuilds:
 
 catalog:
   '@bcoe/v8-coverage': 1.0.2
-  '@chobantonov/jsonforms-extended-spec': 1.1.1
+  '@chobantonov/jsonforms-extended-spec': 1.2.0
   '@internationalized/date': ^3.12.4
   '@jsonforms/core': 3.9.0-alpha.4
   '@jsonforms/examples': 3.9.0-alpha.4
