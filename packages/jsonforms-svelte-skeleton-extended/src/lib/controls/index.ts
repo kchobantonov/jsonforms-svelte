@@ -6,15 +6,15 @@ export { default as DurationControlRenderer } from './DurationControlRenderer.sv
 export { default as FileControlRenderer } from './FileControlRenderer.svelte';
 export { default as MonacoControlRenderer } from './MonacoControlRenderer.svelte';
 export { default as NullControlRenderer } from './NullControlRenderer.svelte';
+export { default as SignatureControlRenderer } from './SignatureControlRenderer.svelte';
 import { entry as buttonRendererEntry } from './ButtonRenderer.entry';
 import { entry as colorControlRendererEntry } from './ColorControlRenderer.entry';
 import { entry as durationControlRendererEntry } from './DurationControlRenderer.entry';
 import { entry as fileControlRendererEntry } from './FileControlRenderer.entry';
 import { entry as monacoControlRendererEntry } from './MonacoControlRenderer.entry';
 import { entry as nullControlRendererEntry } from './NullControlRenderer.entry';
-import { skeletonAgGridArrayRendererEntry } from '../ag-grid/index.js';
-
 import { entry as signatureControlRendererEntry } from './SignatureControlRenderer.entry';
+import { skeletonAgGridArrayRendererEntry } from '../ag-grid/index.js';
 
 export const extendedControlRenderers = [
   cronControlRendererEntry,
@@ -36,5 +36,6 @@ export {
   fileControlRendererEntry,
   monacoControlRendererEntry,
   nullControlRendererEntry,
+  signatureControlRendererEntry,
   skeletonAgGridArrayRendererEntry,
 };

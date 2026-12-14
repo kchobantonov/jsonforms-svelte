@@ -9,7 +9,8 @@ import {
   nullControlRendererEntry,
   monacoControlRendererEntry,
   flowbiteAgGridArrayRendererEntry,
-} from '../src/lib/controls';
+  signatureControlRendererEntry,
+} from '../src/lib';
 import {
   extendedLayoutRenderers,
   linkRendererEntry,
@@ -24,13 +25,14 @@ import { flowbiteExtendedRenderers } from '../src/lib/renderers';
 
 describe('renderers exports', () => {
   it('re-exports control and layout entries via flowbiteExtendedRenderers', () => {
-    expect(flowbiteExtendedRenderers).toHaveLength(15);
+    expect(flowbiteExtendedRenderers).toHaveLength(16);
     expect(flowbiteExtendedRenderers).toContain(linkRendererEntry);
     expect(flowbiteExtendedRenderers).toContain(markupLabelRendererEntry);
     expect(flowbiteExtendedRenderers).toContain(buttonRendererEntry);
     expect(flowbiteExtendedRenderers).toContain(colorControlRendererEntry);
     expect(flowbiteExtendedRenderers).toContain(cronControlRendererEntry);
     expect(flowbiteExtendedRenderers).toContain(durationControlRendererEntry);
+    expect(flowbiteExtendedRenderers).toContain(signatureControlRendererEntry);
     expect(flowbiteExtendedRenderers).toContain(fileControlRendererEntry);
     expect(flowbiteExtendedRenderers).toContain(monacoControlRendererEntry);
     expect(flowbiteExtendedRenderers).toContain(nullControlRendererEntry);

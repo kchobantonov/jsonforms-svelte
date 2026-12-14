@@ -9,7 +9,8 @@ import {
   nullControlRendererEntry,
   monacoControlRendererEntry,
   skeletonAgGridArrayRendererEntry,
-} from '../src/lib/controls';
+  signatureControlRendererEntry,
+} from '../src/lib';
 import {
   extendedLayoutRenderers,
   linkRendererEntry,
@@ -24,13 +25,14 @@ import { skeletonExtendedRenderers } from '../src/lib/renderers';
 
 describe('renderers exports', () => {
   it('re-exports control and layout entries via skeletonExtendedRenderers', () => {
-    expect(skeletonExtendedRenderers).toHaveLength(15);
+    expect(skeletonExtendedRenderers).toHaveLength(16);
     expect(skeletonExtendedRenderers).toContain(linkRendererEntry);
     expect(skeletonExtendedRenderers).toContain(markupLabelRendererEntry);
     expect(skeletonExtendedRenderers).toContain(buttonRendererEntry);
     expect(skeletonExtendedRenderers).toContain(colorControlRendererEntry);
     expect(skeletonExtendedRenderers).toContain(cronControlRendererEntry);
     expect(skeletonExtendedRenderers).toContain(durationControlRendererEntry);
+    expect(skeletonExtendedRenderers).toContain(signatureControlRendererEntry);
     expect(skeletonExtendedRenderers).toContain(fileControlRendererEntry);
     expect(skeletonExtendedRenderers).toContain(monacoControlRendererEntry);
     expect(skeletonExtendedRenderers).toContain(nullControlRendererEntry);

@@ -10,6 +10,7 @@ import {
   flowbiteAgGridArrayRendererEntry,
   monacoControlRendererEntry,
   nullControlRendererEntry,
+  signatureControlRendererEntry,
 } from '../../src/lib/controls';
 
 type TestJsonSchema = JsonSchema & {
@@ -144,6 +145,7 @@ describe('extended control entries', () => {
       buttonRendererEntry,
       colorControlRendererEntry,
       durationControlRendererEntry,
+      signatureControlRendererEntry,
       fileControlRendererEntry,
       monacoControlRendererEntry,
       nullControlRendererEntry,
