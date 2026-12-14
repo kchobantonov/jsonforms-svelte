@@ -1,5 +1,11 @@
 # @chobantonov/jsonforms-svelte
 
+## 2.2.0
+
+### Patch Changes
+
+- 392b96e: Update JSON Forms core to 3.9.0 and use the matching upstream examples in the demos.
+
 ## 2.1.0
 
 No changes in this release.
