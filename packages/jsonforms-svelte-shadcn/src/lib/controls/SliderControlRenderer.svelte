@@ -17,7 +17,16 @@
   const props: ControlProps = $props();
   const clearValue = determineClearValue(0);
   const binding = useShadcnControl(useJsonFormsControl(props));
-  const slider = useSliderControl(props, binding, clearValue);
+  const slider = useSliderControl(props, binding, clearValue, ({ step, minimum, maximum }) => {
+    // Bits UI uses the exponent as its precision and omits mantissa decimals.
+    const exponent = String(step).split('e-')[1];
+    if (exponent === undefined) return true;
+    const digits = Number(exponent);
+    return (
+      digits <= 100 &&
+      [step, minimum, maximum].every((value) => Number(value.toFixed(digits)) === value)
+    );
+  });
   const describedBy = $derived.by(() => {
     const authored = binding.shadcnProps('Slider')['aria-describedby'];
     return slider.describedBy(authored);
@@ -58,8 +67,8 @@
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) binding.handleBlur();
     }}
   >
-    {#if binding.control.schema.minimum !== undefined}
-      <span class="text-muted-foreground text-sm">{binding.control.schema.minimum}</span>
+    {#if slider.state.usable}
+      <span class="text-muted-foreground text-sm">{slider.state.minimum}</span>
     {/if}
     <Slider
       bind:ref={sliderRoot}
@@ -75,7 +84,8 @@
       aria-invalid={!!binding.control.errors || slider.state.invalid || !!slider.error}
       onValueChange={(value: number) => slider.change(value)}
       onkeydown={slider.activateSingleValue}
-      onpointerup={slider.activateSingleValue}
+      onpointerup={slider.confirmPosition}
+      onkeyup={slider.confirmPosition}
       onfocus={binding.handleFocus}
       onblur={binding.handleBlur}
     />
@@ -89,8 +99,8 @@
         >
       </Portal>
     {/if}
-    {#if binding.control.schema.maximum !== undefined}
-      <span class="text-muted-foreground text-sm">{binding.control.schema.maximum}</span>
+    {#if slider.state.usable}
+      <span class="text-muted-foreground text-sm">{slider.state.maximum}</span>
     {/if}
     {#if slider.canClear}<Button
         variant="ghost"

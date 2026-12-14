@@ -14,11 +14,14 @@ import { entry as monacoControlRendererEntry } from './MonacoControlRenderer.ent
 import { entry as nullControlRendererEntry } from './NullControlRenderer.entry';
 import { shadcnAgGridArrayRendererEntry } from '../ag-grid/index.js';
 
+import { entry as signatureControlRendererEntry } from './SignatureControlRenderer.entry';
+
 export const extendedControlRenderers = [
   cronControlRendererEntry,
   buttonRendererEntry,
   colorControlRendererEntry,
   durationControlRendererEntry,
+  signatureControlRendererEntry,
   fileControlRendererEntry,
   monacoControlRendererEntry,
   nullControlRendererEntry,

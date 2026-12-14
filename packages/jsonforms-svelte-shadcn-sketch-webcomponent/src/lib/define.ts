@@ -14,6 +14,8 @@ export function registerJsonFormsShadcnSketch(
     tagName,
     {
       styles: baseStyles + sketchStyles,
+      bundledFonts: sketchStyles,
+      fontNamespace: 'jsonforms-svelte-shadcn-sketch',
       attach: (node) => sketchElements(node)?.destroy,
     },
     options,

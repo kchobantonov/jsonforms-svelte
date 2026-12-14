@@ -3,7 +3,7 @@
   import {
     type JsonInput,
     createHostEventHandlers,
-    syncShadowStyles,
+    bindWebComponentStyles,
     hostThemeSelectors,
     hostThemeName,
     parseJson,
@@ -39,6 +39,8 @@
   let {
     hostElement,
     baseStyles,
+    fontNamespace,
+    bundledFonts,
     attach,
     mode = 'system',
     theme = 'slate',
@@ -48,14 +50,14 @@
   }: ShadcnHostProps & {
     hostElement: HTMLElement;
     baseStyles: string;
+    fontNamespace: string;
+    bundledFonts?: string;
     attach?: Attachment<HTMLDivElement>;
   } = $props();
 
   let rootElement: HTMLDivElement | null = null;
   let formContainer = $state<HTMLDivElement | null>(null);
 
-  const shadowBaseStyleId = 'jsonforms-svelte-shadcn-base-style';
-  const shadowCustomStyleId = 'jsonforms-svelte-shadcn-custom-style';
   setContext(PortalTargetContextSymbol, () => formContainer);
 
   const baseStylesWithHostThemes = $derived(hostThemeSelectors(baseStyles));
@@ -92,14 +94,16 @@
     hostElement.setAttribute('data-menu-accent', parsedDesignSystem.menuAccent);
   });
 
-  $effect(() =>
-    syncShadowStyles(
-      rootElement?.getRootNode(),
-      shadowBaseStyleId,
-      baseStylesWithHostThemes,
-      shadowCustomStyleId,
-      `${designSystemStyle}\n${customStyle?.trim() ?? ''}`.trim(),
-    ),
+  bindWebComponentStyles(
+    untrack(() => fontNamespace),
+    () => rootElement?.getRootNode(),
+    () => baseStylesWithHostThemes,
+    () => customStyle?.trim() ?? '',
+    {
+      styleNamespace: 'jsonforms-svelte-shadcn',
+      themeCss: () => designSystemStyle,
+      bundledFonts: untrack(() => bundledFonts),
+    },
   );
 </script>
 

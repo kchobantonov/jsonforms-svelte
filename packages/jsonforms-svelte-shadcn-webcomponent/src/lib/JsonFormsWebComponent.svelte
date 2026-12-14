@@ -34,6 +34,8 @@
 <ShadcnHost
   {hostElement}
   baseStyles={hostElement.skin.styles}
+  bundledFonts={hostElement.skin.bundledFonts}
+  fontNamespace={hostElement.skin.fontNamespace ?? 'jsonforms-svelte-shadcn'}
   attach={hostElement.skin.attach}
   {data}
   {schema}

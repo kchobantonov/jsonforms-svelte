@@ -78,3 +78,4 @@ export { ensureMonacoWorkers } from './monaco/monacoWorkers';
 export { default as LazyGrid } from './ag-grid/LazyGrid.svelte';
 
 export { buildEnvironment } from './presentation/celEnvironment';
+export { default as SignatureControl } from './signature/SignatureControl.svelte';

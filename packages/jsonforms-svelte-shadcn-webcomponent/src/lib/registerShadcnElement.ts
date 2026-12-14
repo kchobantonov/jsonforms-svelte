@@ -4,6 +4,8 @@ import ShadcnComponent from './JsonFormsWebComponent.svelte';
 
 export interface ShadcnElementSkin {
   styles: string;
+  bundledFonts?: string;
+  fontNamespace?: string;
   attach?: Attachment<HTMLDivElement>;
 }
 

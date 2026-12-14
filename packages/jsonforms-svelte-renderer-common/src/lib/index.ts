@@ -93,6 +93,7 @@ export {
 export * from './controls/urlPolicy';
 
 export * from './core/webComponentHost';
+export { bindWebComponentStyles } from './core/webComponentStyleBinding.svelte';
 export * from './core/components.ts';
 export * from './core/dataPath';
 export * from './core/detail';

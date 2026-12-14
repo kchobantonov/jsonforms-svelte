@@ -1,43 +1,84 @@
 import type { JsonSchema } from '@jsonforms/core';
-import { numericBounds, parseNumericInput } from './numeric';
+import { numericBounds, type NumericBound } from './numeric';
 
-/** Exact decimal arithmetic for the slider's zero-based multipleOf grid. */
 function decimal(value: number) {
   const [mantissa, exponent = '0'] = String(value).split('e');
   const [whole, fraction = ''] = mantissa.split('.');
   const scale = fraction.length - Number(exponent);
   return {
-    numerator: BigInt(whole + fraction) * (scale < 0 ? 10n ** BigInt(-scale) : 1n),
-    denominator: scale > 0 ? 10n ** BigInt(scale) : 1n,
+    coefficient: BigInt(whole + fraction) * (scale < 0 ? 10n ** BigInt(-scale) : 1n),
     scale: Math.max(0, scale),
   };
 }
+
 function floor(n: bigint, d: bigint) {
-  return n / d - (n < 0 && n % d !== 0n ? 1n : 0n);
+  return n / d - (n < 0n && n % d !== 0n ? 1n : 0n);
 }
+
 function gcd(a: bigint, b: bigint): bigint {
   return b === 0n ? a : gcd(b, a % b);
 }
 
-export function sliderState(schema: JsonSchema, data: unknown) {
-  const bounds = numericBounds(schema);
-  const lower = bounds.minimum ?? { value: 0, exclusive: false };
-  const upper = bounds.maximum ?? { value: 100, exclusive: false };
-  const authoredStep = schema.multipleOf ?? 1;
-  const invalidStep = !Number.isFinite(authoredStep) || authoredStep <= 0;
-  let increment = decimal(invalidStep ? 1 : authoredStep);
-  if (schema.type === 'integer') {
-    increment = {
-      numerator: increment.numerator / gcd(increment.numerator, increment.denominator),
-      denominator: 1n,
-      scale: 0,
-    };
-  }
+// A float just inside an open endpoint keeps even a sub-unit interval usable.
+function adjacentFloat(value: number, direction: 1 | -1) {
+  if (value === 0) return direction * Number.MIN_VALUE;
+  const bits = new DataView(new ArrayBuffer(8));
+  bits.setFloat64(0, value);
+  const increment = value > 0 ? direction : -direction;
+  bits.setBigUint64(0, bits.getBigUint64(0) + BigInt(increment));
+  return bits.getFloat64(0);
+}
+
+const isNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+
+function continuousState(lower: NumericBound, upper: NumericBound, candidate: number | undefined) {
+  const minimum = lower.exclusive ? adjacentFloat(lower.value, 1) : lower.value;
+  const maximum = upper.exclusive ? adjacentFloat(upper.value, -1) : upper.value;
+  const span = maximum - minimum;
+  const usable =
+    minimum <= maximum &&
+    Math.max(Math.abs(minimum), Math.abs(maximum), span) <= Number.MAX_SAFE_INTEGER;
+  const finerStep =
+    lower.exclusive ||
+    upper.exclusive ||
+    (usable && decimal(maximum).scale > decimal(minimum).scale);
+  // Some native widgets snap End to the increment, even at the upper bound.
+  // Give a sub-unit closed interval an increment that reaches both ends.
+  const step =
+    finerStep && span > 0 ? Math.min(1, span / 100 || span) : span > 0 ? Math.min(1, span) : 1;
+  const accepts = (value: unknown): value is number =>
+    usable && isNumber(value) && value >= minimum && value <= maximum;
+  return {
+    minimum,
+    maximum,
+    step,
+    usable,
+    precisionLimited: !usable && minimum <= maximum,
+    position: Math.min(maximum, Math.max(minimum, candidate ?? minimum)),
+    accepts,
+  };
+}
+
+function gridState(
+  authoredStep: number,
+  integer: boolean,
+  lower: NumericBound,
+  upper: NumericBound,
+  candidate: number | undefined,
+) {
+  const validStep = isNumber(authoredStep) && authoredStep > 0;
+  const increment = decimal(validStep ? authoredStep : 1);
+  const scale = integer ? 0 : increment.scale;
+  const stride = integer
+    ? increment.coefficient / gcd(increment.coefficient, 10n ** BigInt(increment.scale))
+    : increment.coefficient;
+  const units = 10n ** BigInt(scale);
   const quotient = (value: number) => {
     const input = decimal(value);
     return {
-      numerator: input.numerator * increment.denominator,
-      denominator: input.denominator * increment.numerator,
+      numerator: input.coefficient * units,
+      denominator: stride * 10n ** BigInt(input.scale),
     };
   };
   const minRatio = quotient(lower.value);
@@ -48,36 +89,69 @@ export function sliderState(schema: JsonSchema, data: unknown) {
   const last =
     floor(maxRatio.numerator, maxRatio.denominator) -
     (upper.exclusive && maxRatio.numerator % maxRatio.denominator === 0n ? 1n : 0n);
-  const at = (index: bigint) => Number(`${index * increment.numerator}e-${increment.scale}`);
+  const at = (index: bigint) => Number(`${index * stride}e-${scale}`);
   const minimum = at(first);
   const maximum = at(last);
-  const step = at(1n);
-  const usable =
-    !invalidStep &&
-    first <= last &&
-    (minimum === maximum || (minimum + step > minimum && maximum - step < maximum)) &&
-    [minimum, maximum, step].every((value) => parseNumericInput(String(value)).kind === 'value');
+  const abs = (value: bigint) => (value < 0n ? -value : value);
+  const largest = abs(first) > abs(last) ? abs(first) * stride : abs(last) * stride;
+  const safeInteger = BigInt(Number.MAX_SAFE_INTEGER);
+  // Bound the whole decimal grid, including its interior, before the widget
+  // tries to round any of its positions.
+  const representable =
+    scale === 0
+      ? largest <= safeInteger && (last - first) * stride <= safeInteger
+      : scale <= 100 && largest < 10n ** 15n;
+  // A singleton only needs to round-trip its one position. The widget adapter
+  // commits that position explicitly.
+  const singleRatio = first === last && isNumber(minimum) ? quotient(minimum) : undefined;
+  const exactSingle =
+    singleRatio !== undefined &&
+    (!Number.isInteger(minimum) || Number.isSafeInteger(minimum)) &&
+    singleRatio.numerator === first * singleRatio.denominator;
+  const usable = validStep && first <= last && (first === last ? exactSingle : representable);
   const accepts = (value: unknown): value is number => {
-    if (!usable || typeof value !== 'number' || !Number.isFinite(value)) return false;
+    if (!usable || !isNumber(value) || value < minimum || value > maximum) return false;
     const ratio = quotient(value);
-    return ratio.numerator % ratio.denominator === 0n && value >= minimum && value <= maximum;
+    return ratio.numerator % ratio.denominator === 0n;
   };
-  const fallback =
-    typeof schema.default === 'number' && Number.isFinite(schema.default)
-      ? schema.default
-      : minimum;
-  const candidate = typeof data === 'number' && Number.isFinite(data) ? data : fallback;
-  const ratio = quotient(Number.isFinite(candidate) ? candidate : 0);
-  const rounded = floor(ratio.numerator * 2n + ratio.denominator, ratio.denominator * 2n);
-  const position = usable ? at(rounded < first ? first : rounded > last ? last : rounded) : 0;
+
+  let position = minimum;
+  if (usable && candidate !== undefined) {
+    const ratio = quotient(candidate);
+    const nearest = floor(2n * ratio.numerator + ratio.denominator, 2n * ratio.denominator);
+    position = at(nearest < first ? first : nearest > last ? last : nearest);
+  }
   return {
-    minimum: usable ? minimum : 0,
-    maximum: usable ? maximum : 1,
-    step: usable ? step : 1,
+    minimum,
+    maximum,
+    step: first === last ? 1 : at(1n),
     position,
     usable,
-    missing: data === undefined,
-    invalid: data !== undefined && !accepts(data),
+    precisionLimited: validStep && first <= last && !usable,
     accepts,
+  };
+}
+
+export function sliderState(schema: JsonSchema, data: unknown) {
+  const bounds = numericBounds(schema);
+  const lower = bounds.minimum ?? { value: 0, exclusive: false };
+  const upper = bounds.maximum ?? { value: 100, exclusive: false };
+  const candidate = isNumber(data) ? data : isNumber(schema.default) ? schema.default : undefined;
+  const integer = schema.type === 'integer';
+  const state =
+    !integer && schema.multipleOf === undefined
+      ? continuousState(lower, upper, candidate)
+      : gridState(schema.multipleOf ?? 1, integer, lower, upper, candidate);
+  return {
+    minimum: state.usable ? state.minimum : 0,
+    maximum: state.usable ? state.maximum : 1,
+    step: state.usable ? state.step : 1,
+    position: state.usable ? state.position : 0,
+    usable: state.usable,
+    precisionLimited: state.precisionLimited,
+    singleValue: state.usable && state.minimum === state.maximum,
+    missing: data === undefined,
+    invalid: data !== undefined && !state.accepts(data),
+    accepts: state.accepts,
   };
 }

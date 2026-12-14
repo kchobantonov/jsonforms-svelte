@@ -120,18 +120,139 @@ it('clears a primitive slider cell without deleting an array slot', async () => 
   await vi.waitFor(() => expect(onchange.mock.lastCall?.[0].data.value).toEqual([0, 4]));
 });
 
-it('allows an explicit keyboard choice when only one value fits the grid', async () => {
+it.each([
+  { value: undefined, action: 'keyboard' },
+  { value: 0.15, action: 'pointer' },
+])(
+  'confirms the displayed position from $value with $action without moving',
+  async ({ value, action }) => {
+    const { onchange } = await mountControl({
+      renderers: skeletonRenderers,
+      propertySchema: {
+        type: 'number',
+        title: 'Amount',
+        minimum: 0.2,
+        maximum: 1,
+        multipleOf: 0.1,
+        default: 0.2,
+      },
+      value,
+      options: { slider: true },
+    });
+    const thumb = page.getByRole('slider', { name: 'Amount' });
+    expect(onchange.mock.lastCall?.[0].data.value).toBe(value);
+    if (action === 'keyboard') {
+      (thumb.element() as HTMLElement).focus();
+      await userEvent.keyboard('{Home}');
+    } else {
+      await thumb.click();
+    }
+    await vi.waitFor(() => expect(onchange.mock.lastCall?.[0].data.value).toBe(0.2));
+  },
+);
+
+it('keeps keyboard movement on an exact scientific-notation grid', async () => {
   const { onchange } = await mountControl({
     renderers: skeletonRenderers,
-    propertySchema: { ...schema, maximum: 2 },
+    propertySchema: {
+      type: 'number',
+      title: 'Amount',
+      minimum: 0,
+      maximum: 1e-6,
+      multipleOf: 2e-7,
+      default: 2e-7,
+    },
+    value: 2e-7,
     options: { slider: true },
   });
-  const thumb = page.getByRole('slider', { name: 'Amount', exact: true });
-  await expect.element(thumb).toHaveAttribute('aria-valuetext', 'Not set');
+  const thumb = page.getByRole('slider', { name: 'Amount' });
   (thumb.element() as HTMLElement).focus();
   await userEvent.keyboard('{ArrowRight}');
-  await vi.waitFor(() => expect(onchange.mock.lastCall?.[0].data.value).toBe(2));
+  await vi.waitFor(() => expect(onchange.mock.lastCall?.[0].data.value).toBe(4e-7));
 });
+
+it('keeps a narrow fractional range editable and reaches both endpoints', async () => {
+  const { onchange } = await mountControl({
+    renderers: skeletonRenderers,
+    propertySchema: { type: 'number', title: 'Amount', minimum: 0.1, maximum: 0.9, default: 0.1 },
+    value: 0.1,
+    options: { slider: true },
+  });
+  const thumb = page.getByRole('slider', { name: 'Amount' });
+  (thumb.element() as HTMLElement).focus();
+  await userEvent.keyboard('{End}');
+  await vi.waitFor(() => expect(onchange.mock.lastCall?.[0].data.value).toBe(0.9));
+  await userEvent.keyboard('{Home}');
+  await vi.waitFor(() => expect(onchange.mock.lastCall?.[0].data.value).toBe(0.1));
+});
+
+it('edits a short open interval without submitting either excluded endpoint', async () => {
+  const { onchange } = await mountControl({
+    renderers: skeletonRenderers,
+    propertySchema: {
+      type: 'number',
+      title: 'Amount',
+      minimum: 0.1,
+      maximum: 0.9,
+      exclusiveMinimum: 0.1,
+      exclusiveMaximum: 0.9,
+      default: 0.5,
+    },
+    value: 0.5,
+    options: { slider: true },
+  });
+  const thumb = page.getByRole('slider', { name: 'Amount' });
+  (thumb.element() as HTMLElement).focus();
+  await userEvent.keyboard('{ArrowRight}');
+  await vi.waitFor(() => expect(onchange.mock.lastCall?.[0].data.value).toBeGreaterThan(0.5));
+  expect(onchange.mock.lastCall?.[0].data.value).toBeLessThan(0.9);
+});
+
+it('shows a precision diagnostic without offering the unrepresentable grid', async () => {
+  const { onchange } = await mountControl({
+    renderers: skeletonRenderers,
+    propertySchema: {
+      type: 'number',
+      title: 'Amount',
+      minimum: 0,
+      maximum: 600000000000,
+      multipleOf: 0.0003,
+      default: 0,
+    },
+    value: 567355943585.8864,
+    options: { slider: true },
+  });
+  const alert = page.getByRole('alert');
+  await expect.element(alert).toBeVisible();
+  expect(alert.element().textContent).toContain(
+    'This range cannot be represented accurately by the slider',
+  );
+  const thumb = page.getByRole('slider', { name: 'Amount' });
+  await expect.element(thumb).toBeDisabled();
+  expect(onchange.mock.lastCall?.[0].data.value).toBe(567355943585.8864);
+});
+
+it.each(['keyboard', 'pointer'])(
+  'allows a %s choice when only one value fits the grid',
+  async (method) => {
+    const { onchange } = await mountControl({
+      renderers: skeletonRenderers,
+      propertySchema: { ...schema, maximum: 2 },
+      value: method === 'pointer' ? 1 : undefined,
+      options: { slider: true },
+    });
+    const thumb = page.getByRole('slider', { name: 'Amount', exact: true });
+    if (method === 'keyboard') {
+      await expect.element(thumb).toHaveAttribute('aria-valuetext', 'Not set');
+      (thumb.element() as HTMLElement).focus();
+      await userEvent.keyboard('{ArrowRight}');
+    } else {
+      await expect.element(thumb).toHaveAttribute('aria-valuetext', 'Stored value: 1');
+      await thumb.click();
+    }
+    await vi.waitFor(() => expect(onchange.mock.lastCall?.[0].data.value).toBe(2));
+  },
+);
 
 it('measures and focuses the native thumb inside a shadow root', async () => {
   const host = document.createElement('div');

@@ -13,7 +13,7 @@
   } from '@chobantonov/jsonforms-svelte-flowbite';
   import {
     createHostEventHandlers,
-    syncShadowStyles,
+    bindWebComponentStyles,
     parseMode,
   } from '@chobantonov/jsonforms-svelte-renderer-common';
   import { HostForm, type HostFormProps } from '@chobantonov/jsonforms-svelte-extended';
@@ -56,8 +56,6 @@
   let formContainer: HTMLDivElement | null = null;
   const hostElement = $host();
   const prefersDark = new MediaQuery('(prefers-color-scheme: dark)', false);
-  const baseStyleId = 'jsonforms-svelte-flowbite-base-style';
-  const customStyleId = 'jsonforms-svelte-flowbite-custom-style';
 
   const events = createHostEventHandlers(hostElement, () => {
     const root = rootElement?.getRootNode();
@@ -77,14 +75,11 @@
     }
   });
 
-  $effect(() =>
-    syncShadowStyles(
-      rootElement?.getRootNode(),
-      baseStyleId,
-      baseStyles,
-      customStyleId,
-      customStyle?.trim() ?? '',
-    ),
+  bindWebComponentStyles(
+    'jsonforms-svelte-flowbite',
+    () => rootElement?.getRootNode(),
+    () => baseStyles,
+    () => customStyle?.trim() ?? '',
   );
 
   $effect(() => {

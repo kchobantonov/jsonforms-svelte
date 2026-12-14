@@ -43,6 +43,41 @@ it('renders the same editable form with stable Rough.js outlines in light and da
   );
 });
 
+it('keeps the signature frame dashed at rest and highlights it during signing', async () => {
+  element = document.createElement('jsonforms-svelte-shadcn-sketch');
+  Object.assign(element, {
+    mode: 'light',
+    schema: { type: 'object', properties: { signature: { type: 'string' } } },
+    uischema: {
+      type: 'Control',
+      scope: '#/properties/signature',
+      options: { format: 'signature' },
+    },
+    data: {},
+  });
+  document.body.append(element);
+  const root = element.shadowRoot!;
+  const frame = await vi.waitFor(() => {
+    const node = root.querySelector<HTMLElement>('[data-signature-frame][data-sketch-outline]');
+    expect(node).not.toBeNull();
+    return node!;
+  });
+  const overlay = frame.querySelector<SVGSVGElement>(':scope > svg[data-sketch-overlay]')!;
+  const stroke = () => getComputedStyle(overlay.querySelector('path')!);
+  expect(stroke().strokeDasharray).toBe('5px, 4px');
+  expect(stroke().strokeWidth).toBe('1px');
+  expect(getComputedStyle(overlay).pointerEvents).toBe('none');
+  const lightStroke = stroke().stroke;
+  Object.assign(element, { mode: 'dark' });
+  await vi.waitFor(() => expect(stroke().stroke).not.toBe(lightStroke));
+  frame.querySelector<HTMLButtonElement>('[data-signature-action="start"]')!.click();
+  await vi.waitFor(() => expect(stroke().strokeDasharray).toBe('none'));
+  expect(stroke().strokeWidth).toBe('2px');
+  expect(frame.querySelector('canvas')).not.toBeNull();
+  root.querySelector<HTMLButtonElement>('[data-signature-action="cancel"]')!.click();
+  await vi.waitFor(() => expect(stroke().strokeDasharray).toBe('5px, 4px'));
+});
+
 it('keeps a hidden clear button outline hidden with its button', async () => {
   element = document.createElement('jsonforms-svelte-shadcn-sketch');
   Object.assign(element, {

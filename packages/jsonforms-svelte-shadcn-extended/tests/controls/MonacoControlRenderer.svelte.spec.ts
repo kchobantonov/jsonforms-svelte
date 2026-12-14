@@ -1,3 +1,5 @@
+import contentExampleSchema from '@chobantonov/jsonforms-extended-spec/examples/code-editor/schema.json';
+import contentExampleData from '@chobantonov/jsonforms-extended-spec/examples/code-editor/data.json';
 import {
   JsonForms,
   type JsonFormsValidityEvent,
@@ -538,4 +540,81 @@ it('uses JSON conversion only while the data-bound language is JSON', async () =
   await vi.waitFor(() => expect(model()?.getValue()).toBe(JSON.stringify(code)));
   await vi.waitFor(() => expect(validity.mock.lastCall?.[0].additionalErrors).toEqual([]));
   expect(onchange.mock.lastCall?.[0].data).toEqual({ selection: 'json', code });
+});
+
+it('validates embedded JSON using each model’s referenced content schema', async () => {
+  const { monaco } =
+    await import('../../../jsonforms-svelte-extended/src/lib/monaco/monaco-api.js');
+  const defaults = monaco.json.jsonDefaults;
+  const control = {
+    type: 'Control',
+    scope: '#/properties/configuration',
+    options: { format: 'code' },
+  };
+  const renderers = [...shadcnRenderers, ...shadcnExtendedRenderers];
+  const firstChange = vi.fn();
+  const invalid = '{"host":"dev","port":70000}';
+  const secondValue = '{"host":"backup","port":70000}';
+  const secondSchema = structuredClone(contentExampleSchema);
+  secondSchema.definitions.serverConfiguration.properties.port.maximum = 80000;
+  const first = await render(JsonForms, {
+    props: {
+      schema: contentExampleSchema,
+      uischema: control,
+      data: { configuration: contentExampleData.configuration },
+      renderers,
+      onchange: firstChange,
+    },
+  });
+  const second = await render(JsonForms, {
+    props: {
+      schema: secondSchema,
+      uischema: control,
+      data: { configuration: secondValue },
+      renderers,
+    },
+  });
+  const modelWith = (value: string) =>
+    monaco.editor.getModels().find((model) => model.getValue() === value);
+  await vi.waitFor(
+    () => expect(modelWith(contentExampleData.configuration)?.getLanguageId()).toBe('json'),
+    { timeout: 10000 },
+  );
+  await vi.waitFor(() => expect(modelWith(secondValue)?.getLanguageId()).toBe('json'));
+  const secondModel = modelWith(secondValue)!;
+  modelWith(contentExampleData.configuration)!.setValue(invalid);
+  await vi.waitFor(
+    () => {
+      expect(firstChange.mock.lastCall?.[0].data.configuration).toBe(invalid);
+      expect(firstChange.mock.lastCall?.[0].errors).toEqual([]);
+      expect(
+        monaco.editor
+          .getModelMarkers({ resource: modelWith(invalid)!.uri })
+          .some(({ message }) => message.includes('65535')),
+      ).toBe(true);
+    },
+    { timeout: 10000 },
+  );
+  expect(monaco.editor.getModelMarkers({ resource: secondModel.uri })).toEqual([]);
+
+  const incomplete = '{"port":';
+  modelWith(invalid)!.setValue(incomplete);
+  await vi.waitFor(() =>
+    expect(firstChange.mock.lastCall?.[0].data.configuration).toBe(incomplete),
+  );
+  const firstUri = modelWith(incomplete)!.uri.toString();
+  await first.unmount();
+  expect(
+    defaults.diagnosticsOptions.schemas?.some((entry) => entry.fileMatch?.includes(firstUri)),
+  ).toBe(false);
+  expect(secondModel.isDisposed()).toBe(false);
+  expect(
+    defaults.diagnosticsOptions.schemas?.some((entry) =>
+      entry.fileMatch?.includes(secondModel.uri.toString()),
+    ),
+  ).toBe(true);
+  await second.rerender({
+    uischema: { ...control, options: { format: 'code', language: 'plaintext' } },
+  });
+  await vi.waitFor(() => expect(modelWith(secondValue)?.getLanguageId()).toBe('plaintext'));
 });

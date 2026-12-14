@@ -1,3 +1,4 @@
+import { testWebComponentFontImports, testWebComponentFonts } from './helpers/web-component-fonts';
 import { checkCustomRegistration } from './helpers/custom-registration';
 import type { JsonFormsFlowbiteElement } from '../packages/jsonforms-svelte-flowbite-webcomponent/types/index';
 import assert from 'node:assert/strict';
@@ -146,6 +147,16 @@ test(`${standalone ? 'standalone' : 'packed'} Web Component imports and behavior
         });
         document.body.append(form);
       }, style);
+      await testWebComponentFonts(page, `jsonforms-svelte-${style}`);
+      if (style === 'flowbite') await testWebComponentFontImports(browser);
+      if (style === 'shadcn-sketch') {
+        const bundledFont = await page.evaluate(async () => {
+          const css = document.getElementById('jsonforms-svelte-shadcn-sketch-fonts')?.textContent;
+          const faces = await document.fonts.load('16px "Patrick Hand"', 'Ada');
+          return css?.includes('Patrick Hand') && faces.some((face) => face.status === 'loaded');
+        });
+        assert.equal(bundledFont, true, 'Sketch registers and loads its bundled Patrick Hand face');
+      }
       const input = page.getByRole('textbox');
       await input.waitFor();
       assert.equal(await input.inputValue(), 'Ada');

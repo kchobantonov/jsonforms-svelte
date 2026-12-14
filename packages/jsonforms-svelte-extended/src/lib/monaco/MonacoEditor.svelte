@@ -99,7 +99,8 @@
     appearance?: string;
     locale?: string;
     translator?: Translator;
-    schema?: JsonSchema;
+    schema?: JsonSchema | boolean;
+    embeddedSchema?: boolean;
     rootSchema?: JsonSchema;
     validateJsonSchema?: boolean;
     disabled?: boolean;
@@ -136,6 +137,7 @@
     locale,
     translator,
     schema,
+    embeddedSchema = false,
     rootSchema,
     validateJsonSchema = false,
     disabled = false,
@@ -333,11 +335,16 @@
 
   const syncSchemaRegistration = () => {
     const active = validateJsonSchema && language === 'json' && schema !== undefined;
-    const key = active ? JSON.stringify([schema, rootSchema ?? schema]) : undefined;
+    const key = active ? JSON.stringify([embeddedSchema, schema, rootSchema ?? schema]) : undefined;
     if (!schemaRegistration || key === registeredSchemaKey) return;
     registeredSchemaKey = key;
-    if (active) schemaRegistration.update(schema!, rootSchema ?? schema!);
-    else schemaRegistration.clear();
+    if (active) {
+      schemaRegistration.update(
+        schema,
+        rootSchema ?? (typeof schema === 'object' ? schema : {}),
+        embeddedSchema,
+      );
+    } else schemaRegistration.clear();
   };
   $effect(syncSchemaRegistration);
 
@@ -347,7 +354,7 @@
     const nextValue = value;
     const nextLanguage = language;
     const nextSubject = subject;
-    const nextSchemaKey = JSON.stringify([validateJsonSchema, schema, rootSchema]);
+    const nextSchemaKey = JSON.stringify([validateJsonSchema, embeddedSchema, schema, rootSchema]);
     if (!editor || !monaco) return;
     const previous = editor.getModel();
     if (
@@ -453,7 +460,7 @@
     });
   };
   const diagnosticsConfiguration = $derived(
-    JSON.stringify([language, schema, rootSchema, validateDiagnostics]),
+    JSON.stringify([language, embeddedSchema, schema, rootSchema, validateDiagnostics]),
   );
   $effect(() => {
     void value;
@@ -510,7 +517,7 @@
             '.native-edit-context[role="textbox"], textarea.inputarea',
           ) ?? null;
       modelSubject = subject;
-      modelSchemaKey = JSON.stringify([validateJsonSchema, schema, rootSchema]);
+      modelSchemaKey = JSON.stringify([validateJsonSchema, embeddedSchema, schema, rootSchema]);
       schemaRegistration = createMonacoSchemaRegistration(
         monaco.json.jsonDefaults,
         editor.getModel()!.uri.toString(),

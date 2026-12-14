@@ -52,7 +52,8 @@
       disabled: !slider.enabled,
       invalid: !!binding.control.errors || slider.state.invalid || !!slider.error,
       onkeydowncapture: slider.activateSingleValue,
-      onpointerup: slider.activateSingleValue,
+      onpointerup: slider.confirmPosition,
+      onkeyup: slider.confirmPosition,
       readOnly: binding.control.readonly,
       value: [slider.state.position],
       step: slider.state.step,
@@ -85,8 +86,8 @@
   errors={[binding.controlWrapper.errors, slider.error].filter(Boolean).join('\n')}
 >
   <div bind:this={sliderContainer} class="group/slider flex flex-row items-center gap-2">
-    {#if binding.control.schema.minimum !== undefined}
-      <p class="text-sm">{binding.control.schema.minimum}</p>
+    {#if slider.state.usable}
+      <p class="text-sm">{slider.state.minimum}</p>
     {/if}
     <!-- Zag measures the thumb on mount; resolve the containing shadow root first. -->
     {#if sliderContainer}
@@ -150,8 +151,8 @@
         </Slider.Control>
       </Slider>
     {/if}
-    {#if binding.control.schema.maximum !== undefined}
-      <p class="text-sm">{binding.control.schema.maximum}</p>
+    {#if slider.state.usable}
+      <p class="text-sm">{slider.state.maximum}</p>
     {/if}
     {#if slider.canClear}<button
         type="button"

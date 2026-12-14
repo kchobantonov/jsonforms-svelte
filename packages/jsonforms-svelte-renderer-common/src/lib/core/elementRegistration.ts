@@ -43,6 +43,10 @@ export function registerHostElement(
       }
     }
 
+    adoptedCallback() {
+      this.dispatchEvent(new Event('jsonforms:document-change'));
+    }
+
     override attributeChangedCallback(name: string, oldValue: string | null, value: string | null) {
       const entry = entries.find(([key]) => key.toLowerCase() === name);
       if (value === null && entry) {

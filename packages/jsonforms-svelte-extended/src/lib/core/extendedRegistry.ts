@@ -20,6 +20,19 @@ export const extendedControlTesters = {
   cron: stringFormat('cron'),
   duration: stringFormat('duration'),
   file: fileControlTester,
+  signature: rankWith(
+    4,
+    and(
+      isStringControl,
+      optionIs('format', 'signature'),
+      schemaMatches(
+        (schema) =>
+          (schema as { contentEncoding?: unknown }).contentEncoding === undefined &&
+          schema.format !== 'byte' &&
+          schema.format !== 'binary',
+      ),
+    ),
+  ),
   null: rankWith(
     2,
     and(

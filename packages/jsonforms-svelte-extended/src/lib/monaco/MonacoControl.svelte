@@ -12,6 +12,8 @@
   import { useMonacoDraft } from './monacoDraft.svelte';
   import {
     resolveMonacoLanguage,
+    isJsonContentString,
+    getJsonContentSchema,
     resolveMonacoOptions,
     resolveMonacoAppliedOptions,
     resolveMonacoDimension,
@@ -55,8 +57,16 @@
     ),
   );
   const initialMonacoFocus = untrack(() => editorOptions.focus === true);
-  const language = $derived(resolveMonacoLanguage(editorOptions, jsonforms.core?.data));
-  const convertJson = $derived(language === 'json' && editorOptions.convertJson === true);
+  const fieldSchema = $derived(binding.control.schema);
+  const language = $derived(
+    resolveMonacoLanguage(editorOptions, jsonforms.core?.data, fieldSchema),
+  );
+  const convertJson = $derived(
+    language === 'json' && editorOptions.convertJson === true && !isJsonContentString(fieldSchema),
+  );
+  const contentSchema = $derived(
+    language === 'json' ? getJsonContentSchema(fieldSchema) : undefined,
+  );
   const monacoOptions = $derived(resolveMonacoOptions(editorOptions));
   const draft = useMonacoDraft({
     get value() {
@@ -134,9 +144,11 @@
       : typeof editorOptions.mode === 'string'
         ? editorOptions.mode
         : undefined}
-    schema={binding.control.schema}
+    schema={contentSchema ?? fieldSchema}
     rootSchema={jsonforms.core?.schema}
-    validateJsonSchema={convertJson && editorOptions.validateJsonSchema !== false}
+    embeddedSchema={contentSchema !== undefined}
+    validateJsonSchema={contentSchema !== undefined ||
+      (convertJson && editorOptions.validateJsonSchema !== false)}
     disabled={!binding.control.enabled}
     invalid={draft.invalid || !!binding.control.errors}
     required={binding.control.required}

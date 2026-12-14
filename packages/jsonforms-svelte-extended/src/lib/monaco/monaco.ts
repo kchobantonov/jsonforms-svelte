@@ -11,6 +11,7 @@ import {
   or,
   rankWith,
   uiTypeIs,
+  type JsonSchema,
   type Tester,
   type RankedTester,
 } from '@jsonforms/core';
@@ -90,16 +91,48 @@ export function resolveMonacoAppliedOptions(
   };
 }
 
+type ContentAnnotatedSchema = JsonSchema & {
+  contentMediaType?: unknown;
+  contentEncoding?: unknown;
+  contentSchema?: unknown;
+};
+
+export function isJsonContentString(schema: ContentAnnotatedSchema | undefined): boolean {
+  return (
+    schema?.type === 'string' &&
+    schema.contentMediaType === 'application/json' &&
+    schema.contentEncoding === undefined
+  );
+}
+
+export function getJsonContentSchema(
+  schema: ContentAnnotatedSchema | undefined,
+): JsonSchema | boolean | undefined {
+  if (!isJsonContentString(schema)) return undefined;
+  const content = schema?.contentSchema;
+  return typeof content === 'boolean' ||
+    (content !== null && typeof content === 'object' && !Array.isArray(content))
+    ? (content as JsonSchema | boolean)
+    : undefined;
+}
+
 export const resolveMonacoLanguage = (
   options: Record<string, unknown> | undefined,
   rootData: unknown,
+  schema?: JsonSchema,
 ): string => {
   const path = options?.[':language'];
   if (typeof path === 'string') {
     const resolved = Resolve.data(rootData, path);
     if (typeof resolved === 'string' && resolved) return resolved;
   }
-  return typeof options?.language === 'string' && options.language ? options.language : 'plaintext';
+  if (typeof options?.language === 'string' && options.language) return options.language;
+  return options?.format === 'code' &&
+    options.language === undefined &&
+    options[':language'] === undefined &&
+    isJsonContentString(schema)
+    ? 'json'
+    : 'plaintext';
 };
 
 export const toMonacoEditorValue = (

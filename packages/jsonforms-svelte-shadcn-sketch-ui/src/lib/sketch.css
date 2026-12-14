@@ -238,6 +238,24 @@
   box-shadow: none !important;
 }
 
+:where([data-signature-frame] > svg[data-sketch-overlay] > path) {
+  stroke: var(--color-border, GrayText);
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+
+:where(
+  [data-signature-control][data-invalid] [data-signature-frame] > svg[data-sketch-overlay] > path,
+  [data-signature-frame][data-active] > svg[data-sketch-overlay] > path
+) {
+  stroke: var(--frame-accent);
+}
+
+:where([data-signature-frame][data-active] > svg[data-sketch-overlay] > path) {
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+
 /* Keep handwritten type and paper surfaces when the demo's design-system controls are present. */
 body,
 :host,

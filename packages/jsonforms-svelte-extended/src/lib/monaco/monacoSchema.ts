@@ -200,6 +200,31 @@ const rebaseLocalReferences = (
   );
 };
 
+/** Find the authored subschema using identity. This keeps its enclosing $id
+ * and local reference base when the widget edits a string's contents. */
+function schemaLocation(root: unknown, target: object, pointer = ''): string | undefined {
+  if (root === target) return pointer;
+  if (!root || typeof root !== 'object') return undefined;
+  for (const [key, child] of Object.entries(root)) {
+    const at = pointerChild(pointer, key);
+    if (schemaMaps.has(key) && child && typeof child === 'object') {
+      for (const [name, entry] of Object.entries(child)) {
+        const location = schemaLocation(entry, target, pointerChild(at, name));
+        if (location !== undefined) return location;
+      }
+    } else if (schemaChildren.has(key)) {
+      const candidates = Array.isArray(child)
+        ? child.map((entry, index) =>
+            schemaLocation(entry, target, pointerChild(at, String(index))),
+          )
+        : [schemaLocation(child, target, at)];
+      const location = candidates.find((candidate) => candidate !== undefined);
+      if (location !== undefined) return location;
+    }
+  }
+  return undefined;
+}
+
 /** Own only these two registrations; never replace another editor's schemas or host policy. */
 export function createMonacoSchemaRegistration(defaults: Defaults, modelUri: string) {
   const rootUri = `${modelUri}.jsonforms-root-schema.json`;
@@ -207,10 +232,12 @@ export function createMonacoSchemaRegistration(defaults: Defaults, modelUri: str
   const owned = (entry: Registration) => entry.uri === rootUri || entry.uri === sectionUri;
   let registered = false;
   return {
-    update(schema: JsonSchema, rootSchema: JsonSchema) {
+    update(schema: JsonSchema | boolean, rootSchema: JsonSchema, embedded = false) {
+      const location =
+        embedded && typeof schema === 'object' ? schemaLocation(rootSchema, schema) : undefined;
       // Monaco sends these to a Worker. Nested Svelte proxies cannot be cloned
       // by postMessage, so take a plain JSON Schema snapshot at this boundary.
-      const plainSchema = JSON.parse(JSON.stringify(schema)) as JsonSchema;
+      const plainSchema = JSON.parse(JSON.stringify(schema)) as JsonSchema | boolean;
       const plainRoot = JSON.parse(JSON.stringify(rootSchema)) as JsonSchema;
       const rootBase =
         '$id' in plainRoot && typeof plainRoot.$id === 'string'
@@ -222,13 +249,17 @@ export function createMonacoSchemaRegistration(defaults: Defaults, modelUri: str
       const sectionResources = new Map(rootResources);
       const sectionAnchors = new Map(rootAnchors);
       collectNestedResources(plainSchema, sectionUri, rootBase, sectionResources, sectionAnchors);
-      const section = rebaseLocalReferences(
-        plainSchema,
-        sectionUri,
-        rootUri,
-        sectionResources,
-        sectionAnchors,
-        rootBase,
+      const section = (
+        location !== undefined
+          ? { $ref: `${rootUri}#${location}` }
+          : rebaseLocalReferences(
+              plainSchema,
+              sectionUri,
+              rootUri,
+              sectionResources,
+              sectionAnchors,
+              rootBase,
+            )
       ) as Registration['schema'];
       const root = rebaseLocalReferences(
         plainRoot,

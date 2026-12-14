@@ -7,7 +7,7 @@
 <script lang="ts">
   import {
     createHostEventHandlers,
-    syncShadowStyles,
+    bindWebComponentStyles,
     hostThemeSelectors,
     hostThemeName,
     parseMode,
@@ -57,8 +57,6 @@
   let rootElement: HTMLDivElement | null = null;
   let formContainer = $state<HTMLDivElement | null>(null);
 
-  const shadowBaseStyleId = 'jsonforms-svelte-skeleton-base-style';
-  const shadowCustomStyleId = 'jsonforms-svelte-skeleton-custom-style';
   const hostElement = $host();
   setContext(PortalTargetContextSymbol, () => formContainer);
 
@@ -75,14 +73,11 @@
     hostElement.setAttribute('data-mode', effectiveMode);
   });
 
-  $effect(() =>
-    syncShadowStyles(
-      rootElement?.getRootNode(),
-      shadowBaseStyleId,
-      baseStylesWithHostThemes,
-      shadowCustomStyleId,
-      customStyle?.trim() ?? '',
-    ),
+  bindWebComponentStyles(
+    'jsonforms-svelte-skeleton',
+    () => rootElement?.getRootNode(),
+    () => baseStylesWithHostThemes,
+    () => customStyle?.trim() ?? '',
   );
   const form = $derived({
     data,

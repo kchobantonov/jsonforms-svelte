@@ -9,7 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const packagesRoot = path.join(root, 'packages');
 const workspace = readFileSync(path.join(root, 'pnpm-workspace.yaml'), 'utf8');
 const lock = readFileSync(path.join(root, 'pnpm-lock.yaml'), 'utf8');
-const catalogRange = workspace.match(/^ {2}'@jsonforms\/core': '([^']+)'$/m)?.[1];
+const catalogRange = workspace.match(/^ {2}['"]@jsonforms\/core['"]: (['"]?)([^'"\s]+)\1$/m)?.[2];
 const locked = lock.match(
   /^ {4}'@jsonforms\/core':\n {6}specifier: ([^\n]+)\n {6}version: ([^\n]+)/m,
 );

@@ -36,7 +36,8 @@
       max: slider.state.maximum,
       oninput: (e: Event) => slider.change(Number((e.target as HTMLInputElement).value)),
       onkeydown: slider.activateSingleValue,
-      onpointerup: slider.activateSingleValue,
+      onpointerup: slider.confirmPosition,
+      onkeyup: slider.confirmPosition,
       onfocus: binding.handleFocus,
       onblur: binding.handleBlur,
       required: binding.control.required,
@@ -65,8 +66,8 @@
   errors={[binding.controlWrapper.errors, slider.error].filter(Boolean).join('\n')}
 >
   <div class="group/slider flex flex-row items-center gap-2">
-    {#if binding.control.schema.minimum !== undefined}
-      <Span class="text-sm">{binding.control.schema.minimum}</Span>
+    {#if slider.state.usable}
+      <Span class="text-sm">{slider.state.minimum}</Span>
     {/if}
     <div class="relative flex-1">
       <Range {...inputprops} />
@@ -81,8 +82,8 @@
         style={`left: ${percentage}%`}
       ></div>
     </div>
-    {#if binding.control.schema.maximum !== undefined}
-      <Span class="text-sm">{binding.control.schema.maximum}</Span>
+    {#if slider.state.usable}
+      <Span class="text-sm">{slider.state.maximum}</Span>
     {/if}
     {#if slider.canClear}<CloseButton
         color="gray"

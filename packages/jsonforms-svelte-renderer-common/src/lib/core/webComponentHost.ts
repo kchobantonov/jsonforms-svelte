@@ -116,15 +116,17 @@ export function syncShadowStyles(
   customId: string,
   customCss: string,
 ) {
-  if (!(root instanceof ShadowRoot)) return;
-  let base = root.getElementById(baseId);
+  if (!root || !('host' in root)) return;
+  const shadowRoot = root as ShadowRoot;
+  const document = shadowRoot.ownerDocument;
+  let base = shadowRoot.getElementById(baseId);
   if (!base) {
     base = document.createElement('style');
     base.id = baseId;
-    root.prepend(base);
+    shadowRoot.prepend(base);
   }
   if (base.textContent !== baseCss) base.textContent = baseCss;
-  let custom = root.getElementById(customId);
+  let custom = shadowRoot.getElementById(customId);
   if (!customCss) {
     custom?.remove();
     return;
@@ -132,7 +134,7 @@ export function syncShadowStyles(
   if (!custom) {
     custom = document.createElement('style');
     custom.id = customId;
-    root.append(custom);
+    shadowRoot.append(custom);
   }
   if (custom.textContent !== customCss) custom.textContent = customCss;
 }

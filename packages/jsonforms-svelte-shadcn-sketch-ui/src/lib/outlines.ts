@@ -41,6 +41,7 @@ const listNavigationSelector = '[data-list-navigation][role="listbox"]';
 const listOptionSelector = '[data-list-navigation] [data-slot="item"][role="option"]';
 const temporalInputSelector = 'input.input.ps-10';
 const fileControlSelector = '[data-file-control]';
+const signatureFrameSelector = '[data-signature-frame]';
 const fileBadgeSelector = '[data-file-control] [data-slot="badge"]';
 const imageDiagnosticSelector = '[data-image-diagnostic][role="alert"]';
 const calendarCaptionSelectSelector =
@@ -59,6 +60,7 @@ const selector = [
   listOptionSelector,
   temporalInputSelector,
   fileControlSelector,
+  signatureFrameSelector,
   fileBadgeSelector,
   imageDiagnosticSelector,
   calendarCaptionSelectSelector,
@@ -106,8 +108,7 @@ function cardOutline(
   height: number,
   seed: number,
   strokeWidth: number,
-  wobbleSize = 1.8,
-  roughness = 0.8,
+  { wobbleSize = 1.8, roughness = 0.8, disableMultiStroke = false } = {},
 ) {
   const inset = 4;
   const horizontal = Math.max(2, Math.ceil((width - inset * 2) / 110));
@@ -148,6 +149,7 @@ function cardOutline(
       roughness,
       bowing: 0.7,
       strokeWidth,
+      disableMultiStroke,
     }),
   );
 }
@@ -263,6 +265,16 @@ function outline(element: HTMLElement, { parent, svg }: OutlineRecord): void {
       path.setAttribute('stroke-width', String(strokeWidth));
       return path;
     });
+  if (element.matches(signatureFrameSelector)) {
+    const paths = cardOutline(width, height, seedFor(element), 1, {
+      wobbleSize: 1.25,
+      roughness: 0.5,
+      disableMultiStroke: true,
+    }).flatMap((drawable) => makePaths(drawable, 1));
+    svg.replaceChildren(...paths);
+    element.dataset.sketchOutline = '';
+    return;
+  }
   const state = element.closest<HTMLElement>('[data-slot="stepper-item"]')?.dataset.state;
   const styles = getComputedStyle(element);
   const primary = `hsl(${styles.getPropertyValue('--primary').trim()})`;
@@ -283,9 +295,10 @@ function outline(element: HTMLElement, { parent, svg }: OutlineRecord): void {
     listOption && element.getAttribute('aria-selected') !== 'true'
       ? []
       : listNavigation
-        ? cardOutline(width, height, seedFor(element), 1.2, 3.6, 1.35).flatMap((drawable) =>
-            makePaths(drawable, 1.2),
-          )
+        ? cardOutline(width, height, seedFor(element), 1.2, {
+            wobbleSize: 3.6,
+            roughness: 1.35,
+          }).flatMap((drawable) => makePaths(drawable, 1.2))
         : choiceCard ||
             listOption ||
             toggleGroup ||
@@ -299,8 +312,7 @@ function outline(element: HTMLElement, { parent, svg }: OutlineRecord): void {
               height,
               seedFor(element),
               listOption || selected ? 1.6 : 1.2,
-              imageDiagnostic ? 2.8 : 1.8,
-              imageDiagnostic ? 1.15 : 0.8,
+              imageDiagnostic ? { wobbleSize: 2.8, roughness: 1.15 } : undefined,
             ).flatMap((drawable) =>
               makePaths(
                 drawable,
@@ -624,7 +636,7 @@ export const sketchElements: Action<HTMLElement> = (root) => {
       if (tracked.has(element)) continue;
       if (element.closest('[data-slot="input-group"]') && element.dataset.slot !== 'input-group')
         continue;
-      // Button overlays live inside the button so hover/focus visibility also hides the drawing.
+      // Some overlays live inside their controls to share visibility and inherit state styles.
       const parent =
         element.dataset.slot === 'button' ||
         element.dataset.slot === 'stepper-indicator' ||
@@ -637,6 +649,7 @@ export const sketchElements: Action<HTMLElement> = (root) => {
         element.dataset.slot === 'dialog-close' ||
         element.dataset.slot === 'slider-value-tooltip' ||
         element.matches(fileBadgeSelector) ||
+        element.matches(signatureFrameSelector) ||
         element.matches(imageDiagnosticSelector) ||
         element.matches(calendarCaptionSelectSelector) ||
         element.matches(choiceCardSelector) ||
