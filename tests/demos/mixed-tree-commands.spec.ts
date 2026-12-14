@@ -139,6 +139,7 @@ demoTest(
       })
       .toBeGreaterThanOrEqual(0);
     const editor = first.nth(firstIndex);
+    await editor.focus();
     await editor.evaluate((node) => {
       node.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
       (node as HTMLInputElement).value = 'Pending city';
@@ -151,23 +152,12 @@ demoTest(
     expect(await tree.locator('[data-tree-rename]').count()).toBe(0);
     await editor.evaluate((node) => {
       node.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
-      node.dispatchEvent(new InputEvent('input', { bubbles: true }));
     });
     const name = tree.locator('[data-tree-rename]');
-    // The example's second editor validates this same data asynchronously.
-    // A fresh attempt is allowed once its pending work has settled. Activate the
-    // same command directly as above: a forced pointer click skips hit testing
-    // and can hit an overlapping tree row instead of this action button.
-    await expect
-      .poll(
-        async () => {
-          if (!(await name.count()))
-            await rename().evaluate((node) => (node as HTMLButtonElement).click());
-          return name.count();
-        },
-        { timeout: 20000 },
-      )
-      .toBe(1);
+    // Allow the shared payload to settle before starting the next tree command.
+    await page.getByTestId('form-validation-pending').waitFor({ state: 'detached' });
+    await rename().evaluate((node) => (node as HTMLButtonElement).click());
+    await name.waitFor();
     await name.evaluate((node) => {
       node.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
       (node as HTMLInputElement).value = 'route.stops';

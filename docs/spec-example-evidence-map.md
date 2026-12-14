@@ -1,10 +1,9 @@
 # Canonical example evidence map
 
-Each row links a canonical catalog fixture to its primary built-demo browser
-journey. A source reference alone does not prove a passing run; use current
-test output for that claim.
+Each row links a canonical catalog fixture to its primary production browser test.
+Use current test output to confirm execution.
 
-| Catalog example                       | Built-demo evidence                                                                                                                                                                                                                   |
+| Catalog example                       | Production browser evidence                                                                                                                                                                                                           |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `spec-additional-errors`              | [additional-errors](../tests/demos/additional-errors.spec.ts)                                                                                                                                                                         |
 | `spec-additional-items-pagination`    | [collection-pagination](../tests/demos/collection-pagination.spec.ts)                                                                                                                                                                 |
@@ -48,6 +47,7 @@ test output for that claim.
 | `spec-presentation`                   | [presentation](../tests/demos/presentation.spec.ts)                                                                                                                                                                                   |
 | `spec-property-pagination`            | [property-pagination](../tests/demos/property-pagination.spec.ts)                                                                                                                                                                     |
 | `spec-recursive-tree`                 | [recursive-tree](../tests/demos/recursive-tree.spec.ts)                                                                                                                                                                               |
+| `spec-signature-capture`              | [signature capture](../tests/demos/signature-capture.spec.ts)                                                                                                                                                                         |
 | `spec-split-layout`                   | [split-layout](../tests/demos/split-layout.spec.ts)                                                                                                                                                                                   |
 | `spec-string-controls`                | [string-controls](../tests/demos/string-controls.spec.ts)                                                                                                                                                                             |
 | `spec-table-row-details`              | [table-row-details](../tests/demos/table-row-details.spec.ts)                                                                                                                                                                         |
@@ -57,6 +57,4 @@ test output for that claim.
 | `spec-tree-max-depth`                 | [tree-max-depth](../tests/demos/tree-max-depth.spec.ts)                                                                                                                                                                               |
 | `spec-tuple-control`                  | [tuple-control](../tests/demos/tuple-control.spec.ts)                                                                                                                                                                                 |
 | `spec-validator-profile`              | [validator-profile-acceptance](../tests/demos/validator-profile-acceptance.spec.ts)                                                                                                                                                   |
-
-All 50 installed catalog IDs have linked production test sources. The map does not
-expand a test's scope beyond the assertions described in the example matrix.
+| `spec-web-component-fonts`            | [packed and standalone Web Component font lifecycle](../tests/packed-webcomponents.spec.ts)                                                                                                                                           |
