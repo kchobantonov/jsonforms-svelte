@@ -147,6 +147,7 @@ test(`${standalone ? 'standalone' : 'packed'} Web Component imports and behavior
         });
         document.body.append(form);
       }, style);
+      // Production browser evidence for spec-web-component-fonts.
       await testWebComponentFonts(page, `jsonforms-svelte-${style}`);
       if (style === 'flowbite') await testWebComponentFontImports(browser);
       if (style === 'shadcn-sketch') {

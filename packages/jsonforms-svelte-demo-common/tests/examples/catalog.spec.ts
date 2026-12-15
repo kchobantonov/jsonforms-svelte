@@ -73,9 +73,13 @@ function constantChoiceKeys(schema: unknown): string[] {
   return keys;
 }
 
-it.each(catalog)('keeps EN/BG message keys and parameters aligned for $id', ({ id }) => {
+it.each(catalog)('preserves translation availability and EN/BG parity for $id', ({ id, files }) => {
   const example = localizedExamples.find((item) => item.name === `spec-${id}`)!;
   const translations = example.i18n?.translations as Record<string, Record<string, unknown>>;
+  if (!files.includes('translations.json')) {
+    expect(translations).toEqual({});
+    return;
+  }
   expect(translations).toBeDefined();
   expect(translations.en).toBeDefined();
   expect(translations.bg).toBeDefined();

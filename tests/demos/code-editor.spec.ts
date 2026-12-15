@@ -314,9 +314,9 @@ demoTest(
     await lines.waitFor();
     const data = JSON.parse((await lines.innerText()).replaceAll('\u00a0', ' '));
     expect(data).toEqual({
+      ...initialData,
       script,
       markup,
-      document: { service: 'catalog', replicas: 2 },
     });
     expect(errors).toEqual([]);
   },

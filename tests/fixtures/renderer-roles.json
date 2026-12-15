@@ -421,6 +421,13 @@
       "label": "Slot",
       "kind": "registered",
       "sources": ["packages/jsonforms-svelte-extended/src/lib/layouts/SlotRenderer.entry.ts"]
+    },
+    "R66": {
+      "label": "Signature",
+      "kind": "registered",
+      "sources": [
+        "packages/jsonforms-svelte-{family}-extended/src/lib/controls/SignatureControlRenderer.entry.ts"
+      ]
     }
   }
 }
