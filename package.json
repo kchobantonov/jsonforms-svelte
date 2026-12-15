@@ -107,7 +107,7 @@
     "fallow": "^3.52.0",
     "globals": "17.15.0",
     "playwright": "^1.65.2",
-    "svelte": "5.54.1",
+    "svelte": "5.55.7",
     "typescript": "catalog:",
     "typescript-eslint": "8.74.0",
     "vite": "catalog:",
