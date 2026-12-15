@@ -1,5 +1,17 @@
 # @chobantonov/jsonforms-svelte-flowbite
 
+## 2.2.0
+
+### Patch Changes
+
+- 392b96e: Anchor fallback number slider steps at the lower bound, explain and disable grids that lose precision, and allow explicit commits when only one value is selectable. Allow users to confirm provisional values without moving the thumb, and account for native widget rounding.
+- Updated dependencies [392b96e]
+- Updated dependencies [392b96e]
+- Updated dependencies [392b96e]
+- Updated dependencies [392b96e]
+  - @chobantonov/jsonforms-svelte@2.2.0
+  - @chobantonov/jsonforms-svelte-renderer-common@2.2.0
+
 ## 2.1.0
 
 ### Patch Changes
