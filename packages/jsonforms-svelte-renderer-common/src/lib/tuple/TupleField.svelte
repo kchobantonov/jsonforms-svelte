@@ -18,7 +18,7 @@
   import DispatchRenderer from '../core/DispatchRenderer.svelte';
   import { compositeSummaryPresentation } from '../cells/compositeSummary';
   import { resolveEditorDetail } from '../core/detail';
-  import { getContext, setContext, untrack } from 'svelte';
+  import { getContext, setContext, untrack, type Snippet } from 'svelte';
   import {
     Resolve,
     UPDATE_DATA,
@@ -49,6 +49,7 @@
     complex = false,
     options = {},
     localOptions = {},
+    labelAction,
   }: {
     schema: TupleSchema;
     prefix: TupleSchema[];
@@ -61,6 +62,7 @@
     complex?: boolean;
     options?: Record<string, unknown>;
     localOptions?: Record<string, unknown>;
+    labelAction?: Snippet;
   } = $props();
   const dispatch = useDispatch();
   const jsonforms = useJsonForms();
@@ -213,8 +215,19 @@
   });
 </script>
 
-<fieldset class="tuple-field">
-  {#if ownLabel}<legend>{label}</legend>{/if}
+<fieldset class="tuple-field" class:tuple-external-label={labelAction && !ownLabel}>
+  {#if ownLabel || labelAction}
+    <legend>
+      {#if labelAction}
+        <span class="tuple-position-heading">
+          <span class="tuple-position-label">{label}</span>
+          {@render labelAction()}
+        </span>
+      {:else}
+        {label}
+      {/if}
+    </legend>
+  {/if}
   {#if schema === false}
     <p role="alert">{messageFor('tuple.forbidden')}</p>
   {:else if complex}
@@ -266,6 +279,27 @@
     margin-bottom: 0.5rem;
     font-size: 0.875rem;
     font-weight: 500;
+  }
+  /* Keep the delegated native label associated with its control. */
+  .tuple-external-label > :global(div > label[for$='-input']),
+  .tuple-external-label > :global(div > div > div > label[for$='-input']) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .tuple-position-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .tuple-position-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .tuple-complex-value {
     display: flex;

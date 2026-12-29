@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick, type Component } from 'svelte';
+  import { tick, type Component, type Snippet } from 'svelte';
   import { useRendererMessages } from '../locale/rendererMessages.svelte';
   import type { AdditionalItemsProps, TupleActionProps } from './tuplePresentation';
   import { useAdditionalItems } from './additionalItems.svelte';
@@ -14,6 +14,8 @@
     CollectionPager,
     ValidationIcon,
     ConfirmationDialog,
+    deleteAction,
+    labelActionsAbove = false,
     errorColor,
     ...props
   }: AdditionalItemsProps & {
@@ -29,6 +31,8 @@
       onAccept: () => void;
       onCancel: () => void;
     }>;
+    deleteAction?: Snippet<[TupleActionProps]>;
+    labelActionsAbove?: boolean;
     errorColor: string;
   } = $props();
   const items = useAdditionalItems(props);
@@ -80,6 +84,21 @@
     <!-- Tail occurrences survive explicit removals; fixed tuple positions remain positional. -->
     {#each items.page.indices as offset (items.rowKeys[definition.prefix.length + offset])}
       {@const index = definition.prefix.length + offset}
+      {@const action = {
+        kind: 'delete' as const,
+        disabled: !items.canDelete,
+        onclick: () => items.remove(index),
+        label: message('tuple.delete', {
+          label: message('tuple.position', { position: index + 1 }),
+        }),
+      }}
+      {#snippet removeButton()}
+        {#if deleteAction}
+          {@render deleteAction(action)}
+        {:else}
+          <Action {...action} />
+        {/if}
+      {/snippet}
       <div class="additional-item" data-additional-item={index}>
         <div class="additional-item-value">
           <CollectionItem
@@ -87,19 +106,14 @@
             path={[props.binding.control.path, index].filter((part) => part !== '').join('.')}
             sourceItem={props.binding.control.data[index]}
           >
-            {@render renderItem(index)}
+            {@render renderItem(index, labelActionsAbove ? removeButton : undefined)}
           </CollectionItem>
         </div>
-        <div class="additional-item-actions">
-          <Action
-            kind="delete"
-            disabled={!items.canDelete}
-            onclick={() => items.remove(index)}
-            label={message('tuple.delete', {
-              label: message('tuple.position', { position: index + 1 }),
-            })}
-          />
-        </div>
+        {#if !labelActionsAbove}
+          <div class="additional-item-actions">
+            {@render removeButton()}
+          </div>
+        {/if}
       </div>
     {/each}
   </div>

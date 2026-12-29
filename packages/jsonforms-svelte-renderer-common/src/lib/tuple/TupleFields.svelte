@@ -24,7 +24,7 @@
     type ControlElement,
     type UISchemaElement,
   } from '@jsonforms/core';
-  import { getContext } from 'svelte';
+  import { getContext, type Snippet } from 'svelte';
   const { AdditionalItems } = getContext<TuplePresentation>(TuplePresentationSymbol);
   import TupleOmittedErrors from './TupleOmittedErrors.svelte';
   import TupleField from './TupleField.svelte';
@@ -159,7 +159,7 @@
   </p>
 {:else}
   {@const prefix = definition.prefix}
-  {#snippet renderItem(index: number)}
+  {#snippet renderItem(index: number, labelAction?: Snippet)}
     <TupleField
       schema={fieldSchema(index)}
       {prefix}
@@ -172,6 +172,7 @@
       {options}
       localOptions={control.uischema.options}
       complex={complex(index)}
+      {labelAction}
     />
   {/snippet}
 

@@ -29,7 +29,7 @@ export interface AdditionalItemsProps {
     typeof import('../core/jsonFormsCompositions.svelte').useJsonFormsControlWithDetail
   >;
   definition: NonNullable<ReturnType<typeof import('./tuple').tupleDefinition>>;
-  renderItem: Snippet<[number]>;
+  renderItem: Snippet<[number, Snippet?]>;
 }
 export interface TuplePresentation {
   AdditionalItems: Component<AdditionalItemsProps>;

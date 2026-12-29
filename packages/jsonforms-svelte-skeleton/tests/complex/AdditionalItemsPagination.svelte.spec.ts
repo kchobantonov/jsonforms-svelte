@@ -115,6 +115,16 @@ it.each(['en', 'bg'] as const)(
         tail().querySelector<HTMLInputElement>('[data-additional-item="1"] input')?.value,
       ).toBe('Package 01'),
     );
+    const row = tail().querySelector('[data-additional-item="1"]')!;
+    const heading = row.querySelector('.tuple-position-label')!.getBoundingClientRect();
+    const remove = row
+      .querySelector<HTMLButtonElement>('.tuple-position-heading button[aria-label]')!
+      .getBoundingClientRect();
+    const editor = row.querySelector('input')!.getBoundingClientRect();
+    expect(
+      Math.abs(heading.y + heading.height / 2 - remove.y - remove.height / 2),
+    ).toBeLessThanOrEqual(1);
+    expect(remove.bottom).toBeLessThanOrEqual(editor.top);
     await page.getByRole('button', { name: deleteLabel(2), exact: true }).click();
     const expected = structuredClone(data);
     expected.manifest.splice(1, 1);
@@ -136,7 +146,7 @@ it.each(['en', 'bg'] as const)(
     expect(tail().querySelector('[data-additional-item="6"]')?.textContent).toContain(label(7));
     expect(
       tail()
-        .querySelector('[data-additional-item="6"] .additional-item-actions button[aria-label]')
+        .querySelector('[data-additional-item="6"] .tuple-position-heading button[aria-label]')
         ?.getAttribute('aria-label'),
     ).toBe(deleteLabel(7));
   },

@@ -82,11 +82,10 @@
         {editor}
         {nameErrors}
         invalidClass="property-name-invalid text-error-600 dark:text-error-400 relative"
-        padEmptyName
       >
         {#snippet errorIcon(errors)}<ValidationIcon {errors} showCount={false} />{/snippet}
         {#snippet actions(name)}
-          <div class="absolute end-1 top-0 z-20 flex items-center">
+          <div class="property-row-actions absolute end-1 top-0 z-20 flex items-center">
             <TupleAction
               kind="add"
               {...renameAction(name)}
@@ -167,6 +166,12 @@
   }
   :where(.property-rows) :global([data-control-label-accessory] > label[for$='-input']) {
     max-width: 100%;
+  }
+  .property-row-actions + :global(.label > [data-control-label-accessory]),
+  .property-row-actions + :global(.label > label[for$='-input']) {
+    /* Match the 28px action row and keep the first line aligned as a name wraps. */
+    min-block-size: 1.75rem;
+    padding-block: 0.375rem;
   }
   :where(.property-rows)
     :global([data-additional-property-row] label[for$='-input'] > span:first-child) {

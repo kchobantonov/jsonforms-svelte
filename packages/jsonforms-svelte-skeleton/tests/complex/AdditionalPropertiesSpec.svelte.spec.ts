@@ -86,7 +86,16 @@ it.each(['ltr', 'rtl'] as const)(
     const labelBox = label.getBoundingClientRect();
     const labelText = document.createRange();
     labelText.selectNodeContents(label);
-    expect(labelText.getClientRects().length).toBeGreaterThan(1);
+    const textLines = labelText.getClientRects();
+    expect(textLines.length).toBeGreaterThan(1);
+    const firstLine = textLines[0];
+    const editor = view.container.querySelector<HTMLInputElement>(
+      '[data-additional-property-row] input',
+    )!;
+    expect(
+      Math.abs(firstLine.y + firstLine.height / 2 - actionBox.y - actionBox.height / 2),
+    ).toBeLessThanOrEqual(2);
+    expect(actionBox.bottom).toBeLessThanOrEqual(editor.getBoundingClientRect().top);
     expect(
       labelBox.bottom <= actionBox.top ||
         labelBox.top >= actionBox.bottom ||
