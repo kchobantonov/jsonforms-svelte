@@ -1,5 +1,14 @@
 # @chobantonov/jsonforms-svelte-shadcn
 
+## 2.2.1
+
+### Patch Changes
+
+- Updated dependencies [fd422f6]
+- Updated dependencies [5e626ad]
+  - @chobantonov/jsonforms-svelte-renderer-common@2.2.1
+  - @chobantonov/jsonforms-svelte@2.2.1
+
 ## 2.2.0
 
 ### Patch Changes

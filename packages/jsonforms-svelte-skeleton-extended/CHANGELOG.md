@@ -1,5 +1,16 @@
 # @chobantonov/jsonforms-svelte-skeleton-extended
 
+## 2.2.1
+
+### Patch Changes
+
+- Updated dependencies [fd422f6]
+- Updated dependencies [5e626ad]
+  - @chobantonov/jsonforms-svelte-renderer-common@2.2.1
+  - @chobantonov/jsonforms-svelte-skeleton@2.2.1
+  - @chobantonov/jsonforms-svelte-extended@2.2.1
+  - @chobantonov/jsonforms-svelte@2.2.1
+
 ## 2.2.0
 
 ### Minor Changes

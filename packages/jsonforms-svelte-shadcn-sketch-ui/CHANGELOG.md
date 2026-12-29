@@ -1,5 +1,9 @@
 # @chobantonov/jsonforms-svelte-shadcn-sketch-ui
 
+## 2.2.1
+
+No changes in this release.
+
 ## 2.2.0
 
 ### Patch Changes
