@@ -141,7 +141,7 @@ export function syncShadowStyles(
 
 /** Portals may be mounted outside the themed wrapper in the same shadow root. */
 export function hostThemeSelectors(css: string) {
-  return css.replace(/(^|,)\s*(\[data-theme=[^\]]+\])/gm, '$1 :host($2), $2');
+  return css.replace(/(^|[{},])\s*(\[data-theme=[^\]]+\])/gm, '$1 :host($2), $2');
 }
 export function hostThemeName(theme: unknown, fallback: string) {
   return typeof theme === 'string' && theme.trim() ? theme.trim() : fallback;

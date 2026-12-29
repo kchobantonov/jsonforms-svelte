@@ -8,7 +8,7 @@
   } from '@chobantonov/jsonforms-svelte-renderer-common';
   const message = useRendererMessages();
   import { Combobox, Portal, useListCollection } from '@skeletonlabs/skeleton-svelte';
-  import { XIcon } from '@lucide/svelte';
+  import { ChevronDownIcon, XIcon } from '@lucide/svelte';
   import { twMerge } from 'tailwind-merge';
   import ControlWrapper from './ControlWrapper.svelte';
   import { nativeChoiceEvents } from '../util/nativeChoiceEvents';
@@ -145,7 +145,11 @@
         <XIcon class="size-4 shrink-0" />
       </Combobox.ClearTrigger>
     {/if}
-    <Combobox.Trigger />
+    <Combobox.Trigger
+      class="focus-visible:outline-brand-500 rounded-base absolute inset-y-0 end-1 my-auto inline-flex size-7 transform-none items-center justify-center transition-colors focus-visible:outline-2"
+    >
+      <ChevronDownIcon class="size-4 shrink-0" aria-hidden="true" />
+    </Combobox.Trigger>
   </Combobox.Control>
 {/snippet}
 

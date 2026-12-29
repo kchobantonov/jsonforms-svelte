@@ -41,3 +41,13 @@
   font-style: var(--typo-base--font-style);
   letter-spacing: var(--typo-base--letter-spacing);
 }
+
+/* Skeleton composes its field ring from Tailwind shadow properties. */
+@layer base {
+  :where(.input, .select, .textarea) {
+    --tw-shadow: 0 0 #0000;
+    --tw-inset-shadow: 0 0 #0000;
+    --tw-inset-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+  }
+}

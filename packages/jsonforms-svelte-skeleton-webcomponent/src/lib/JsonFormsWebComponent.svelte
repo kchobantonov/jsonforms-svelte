@@ -60,7 +60,8 @@
   const hostElement = $host();
   setContext(PortalTargetContextSymbol, () => formContainer);
 
-  const baseStylesWithHostThemes = hostThemeSelectors(baseStyles);
+  // Skeleton declares document-level defaults such as text scaling on :root.
+  const baseStylesWithHostThemes = hostThemeSelectors(baseStyles.replace(/:root\b/g, ':host'));
 
   const events = createHostEventHandlers(hostElement);
 
