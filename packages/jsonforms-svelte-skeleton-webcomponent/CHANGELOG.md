@@ -1,5 +1,11 @@
 # @chobantonov/jsonforms-svelte-skeleton-webcomponent
 
+## 2.2.1
+
+### Patch Changes
+
+- 5e626ad: Restore Skeleton field sizing and typography in standalone Web Components and keep the dropdown indicator centered inside the combobox.
+
 ## 2.2.0
 
 ### Patch Changes

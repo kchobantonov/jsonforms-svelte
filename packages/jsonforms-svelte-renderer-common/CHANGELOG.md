@@ -1,5 +1,13 @@
 # @chobantonov/jsonforms-svelte-renderer-common
 
+## 2.2.1
+
+### Patch Changes
+
+- fd422f6: Align additional-property Rename and Delete actions and tuple-item Delete actions with their labels. Keep the value editors full width beneath the actions.
+- 5e626ad: Restore Skeleton field sizing and typography in standalone Web Components and keep the dropdown indicator centered inside the combobox.
+- @chobantonov/jsonforms-svelte@2.2.1
+
 ## 2.2.0
 
 ### Minor Changes
